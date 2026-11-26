@@ -14,6 +14,12 @@ ubitofu cite one source.
   standalone Network 11 package, so the standalone `unifi-network` images
   stop at 10.6.109. Every UDM row must be re-measured there before it
   becomes a test.
+- **Dev upgrade**: a development build of UniFi OS Server 6.0.21 RC, seeded
+  on Network 10.6.109 with a small site created through the API, then
+  upgraded in place to 11.0.104. Measured 2026-11-26 by the unifi-containers
+  work. It had no firewall zones before the upgrade.
+- **Dev fresh**: a fresh 6.0.21 RC / 11.0.104 seeded image, API key only,
+  measured 2026-11-26.
 
 "?" means not measured.
 
@@ -25,12 +31,12 @@ still has a 24-hex one.
 | Collection | `legacy_id` | GET by old id | Natural key (unique) | Source |
 |---|---|---|---|---|
 | networkconf | yes (12/12) | 200, returns the new UUID `_id` | not `name` (a corporate and a remote-user-vpn share one); `legacy_id`, or `name`+`purpose` | UDM |
-| wlanconf | yes (4/4) | ? | ? | UDM |
+| wlanconf | yes (4/4) | 200, under the new UUID | ? | UDM, dev upgrade |
 | sites (`api/self/sites`) | yes, plus `external_id`, `anonymous_id` | ? | `name` (unchanged by the upgrade) | UDM |
-| portconf | no | ? | ? | UDM |
+| portconf | no | 200, under the new UUID, with no `legacy_id` to show for it | ? | UDM, dev upgrade |
 | portforward | no | ? | ? | UDM |
 | user (clients) | no | ? | `mac` (`name` is not unique) | UDM |
-| usergroup | no | ? | ? | UDM |
+| usergroup | no | 200, under the new UUID | ? | UDM, dev upgrade |
 | firewallgroup | no | ? | ? | UDM |
 | radiusprofile | no | ? | ? | UDM |
 | dynamicdns | no | ? | ? | UDM |
@@ -38,9 +44,29 @@ still has a 24-hex one.
 | v2 firewall/zone | no | no per-id GET (405); the old id appears in no field of any zone | `name` (10/10 unique); built-in zones also carry `zone_key` (internal, external, gateway, vpn, hotspot, dmz), custom zones have it null | UDM |
 | v2 firewall-policies | no | ? | not `name` (68 x "Block All Traffic"; custom names repeat across zones and even within the same zones) and not `index` alone; smallest working key on the UDM is (`name`, `source.zone_id`, `destination.zone_id`, `index`), which needs zones re-homed first | UDM |
 | v2 apgroups | no | ? | ? | UDM |
-| v2 static-dns | no | ? | `key`+`record_type` (`key` alone is shared by A and AAAA) | UDM |
+| v2 static-dns | no | no per-id GET (405) | `key`+`record_type` (`key` alone is shared by A and AAAA) | UDM |
 | v2 nat | no | ? | ? | UDM |
 | v2 power-supervisors | no | ? | client MAC (no name) | UDM |
+| wlangroup | ? | ? | ? | dev upgrade: `_id` became the literal `000000000000000000000001`, not a UUID |
+
+The old-to-new mapping lives in a database table. On UniFi OS it is in the
+console's PostgreSQL (port 5434, database `unifi-network`):
+`config.id_mapping(id uuid, source varchar = old ObjectId, type varchar,
+target uuid)`, unique on (source, type) and on (target, type). On the dev
+upgrade it held 21 types, among them networkconf, wlanconf, portconf,
+usergroup, apgroup, static_dns, site, setting, firewall_zone, admin, api_key,
+radiusprofile and scheduletask. The API exposes it only through the GET-by-old-id
+fallback on the collections marked above, but it means a mapping exists for
+apgroups and static DNS even though their APIs never surface it.
+
+Zones that did not exist before the upgrade are created by it: the
+migration's first step converts the site to the zone-based firewall. Their
+mapping rows map ObjectIds the old API never exposed, which is consistent
+with the UDM finding that nothing maps old zone ids to new ones.
+
+The migration writes `11.0.104` to `/data/unifi/data/db_migrator/version`
+when it completes, and `migration.log` ends with "Embedded db-migrator
+finished". On the dev upgrade it took 14.2s.
 
 ## Site identity and version detection
 
@@ -50,13 +76,27 @@ still has a 24-hex one.
   same site's `_id`. Both are UUIDs, so a format check
   cannot tell them apart. Map between them through `internalReference` =
   site `name`. Source: UDM.
+- The UDM's Integration API site id is byte-for-byte the `external_id` that
+  `api/self/sites` reports for the `default` site on the dev fresh
+  controller. It is a version-3 (name-based) UUID, so it is derived from
+  the site and is the same on every controller. That makes it likely the
+  Integration API site id is the site's `external_id`, but it is an
+  inference: `integration/v1/sites` on the dev fresh controller failed with
+  HTTP 500 before it could be compared directly, because the test VM ran out
+  of memory.
 - `GET /proxy/network/status` with an API key carries no `server_version`
   (its meta has only `rc` and `uuid`). go-unifi then falls back to
   `stat/sysinfo` on the site named `default`. `New` discards that error, so
   if the fallback fails, `Version()` returns "" and nothing reports why.
   Source: UDM for the status shape; the error handling is from the go-unifi
-  code (`unifi/unifi.go`, `setServerVersion`). Whether sysinfo itself
-  answers on 11.x is not yet measured.
+  code (`unifi/unifi.go`, `setServerVersion`). Source: UDM and dev fresh,
+  both the same shape.
+- `GET /proxy/network/api/s/default/stat/sysinfo` with an API key answers
+  200 with `version` "11.0.104" and `build` "atag_11.0.104_37279", so the
+  fallback works on 11.x for a site named `default`.
+  `GET /proxy/network/integration/v1/info` answers
+  `{"applicationVersion":"11.0.104"}`, which needs no site name. Source:
+  dev fresh.
 
 ## References inside other objects
 
@@ -64,8 +104,11 @@ On the UDM every reference examined points at the new UUIDs; no hex
 reference is left: firewall-policies `source.zone_id`,
 `destination.zone_id` and `network_ids`, and zone `network_ids`.
 
-Not yet checked: wlan `networkconf_id`, `usergroup_id`, `ap_group_ids`,
-portconf `native_networkconf_id`, device `port_overrides`, and whether lists
+On the dev upgrade wlanconf `networkconf_id`, `usergroup_id` and
+`ap_group_ids`, and portconf `native_networkconf_id`, all point at the new
+UUIDs.
+
+Not yet checked: device `port_overrides`, and whether lists
 such as zone `network_ids` keep their order across the upgrade (needs the
 fixture, which has a before).
 
