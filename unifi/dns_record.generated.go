@@ -95,7 +95,7 @@ func (c *ApiClient) CreateDNSRecord(ctx context.Context, site string, d *DNSReco
 // value, where a full write would assert this struct's zero value for it.
 // See maskedBody for how the named fields become the request body.
 func (c *ApiClient) UpdateDNSRecordFields(ctx context.Context, site string, d *DNSRecord, fields ...string) (*DNSRecord, error) {
-	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/static-dns/%s", site, d.ID), d, fields)
+	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/static-dns", site), fmt.Sprintf("v2/api/site/%s/static-dns/%s", site, d.ID), d.ID, d, fields)
 }
 
 func (c *ApiClient) UpdateDNSRecord(ctx context.Context, site string, d *DNSRecord) (*DNSRecord, error) {

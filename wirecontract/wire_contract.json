@@ -8190,7 +8190,8 @@
       "generated": true,
       "schema_resource": "NetworkMembersGroup",
       "api_paths": [
-        "network-members-group"
+        "network-members-group",
+        "network-members-groups"
       ],
       "fields": [
         {

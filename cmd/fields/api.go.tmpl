@@ -150,6 +150,13 @@ func (src {{ $k }}) MarshalJSON() ([]byte, error) {
 	})
 }
 {{ end }}
+{{- if $v.HasReadOnly }}
+// readOnlyWire names the fields MarshalJSON drops, for a write that starts
+// from the stored object rather than from this struct; see bareMasked.
+func ({{ $k }}) readOnlyWire() []string {
+	return []string{ {{- range $fk, $fv := $v.Fields }}{{ if and $fv $fv.ReadOnly }}"{{ $fv.JSONName }}", {{ end }}{{ end }} }
+}
+{{ end }}
 func (dst *{{ $k }}) UnmarshalJSON(b []byte) error {
 	type Alias {{ $k }}
 	aux := &struct {
@@ -225,7 +232,7 @@ func (c *ApiClient) {{ .Method "Create" }}(ctx context.Context, site string, d *
 // See maskedBody for how the named fields become the request body.
 func (c *ApiClient) Update{{ .StructName }}Fields(ctx context.Context, site string, d *{{ .StructName }}, fields ...string) (*{{ .StructName }}, error) {
 {{- if .IsV2 }}
-	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/{{ .ResourcePath }}/%s", site, d.ID), d, fields)
+	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/{{ if eq .StructName "NetworkMembersGroup" }}network-members-groups{{ else }}{{ .ResourcePath }}{{ end }}", site), fmt.Sprintf("v2/api/site/%s/{{ .ResourcePath }}/%s", site, d.ID), d.ID, d, fields)
 {{- else }}
 	return envelopeMasked(ctx, c, fmt.Sprintf("api/s/%s/rest/{{ .ResourcePath }}/%s", site, d.ID), d, fields, func() (*{{ .StructName }}, error) { return c.{{ if eq .StructName "Device" }}rereadDevice(ctx, site, d){{ else }}{{ .Method "Get" }}(ctx, site, d.ID){{ end }} })
 {{- end }}

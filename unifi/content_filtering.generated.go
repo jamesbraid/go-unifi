@@ -92,7 +92,7 @@ func (c *ApiClient) CreateContentFiltering(ctx context.Context, site string, d *
 // value, where a full write would assert this struct's zero value for it.
 // See maskedBody for how the named fields become the request body.
 func (c *ApiClient) UpdateContentFilteringFields(ctx context.Context, site string, d *ContentFiltering, fields ...string) (*ContentFiltering, error) {
-	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/content-filtering/%s", site, d.ID), d, fields)
+	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/content-filtering", site), fmt.Sprintf("v2/api/site/%s/content-filtering/%s", site, d.ID), d.ID, d, fields)
 }
 
 func (c *ApiClient) UpdateContentFiltering(ctx context.Context, site string, d *ContentFiltering) (*ContentFiltering, error) {

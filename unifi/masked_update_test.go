@@ -304,3 +304,101 @@ func TestUpdateSiteFieldsAcceptsDescAlone(t *testing.T) {
 		"desc": `"Renamed"`,
 	})
 }
+
+func TestUpdateFirewallPolicyFieldsWritesTheStoredPolicyBack(t *testing.T) {
+	const list = "/proxy/network/v2/api/site/default/firewall-policies"
+	srv, seen := maskedUpdateServer(t, map[string]string{
+		list: `[
+			{"_id":"p0","name":"other","action":"BLOCK"},
+			{"_id":"p1","name":"allow dns","action":"ALLOW","enabled":true,"index":10003,"description":"kept",
+			 "source":{"zone_id":"z1","matching_target":"ANY"},"destination":{"zone_id":"z2","matching_target":"ANY"},
+			 "origin_id":"o1","future_key":{"nested":true}}
+		]`,
+	}, `{"_id":"p1","name":"allow dns","action":"ALLOW","enabled":false}`)
+	c := maskedUpdateClient(t, srv)
+
+	got, err := c.UpdateFirewallPolicyFields(context.Background(), "default",
+		&FirewallPolicy{ID: "p1", Enabled: false}, "enabled")
+	if err != nil {
+		t.Fatalf("UpdateFirewallPolicyFields: %v", err)
+	}
+	if got.Enabled {
+		t.Error("returned policy still enabled")
+	}
+
+	w := expectOneWrite(t, *seen, http.MethodPut, list+"/p1")
+	expectWire(t, decodeObject(t, w.Body), map[string]string{
+		"_id":         `"p1"`,
+		"name":        `"allow dns"`,
+		"action":      `"ALLOW"`,
+		"enabled":     `false`,
+		"index":       `10003`,
+		"description": `"kept"`,
+		"source":      `{"zone_id":"z1","matching_target":"ANY"}`,
+		"destination": `{"zone_id":"z2","matching_target":"ANY"}`,
+		// The PUT replaces the policy, so a key this client does not model
+		// survives only because it was read back verbatim.
+		"origin_id":  `"o1"`,
+		"future_key": `{"nested":true}`,
+	})
+}
+
+func TestUpdateFirewallZoneFieldsDropsReadOnlyStoredKeys(t *testing.T) {
+	const list = "/proxy/network/v2/api/site/default/firewall/zone"
+	srv, seen := maskedUpdateServer(t, map[string]string{
+		list: `[{"_id":"z1","name":"lan","network_ids":["n1"],"site_id":"s","external_id":"e","default_zone":false,
+			"zone_key":"internal","attr_no_delete":true,"future_key":1}]`,
+	}, `{"_id":"z1","name":"renamed","network_ids":["n1"]}`)
+	c := maskedUpdateClient(t, srv)
+
+	if _, err := c.UpdateFirewallZoneFields(context.Background(), "default",
+		&FirewallZone{ID: "z1", Name: "renamed"}, "name"); err != nil {
+		t.Fatalf("UpdateFirewallZoneFields: %v", err)
+	}
+
+	// The zone write DTO refuses the server-assigned keys a read fills in, so
+	// they must not ride back on the stored object.
+	w := expectOneWrite(t, *seen, http.MethodPut, list+"/z1")
+	expectWire(t, decodeObject(t, w.Body), map[string]string{
+		"_id":         `"z1"`,
+		"name":        `"renamed"`,
+		"network_ids": `["n1"]`,
+		"future_key":  `1`,
+	})
+}
+
+func TestUpdateNetworkMembersGroupFieldsReadsThePluralList(t *testing.T) {
+	srv, seen := maskedUpdateServer(t, map[string]string{
+		"/proxy/network/v2/api/site/default/network-members-groups": `[{"id":"g1","name":"g","type":"CLIENTS","members":["aa:bb:cc:dd:ee:ff"]}]`,
+	}, `{"id":"g1","name":"renamed","type":"CLIENTS","members":["aa:bb:cc:dd:ee:ff"]}`)
+	c := maskedUpdateClient(t, srv)
+
+	if _, err := c.UpdateNetworkMembersGroupFields(context.Background(), "default",
+		&NetworkMembersGroup{ID: "g1", Name: "renamed"}, "name"); err != nil {
+		t.Fatalf("UpdateNetworkMembersGroupFields: %v", err)
+	}
+
+	w := expectOneWrite(t, *seen, http.MethodPut, "/proxy/network/v2/api/site/default/network-members-group/g1")
+	expectWire(t, decodeObject(t, w.Body), map[string]string{
+		"id":      `"g1"`,
+		"name":    `"renamed"`,
+		"type":    `"CLIENTS"`,
+		"members": `["aa:bb:cc:dd:ee:ff"]`,
+	})
+}
+
+func TestUpdateDNSRecordFieldsUnknownRecord(t *testing.T) {
+	srv, seen := maskedUpdateServer(t, map[string]string{
+		"/proxy/network/v2/api/site/default/static-dns": `[{"_id":"d1","key":"a.example"}]`,
+	}, `{}`)
+	c := maskedUpdateClient(t, srv)
+
+	_, err := c.UpdateDNSRecordFields(context.Background(), "default", &DNSRecord{ID: "nope", Value: "x"}, "value")
+	var nf *NotFoundError
+	if !errors.As(err, &nf) {
+		t.Fatalf("missing record did not surface as NotFoundError: %v", err)
+	}
+	if len(*seen) != 0 {
+		t.Errorf("wrote despite the record being absent: %+v", *seen)
+	}
+}

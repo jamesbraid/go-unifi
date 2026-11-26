@@ -57,6 +57,12 @@ func (src FirewallZone) MarshalJSON() ([]byte, error) {
 	})
 }
 
+// readOnlyWire names the fields MarshalJSON drops, for a write that starts
+// from the stored object rather than from this struct; see bareMasked.
+func (FirewallZone) readOnlyWire() []string {
+	return []string{"site_id", "attr_hidden", "attr_hidden_id", "attr_no_delete", "attr_no_edit", "cloud_template", "default_zone", "external_id", "zone_key"}
+}
+
 func (dst *FirewallZone) UnmarshalJSON(b []byte) error {
 	type Alias FirewallZone
 	aux := &struct {
@@ -99,7 +105,7 @@ func (c *ApiClient) CreateFirewallZone(ctx context.Context, site string, d *Fire
 // value, where a full write would assert this struct's zero value for it.
 // See maskedBody for how the named fields become the request body.
 func (c *ApiClient) UpdateFirewallZoneFields(ctx context.Context, site string, d *FirewallZone, fields ...string) (*FirewallZone, error) {
-	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/firewall/zone/%s", site, d.ID), d, fields)
+	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/firewall/zone", site), fmt.Sprintf("v2/api/site/%s/firewall/zone/%s", site, d.ID), d.ID, d, fields)
 }
 
 func (c *ApiClient) UpdateFirewallZone(ctx context.Context, site string, d *FirewallZone) (*FirewallZone, error) {

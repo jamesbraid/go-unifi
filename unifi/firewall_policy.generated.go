@@ -229,7 +229,7 @@ func (c *ApiClient) CreateFirewallPolicy(ctx context.Context, site string, d *Fi
 // value, where a full write would assert this struct's zero value for it.
 // See maskedBody for how the named fields become the request body.
 func (c *ApiClient) UpdateFirewallPolicyFields(ctx context.Context, site string, d *FirewallPolicy, fields ...string) (*FirewallPolicy, error) {
-	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/firewall-policies/%s", site, d.ID), d, fields)
+	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/firewall-policies", site), fmt.Sprintf("v2/api/site/%s/firewall-policies/%s", site, d.ID), d.ID, d, fields)
 }
 
 func (c *ApiClient) UpdateFirewallPolicy(ctx context.Context, site string, d *FirewallPolicy) (*FirewallPolicy, error) {

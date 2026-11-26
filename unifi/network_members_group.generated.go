@@ -60,5 +60,5 @@ func (dst *NetworkMembersGroup) UnmarshalJSON(b []byte) error {
 // value, where a full write would assert this struct's zero value for it.
 // See maskedBody for how the named fields become the request body.
 func (c *ApiClient) UpdateNetworkMembersGroupFields(ctx context.Context, site string, d *NetworkMembersGroup, fields ...string) (*NetworkMembersGroup, error) {
-	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/network-members-group/%s", site, d.ID), d, fields)
+	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/network-members-groups", site), fmt.Sprintf("v2/api/site/%s/network-members-group/%s", site, d.ID), d.ID, d, fields)
 }

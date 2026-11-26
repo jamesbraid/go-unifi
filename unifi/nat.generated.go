@@ -175,7 +175,7 @@ func (c *ApiClient) CreateNat(ctx context.Context, site string, d *Nat) (*Nat, e
 // value, where a full write would assert this struct's zero value for it.
 // See maskedBody for how the named fields become the request body.
 func (c *ApiClient) UpdateNatFields(ctx context.Context, site string, d *Nat, fields ...string) (*Nat, error) {
-	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/nat/%s", site, d.ID), d, fields)
+	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/nat", site), fmt.Sprintf("v2/api/site/%s/nat/%s", site, d.ID), d.ID, d, fields)
 }
 
 func (c *ApiClient) UpdateNat(ctx context.Context, site string, d *Nat) (*Nat, error) {

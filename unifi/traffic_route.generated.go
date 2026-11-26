@@ -221,7 +221,7 @@ func (c *ApiClient) CreateTrafficRoute(ctx context.Context, site string, d *Traf
 // value, where a full write would assert this struct's zero value for it.
 // See maskedBody for how the named fields become the request body.
 func (c *ApiClient) UpdateTrafficRouteFields(ctx context.Context, site string, d *TrafficRoute, fields ...string) (*TrafficRoute, error) {
-	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/trafficroutes/%s", site, d.ID), d, fields)
+	return bareMasked(ctx, c, fmt.Sprintf("v2/api/site/%s/trafficroutes", site), fmt.Sprintf("v2/api/site/%s/trafficroutes/%s", site, d.ID), d.ID, d, fields)
 }
 
 func (c *ApiClient) UpdateTrafficRoute(ctx context.Context, site string, d *TrafficRoute) (*TrafficRoute, error) {
