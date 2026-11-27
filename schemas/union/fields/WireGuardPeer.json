@@ -1,0 +1,9 @@
+{
+  "allowed_ips": [
+    ""
+  ],
+  "interface_ip": "",
+  "name": "",
+  "network_id": "",
+  "public_key": ""
+}

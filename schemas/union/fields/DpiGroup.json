@@ -1,0 +1,7 @@
+{
+  "dpiapp_ids": [
+    "[\\d\\w-]+"
+  ],
+  "enabled": "false|true",
+  "name": ".{1,128}"
+}

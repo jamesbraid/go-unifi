@@ -1,0 +1,25 @@
+{
+  "alerts": [
+    {
+      "category": "",
+      "gid": "[\\d]+",
+      "id": "[\\d]+",
+      "signature": "",
+      "tracking": [
+        {
+          "direction": "both|src|dest",
+          "mode": "ip|subnet|network",
+          "value": ""
+        }
+      ],
+      "type": "all|track"
+    }
+  ],
+  "whitelist": [
+    {
+      "direction": "both|src|dest",
+      "mode": "ip|subnet|network",
+      "value": ""
+    }
+  ]
+}

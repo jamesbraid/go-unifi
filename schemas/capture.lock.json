@@ -13,8 +13,8 @@
     "content_store_locator": "sha256/b5ab809c2680b7ec22106ef19c7942f1fa343338c3eed1829303d95b2ce4fdd7"
   },
   "inputs": {
-    "extraction_rules_sha256": "531bd12eece41c3f8c3d9b3565475eb85c148c27f5af52c510c375d7e217e1ac",
-    "generator_inputs_sha256": "d3993bcb72f50b81199cfd418338596e5c2c5e8374c61a45030415f786cbadf3"
+    "extraction_rules_sha256": "5a34dc4c1a5833799bd6a054c3bb064413798fae3de0c3c7c1d89e8ea0d13294",
+    "generator_inputs_sha256": "4c46272e7865e36c3af455fac5bf4fe2ec7fc4dfa20513d3a7b7006c3dc1154b"
   },
   "snapshots": {
     "structural_sha256": "4568e3c9414b1ab4ec2b66c3c5109537e5fdcd2cf26345d51229e490e8f470a7",

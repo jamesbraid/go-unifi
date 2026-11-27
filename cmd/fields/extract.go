@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/iancoleman/strcase"
+	"github.com/klauspost/compress/zstd"
 	"github.com/ubiquiti-community/go-unifi/internal/fields"
 	"pault.ag/go/debian/deb"
 )
@@ -84,8 +85,47 @@ func extractArtifacts(artifactPath, workDir string) (*artifacts, error) {
 	if bytes.HasPrefix(magic, []byte("!<arch>\n")) {
 		return extractFromDeb(f, workDir)
 	}
+	if bytes.HasPrefix(magic, gzipMagic) || bytes.HasPrefix(magic, zstdMagic) {
+		return extractFromLayer(f, magic, workDir)
+	}
 
 	return extractFromInstaller(f, workDir)
+}
+
+var (
+	gzipMagic = []byte{0x1f, 0x8b}
+	zstdMagic = []byte{0x28, 0xb5, 0x2f, 0xfd}
+)
+
+// extractFromLayer reads one compressed OCI image layer: a gzip or zstd tar
+// whose members are paths in the image's root filesystem. A capture from a
+// unifi-containers image retains only the layer that carries ace.jar, so the
+// artifact is that blob, addressed by the digest the image manifest gives it.
+func extractFromLayer(f *os.File, magic []byte, workDir string) (*artifacts, error) {
+	var layer io.Reader
+	if bytes.HasPrefix(magic, gzipMagic) {
+		gz, err := gzip.NewReader(f)
+		if err != nil {
+			return nil, fmt.Errorf("open gzip layer: %w", err)
+		}
+		defer gz.Close()
+		layer = gz
+	} else {
+		zr, err := zstd.NewReader(f)
+		if err != nil {
+			return nil, fmt.Errorf("open zstd layer: %w", err)
+		}
+		defer zr.Close()
+		layer = zr
+	}
+	found := &artifacts{}
+	if err := captureTarMembers(tar.NewReader(layer), workDir, found); err != nil {
+		return nil, err
+	}
+	if found.aceJar == "" {
+		return nil, errors.New("ace.jar not found in the image layer")
+	}
+	return found, nil
 }
 
 // extractFromDeb walks a debian package's data archive and captures the

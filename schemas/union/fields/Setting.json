@@ -1,0 +1,656 @@
+{
+  "auto_speedtest": {
+    "cron_expr": "",
+    "enabled": "false|true",
+    "speed_test_mode": "ALL|CUSTOM",
+    "wan_list": [
+      "WAN[2-9]?"
+    ]
+  },
+  "baresip": {
+    "enabled": "true|false",
+    "outbound_proxy": "",
+    "package_url": "",
+    "server": ""
+  },
+  "broadcast": {
+    "sound_after_enabled": "true|false",
+    "sound_after_resource": "",
+    "sound_after_type": "sample|media",
+    "sound_before_enabled": "true|false",
+    "sound_before_resource": "",
+    "sound_before_type": "sample|media"
+  },
+  "connectivity": {
+    "enable_isolated_wlan": "true|false",
+    "enabled": "true|false",
+    "mlo_mesh_enabled": "true|false",
+    "uplink_host": "",
+    "uplink_type": "",
+    "x_mesh_essid": "",
+    "x_mesh_psk": ""
+  },
+  "country": {
+    "code": "[\\d]{1,3}"
+  },
+  "dashboard": {
+    "layout_preference": "auto|manual",
+    "widgets": [
+      {
+        "enabled": "true|false",
+        "name": "critical_traffic_prioritization|cybersecure|traffic_identification|wifi_technology|wifi_channels|wifi_client_experience|wifi_tx_retries|most_active_apps_aps_clients|most_active_apps_clients|most_active_aps_clients|most_active_apps_aps|most_active_apps|v2_most_active_aps|v2_most_active_clients|wifi_connectivity|ap_radio_density|wifi_channel_preset_configuration|most_common_client_fingerprints|wan_activity"
+      }
+    ]
+  },
+  "device_supervision": {
+    "global_supervision_enabled": "true|false",
+    "heartbeat_interval_seconds": "^([6-9][0-9]|[1-2][0-9][0-9]|300)$",
+    "power_off_duration_seconds": "^([6-9][0-9]|[1-9][0-9]{2}|[1-8][0-9]{3}|9000)$",
+    "silence_threshold_seconds": "^(300|[3-9][0-9][0-9]|[1-8][0-9]{3}|9000)$"
+  },
+  "doh": {
+    "custom_servers": [
+      {
+        "enabled": "true|false",
+        "sdns_stamp": "",
+        "server_name": ""
+      }
+    ],
+    "server_names": [
+      ""
+    ],
+    "state": "off|auto|manual|custom"
+  },
+  "dpi": {
+    "enabled": "false|true",
+    "fingerprintingEnabled": "false|true"
+  },
+  "element_adopt": {
+    "enabled": "true|false",
+    "x_element_essid": "",
+    "x_element_psk": ""
+  },
+  "ether_lighting": {
+    "network_overrides": [
+      {
+        "key": "",
+        "raw_color_hex": "[0-9A-Fa-f]{6}"
+      }
+    ],
+    "speed_overrides": [
+      {
+        "key": "FE|GbE|2.5GbE|5GbE|10GbE|25GbE|40GbE|100GbE",
+        "raw_color_hex": "[0-9A-Fa-f]{6}"
+      }
+    ]
+  },
+  "global_ap": {
+    "6e_channel_size": "20|40|80|160",
+    "6e_tx_power": "[0-9]|[1-4][0-9]",
+    "6e_tx_power_mode": "auto|medium|high|low|custom",
+    "ap_exclusions": [
+      "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"
+    ],
+    "na_channel_size": "20|40|80|160",
+    "na_tx_power": "[0-9]|[1-4][0-9]",
+    "na_tx_power_mode": "auto|medium|high|low|custom",
+    "ng_channel_size": "20|40",
+    "ng_tx_power": "[0-9]|[1-4][0-9]",
+    "ng_tx_power_mode": "auto|medium|high|low|custom"
+  },
+  "global_nat": {
+    "excluded_network_ids": [
+      ""
+    ],
+    "mode": "auto|custom|off"
+  },
+  "global_switch": {
+    "acl_device_isolation": [
+      ""
+    ],
+    "acl_l3_isolation": [
+      {
+        "destination_networks": [
+          ""
+        ],
+        "source_network": ""
+      }
+    ],
+    "auto_stp_edge_detection_enabled": "true|false",
+    "dhcp_snoop": "true|false",
+    "dot1x_fallback_networkconf_id": "[\\d\\w-]+|",
+    "dot1x_portctrl_enabled": "true|false",
+    "flood_known_protocols": "true|false",
+    "flowctrl_enabled": "true|false",
+    "forward_unknown_mcast_router_ports": "true|false",
+    "jumboframe_enabled": "true|false",
+    "link_debounce": "0|[1-9]00|[1-4][0-9]00|5000",
+    "poe_staging_delay_msec": "0|200|400|600|800|1000|1200|1400|1600|1800|2000",
+    "radiusprofile_id": "",
+    "stp_version": "stp|rstp|disabled",
+    "switch_exclusions": [
+      "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"
+    ]
+  },
+  "guest_access": {
+    "allowed_subnet_": "",
+    "auth": "none|hotspot|custom",
+    "auth_url": "^[^\\x00-\\x1F\\x7F]*$",
+    "authorize_use_sandbox": "true|false",
+    "custom_ip": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
+    "ec_enabled": "true|false",
+    "expire": "[\\d]+|custom",
+    "expire_number": "^[1-9][0-9]{0,5}|1000000$",
+    "expire_unit": "1|60|1440",
+    "facebook_app_id": "",
+    "facebook_enabled": "true|false",
+    "facebook_scope_email": "true|false",
+    "gateway": "paypal|stripe|authorize|quickpay|merchantwarrior|ippay",
+    "google_client_id": "",
+    "google_domain": "",
+    "google_enabled": "true|false",
+    "google_scope_email": "true|false",
+    "ippay_use_sandbox": "true|false",
+    "merchantwarrior_use_sandbox": "false|true",
+    "password_enabled": "true|false",
+    "payment_enabled": "true|false",
+    "paypal_use_sandbox": "true|false",
+    "portal_customized": "true|false",
+    "portal_customized_authentication_text": "",
+    "portal_customized_bg_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_bg_image_enabled": "true|false",
+    "portal_customized_bg_image_filename": "",
+    "portal_customized_bg_image_tile": "true|false",
+    "portal_customized_bg_type": "color|image|gallery",
+    "portal_customized_box_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_box_link_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_box_opacity": "^[1-9][0-9]?$|^100$|^$",
+    "portal_customized_box_radius": "[0-9]|[1-4][0-9]|50",
+    "portal_customized_box_text_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_button_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_button_text": "",
+    "portal_customized_button_text_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_languages": [
+      "^[a-z]{2}([_-][a-zA-Z]{2,4})*$"
+    ],
+    "portal_customized_link_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_logo_enabled": "true|false",
+    "portal_customized_logo_filename": "",
+    "portal_customized_logo_position": "left|center|right",
+    "portal_customized_logo_size": "6[4-9]|[7-9][0-9]|1[0-8][0-9]|19[0-2]",
+    "portal_customized_success_text": "",
+    "portal_customized_text_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_title": "",
+    "portal_customized_tos": "",
+    "portal_customized_tos_enabled": "true|false",
+    "portal_customized_unsplash_author_name": "",
+    "portal_customized_unsplash_author_username": "",
+    "portal_customized_welcome_text": "",
+    "portal_customized_welcome_text_enabled": "true|false",
+    "portal_customized_welcome_text_position": "under_logo|above_boxes",
+    "portal_enabled": "true|false",
+    "portal_hostname": "^[a-zA-Z0-9.-]+$|^$",
+    "portal_use_hostname": "true|false",
+    "quickpay_testmode": "true|false",
+    "radius_auth_type": "chap|mschapv2",
+    "radius_disconnect_enabled": "true|false",
+    "radius_disconnect_port": "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]",
+    "radius_enabled": "true|false",
+    "radiusprofile_id": "",
+    "redirect_enabled": "true|false",
+    "redirect_https": "true|false",
+    "redirect_to_https": "true|false",
+    "redirect_url": "",
+    "restricted_dns_enabled": "false|true",
+    "restricted_dns_servers": [
+      "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$"
+    ],
+    "restricted_subnet_": "",
+    "voucher_customized": "true|false",
+    "voucher_enabled": "true|false",
+    "wechat_app_id": "",
+    "wechat_enabled": "true|false",
+    "wechat_shop_id": "",
+    "x_authorize_loginid": "",
+    "x_authorize_transactionkey": "",
+    "x_facebook_app_secret": "",
+    "x_google_client_secret": "",
+    "x_ippay_terminalid": "",
+    "x_merchantwarrior_apikey": "",
+    "x_merchantwarrior_apipassphrase": "",
+    "x_merchantwarrior_merchantuuid": "",
+    "x_password": "",
+    "x_paypal_password": "",
+    "x_paypal_signature": "",
+    "x_paypal_username": "",
+    "x_quickpay_agreementid": "",
+    "x_quickpay_apikey": "",
+    "x_quickpay_merchantid": "",
+    "x_stripe_api_key": "",
+    "x_wechat_app_secret": "",
+    "x_wechat_secret_key": ""
+  },
+  "igmp_snooping": {
+    "auto_unknown_traffic_handling": "true|false",
+    "enabled": "true|false",
+    "failover_querier": "",
+    "fastleave_for_network_ids": [
+      ""
+    ],
+    "flood_known_protocols": "true|false",
+    "flood_unknown_multicast_for_network_ids": [
+      ""
+    ],
+    "forward_unknown_mcast_router_ports": "true|false",
+    "network_ids": [
+      ""
+    ],
+    "primary_querier": "",
+    "querier_addresses": [
+      {
+        "mac": "",
+        "network_id": "",
+        "querier_address": "",
+        "query_interval": "[3-9][0-9]|1[0-7][0-9]|180"
+      }
+    ],
+    "querier_mode": "PRIMARY_AND_FAILOVER|CUSTOM|OFF",
+    "querier_subscription_mode": "ALL|CUSTOM",
+    "querier_switches": [
+      ""
+    ],
+    "subscription_mode": "ALL|CUSTOM",
+    "switches": [
+      ""
+    ]
+  },
+  "ips": {
+    "advanced_filtering_preference": "|manual|disabled",
+    "content_filtering_blocking_page_enabled": "true|false",
+    "enabled_categories": [
+      "emerging-activex|emerging-attackresponse|botcc|emerging-chat|ciarmy|compromised|emerging-dns|emerging-dos|dshield|emerging-exploit|emerging-ftp|emerging-games|emerging-icmp|emerging-icmpinfo|emerging-imap|emerging-inappropriate|emerging-info|emerging-malware|emerging-misc|emerging-mobile|emerging-netbios|emerging-p2p|emerging-policy|emerging-pop3|emerging-rpc|emerging-scada|emerging-scan|emerging-shellcode|emerging-smtp|emerging-snmp|emerging-sql|emerging-telnet|emerging-tftp|tor|emerging-useragent|emerging-voip|emerging-webapps|emerging-webclient|emerging-webserver|emerging-worm|exploit-kit|adware-pup|botcc-portgrouped|phishing|threatview-cs-c2|3coresec|chat|coinminer|current-events|drop|hunting|icmp-info|inappropriate|info|ja3|policy|scada|dark-web-blocker-list|malicious-hosts|dyn_dns|file_sharing|remote_access|ta_abused_services"
+    ],
+    "enabled_networks": [
+      ""
+    ],
+    "honeypot": [
+      {
+        "ip_address": "",
+        "network_id": "",
+        "version": "v4|v6"
+      }
+    ],
+    "honeypot_enabled": "true|false",
+    "ips_mode": "ids|ips|ipsInline|disabled",
+    "memory_optimized": "true|false",
+    "restrict_torrents": "true|false"
+  },
+  "ips_suppression": {
+    "alerts": [
+      {
+        "category": "",
+        "gid": "[\\d]+",
+        "id": "[\\d]+",
+        "signature": "",
+        "tracking": [
+          {
+            "direction": "both|src|dest",
+            "mode": "ip|subnet|network",
+            "value": ""
+          }
+        ],
+        "type": "all|track"
+      }
+    ],
+    "whitelist": [
+      {
+        "direction": "both|src|dest",
+        "mode": "ip|subnet|network",
+        "value": ""
+      }
+    ]
+  },
+  "lcm": {
+    "brightness": "[1-9]|[1-9][0-9]|100",
+    "enabled": "true|false",
+    "idle_timeout": "[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600",
+    "sync": "true|false",
+    "touch_event": "true|false"
+  },
+  "locale": {
+    "timezone": ""
+  },
+  "lte": {
+    "lan_enabled_devices": [
+      "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"
+    ]
+  },
+  "magic_site_to_site_vpn": {
+    "enabled": "true|false"
+  },
+  "mdns": {
+    "custom_services": [
+      {
+        "address": "^_[a-zA-Z0-9._-]+\\._(tcp|udp)(\\.local)?$",
+        "name": ""
+      }
+    ],
+    "mode": "all|auto|custom",
+    "predefined_services": [
+      {
+        "code": "amazon_devices|android_tv_remote|apple_airDrop|apple_airPlay|apple_file_sharing|apple_iChat|apple_iTunes|aqara|bose|dns_service_discovery|ftp_servers|google_chromecast|homeKit|matter_network|philips_hue|printers|roku|scanners|shelly|sonos|spotify_connect|ssh_servers|time_capsule|web_servers|windows_file_sharing_samba"
+      }
+    ]
+  },
+  "mgmt": {
+    "advanced_feature_enabled": "true|false",
+    "alert_enabled": "true|false",
+    "auto_upgrade": "true|false",
+    "auto_upgrade_hour": "[0-9]|1[0-9]|2[0-3]|^$",
+    "boot_sound": "true|false",
+    "debug_tools_enabled": "true|false",
+    "direct_connect_enabled": "true|false",
+    "led_enabled": "true|false",
+    "outdoor_mode_enabled": "true|false",
+    "unifi_idp_enabled": "true|false",
+    "wifiman_enabled": "true|false",
+    "x_mgmt_key": "[0-9a-f]{32}",
+    "x_ssh_auth_password_enabled": "true|false",
+    "x_ssh_bind_wildcard": "true|false",
+    "x_ssh_enabled": "true|false",
+    "x_ssh_keys": [
+      ""
+    ],
+    "x_ssh_md5passwd": "",
+    "x_ssh_password": ".{1,128}",
+    "x_ssh_sha512passwd": "",
+    "x_ssh_username": "^[_A-Za-z0-9][-_.A-Za-z0-9]{0,29}$"
+  },
+  "netflow": {
+    "auto_engine_id_enabled": "true|false",
+    "enabled": "true|false",
+    "engine_id": "^$|[1-9][0-9]*",
+    "export_frequency": "[\\d]+",
+    "network_ids": [
+      ""
+    ],
+    "port": "102[4-9]|10[3-9][0-9]|1[1-9][0-9]{2}|[2-9][0-9]{3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]",
+    "refresh_rate": "[\\d]+",
+    "sampling_mode": "off|hash|random|deterministic",
+    "sampling_rate": "[2-9]|[1-9][0-9]{1,3}|1[0-5][0-9]{3}|16[0-2][0-9]{2}|163[0-7][0-9]|1638[0-3]|^$",
+    "server": ".{0,252}[^\\.]$",
+    "version": "5|9|10"
+  },
+  "network_optimization": {
+    "enabled": "true|false"
+  },
+  "ntp": {
+    "ntp_server_1": "",
+    "ntp_server_2": "",
+    "ntp_server_3": "",
+    "ntp_server_4": "",
+    "setting_preference": "auto|manual"
+  },
+  "porta": {
+    "ugw3_wan2_enabled": "false|true"
+  },
+  "radio_ai": {
+    "auto_adjust_channels_to_country": "true|false",
+    "auto_channel_presets_type": "maximum_speed|conservative|custom",
+    "channels_6e": [
+      "[1-9]|[1-2][0-9]|3[3-9]|[4-5][0-9]|6[0-1]|6[5-9]|[7-8][0-9]|9[0-3]|9[7-9]|1[0-1][0-9]|12[0-5]|129|1[3-4][0-9]|15[0-7]|16[1-9]|1[7-8][0-9]|19[3-9]|2[0-1][0-9]|22[0-1]|22[5-9]|233"
+    ],
+    "channels_blacklist": [
+      {
+        "channel": "[1-9]|[1-9][0-9]|1[0-9][0-9]|2[0-9]|2[0-1][0-9]|22[0-1]|22[5-9]|233",
+        "channel_width": "20|40|80|160|240|320",
+        "radio": "na|ng|6e"
+      }
+    ],
+    "channels_na": [
+      "34|36|38|40|42|44|46|48|52|56|60|64|100|104|108|112|116|120|124|128|132|136|140|144|149|153|157|161|165|169"
+    ],
+    "channels_ng": [
+      "1|2|3|4|5|6|7|8|9|10|11|12|13|14"
+    ],
+    "cron_expr": "",
+    "default": "true|false",
+    "enabled": "true|false",
+    "exclude_devices": [
+      "([0-9a-z]{2}:){5}[0-9a-z]{2}"
+    ],
+    "high_priority_devices": [
+      "([0-9a-z]{2}:){5}[0-9a-z]{2}"
+    ],
+    "ht_modes_na": [
+      "^(20|40|80|160)$"
+    ],
+    "ht_modes_ng": [
+      "^(20|40)$"
+    ],
+    "optimize": [
+      "channel|power"
+    ],
+    "radios": [
+      "na|ng|6e"
+    ],
+    "radios_configuration": [
+      {
+        "channel_width": "20|40|80|160|320",
+        "dfs": "true|false",
+        "radio": "na|ng|6e"
+      }
+    ],
+    "setting_preference": "auto|manual",
+    "useXY": "true|false"
+  },
+  "radius": {
+    "accounting_enabled": "true|false",
+    "acct_port": "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]",
+    "auth_port": "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]",
+    "configure_whole_network": "true|false",
+    "enabled": "true|false",
+    "interim_update_interval": "^([6-9][0-9]|[1-9][0-9]{2,3}|[1-7][0-9]{4}|8[0-5][0-9]{3}|86[0-3][0-9][0-9]|86400)$",
+    "tunneled_reply": "true|false",
+    "x_secret": "^[^\\\\\"' ]{1,48}$"
+  },
+  "rsyslogd": {
+    "contents": [
+      "device|client|firewall_default_policy|triggers|updates|admin_activity|critical|security_detections|vpn|gateway|access_points|switches"
+    ],
+    "debug": "false|true",
+    "enabled": "true|false",
+    "ip": "",
+    "log_all_contents": "false|true",
+    "netconsole_enabled": "true|false",
+    "netconsole_host": "",
+    "netconsole_port": "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]",
+    "port": "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]",
+    "this_controller": "false|true",
+    "this_controller_encrypted_only": "false|true"
+  },
+  "snmp": {
+    "community": ".{1,256}",
+    "enabled": "true|false",
+    "enabledV3": "true|false",
+    "username": "[a-zA-Z0-9_-]{1,30}",
+    "x_password": "[^'\"]{8,32}"
+  },
+  "ssl_inspection": {
+    "state": "off|simple|advanced"
+  },
+  "super_application_degradation": {
+    "enabled": "true|false"
+  },
+  "super_cloudaccess": {
+    "device_auth": "",
+    "device_id": "",
+    "enabled": "true|false",
+    "ubic_uuid": "",
+    "x_certificate_arn": "",
+    "x_certificate_pem": "",
+    "x_private_key": ""
+  },
+  "super_events": {
+    "_ignored": ""
+  },
+  "super_fwupdate": {
+    "controller_channel": "dev|qa|internal|alpha|beta|release-candidate|lts|release",
+    "firmware_channel": "dev|qa|internal|alpha|beta|release-candidate|lts|release",
+    "sso_enabled": "true|false"
+  },
+  "super_identity": {
+    "hostname": "",
+    "name": ""
+  },
+  "super_mail": {
+    "provider": "smtp|cloud|disabled"
+  },
+  "super_mgmt": {
+    "analytics_disapproved_for": "",
+    "auto_upgrade": "true|false",
+    "autobackup_cron_expr": "",
+    "autobackup_days": "-?[\\d]+",
+    "autobackup_enabled": "true|false",
+    "autobackup_local_path": "",
+    "autobackup_max_files": "[\\d]+",
+    "autobackup_post_actions": [
+      "copy_local|copy_cloud"
+    ],
+    "autobackup_timezone": "",
+    "backup_to_cloud_enabled": "true|false",
+    "contact_info_city": "",
+    "contact_info_company_name": "",
+    "contact_info_country": "",
+    "contact_info_full_name": "",
+    "contact_info_phone_number": "",
+    "contact_info_shipping_address_1": "",
+    "contact_info_shipping_address_2": "",
+    "contact_info_state": "",
+    "contact_info_zip": "",
+    "data_retention_setting_preference": "auto|manual",
+    "data_retention_time_in_hours_for_5minutes_scale": "-?[\\d]+",
+    "data_retention_time_in_hours_for_daily_scale": "-?[\\d]+",
+    "data_retention_time_in_hours_for_hourly_scale": "-?[\\d]+",
+    "data_retention_time_in_hours_for_monthly_scale": "-?[\\d]+",
+    "data_retention_time_in_hours_for_others": "-?[\\d]+",
+    "default_site_device_auth_password_alert": "false",
+    "discoverable": "true|false",
+    "enable_analytics": "true|false",
+    "google_maps_api_key": "",
+    "image_maps_use_google_engine": "true|false",
+    "led_enabled": "true|false",
+    "live_chat": "disabled|super-only|everyone",
+    "minimum_usable_hd_space": "[\\d]+",
+    "minimum_usable_sd_space": "[\\d]+",
+    "multiple_sites_enabled": "true|false",
+    "override_inform_host": "true|false",
+    "override_inform_host_location": "",
+    "store_enabled": "disabled|super-only|everyone",
+    "time_series_per_client_stats_enabled": "true|false",
+    "x_ssh_password": "",
+    "x_ssh_username": ""
+  },
+  "super_sdn": {
+    "auth_token": "",
+    "device_id": "",
+    "enabled": "true|false",
+    "migrated": "true|false",
+    "sso_login_enabled": "",
+    "ubic_uuid": ""
+  },
+  "super_smtp": {
+    "enabled": "true|false",
+    "host": "",
+    "port": "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]|^$",
+    "sender": "",
+    "use_auth": "true|false",
+    "use_sender": "true|false",
+    "use_ssl": "true|false",
+    "username": "",
+    "x_password": ""
+  },
+  "teleport": {
+    "enabled": "true|false",
+    "subnet_cidr": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\/([8-9]|[1-2][0-9]|3[0-2])$|^$"
+  },
+  "test_and_commit": {
+    "device_vlan_testing": "true|false",
+    "enabled": "true|false",
+    "mode": "auto|custom",
+    "pages": {
+      "internet": "true|false",
+      "network_settings": "true|false",
+      "vpn": "true|false"
+    }
+  },
+  "traffic_flow": {
+    "enabled_allowed_traffic": "true|false",
+    "gateway_dns_enabled": "true|false",
+    "unifi_device_management_enabled": "true|false",
+    "unifi_services_enabled": "true|false"
+  },
+  "usg": {
+    "arp_cache_base_reachable": "^$|^[1-9]{1}[0-9]{0,4}$",
+    "arp_cache_timeout": "normal|min-dhcp-lease|custom",
+    "broadcast_ping": "true|false",
+    "dhcp_relay_agents_packets": "append|discard|forward|replace|^$",
+    "dhcp_relay_hop_count": "([1-9]|[1-8][0-9]|9[0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])|^$",
+    "dhcp_relay_max_size": "(6[4-9]|[7-9][0-9]|[1-8][0-9]{2}|9[0-8][0-9]|99[0-9]|1[0-3][0-9]{2}|1400)|^$",
+    "dhcp_relay_port": "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]|^$",
+    "dhcpd_hostfile_update": "true|false",
+    "dhcpd_use_dnsmasq": "true|false",
+    "dns_verification": {
+      "domain": "",
+      "primary_dns_server": "",
+      "secondary_dns_server": "",
+      "setting_preference": "auto|manual"
+    },
+    "dnsmasq_all_servers": "true|false",
+    "echo_server": "[^\\\"\\' ]{1,255}",
+    "ftp_module": "true|false",
+    "gre_module": "true|false",
+    "h323_module": "true|false",
+    "icmp_timeout": "",
+    "lldp_enable_all": "true|false",
+    "mss_clamp": "auto|custom|disabled",
+    "mss_clamp_mss": "[1-9][0-9]{2,3}",
+    "offload_accounting": "true|false",
+    "offload_l2_blocking": "true|false",
+    "offload_sch": "true|false",
+    "other_timeout": "",
+    "pptp_module": "true|false",
+    "receive_redirects": "true|false",
+    "send_redirects": "true|false",
+    "sip_module": "true|false",
+    "syn_cookies": "true|false",
+    "tcp_close_timeout": "",
+    "tcp_close_wait_timeout": "",
+    "tcp_established_timeout": "",
+    "tcp_fin_wait_timeout": "",
+    "tcp_last_ack_timeout": "",
+    "tcp_syn_recv_timeout": "",
+    "tcp_syn_sent_timeout": "",
+    "tcp_time_wait_timeout": "",
+    "tftp_module": "true|false",
+    "timeout_setting_preference": "auto|reduced|manual",
+    "udp_other_timeout": "",
+    "udp_stream_timeout": "",
+    "unbind_wan_monitors": "true|false",
+    "upnp_enabled": "true|false",
+    "upnp_nat_pmp_enabled": "true|false",
+    "upnp_secure_mode": "true|false",
+    "upnp_wan_interface": "WAN[2-9]?"
+  },
+  "usg_geo": {
+    "ip_filtering": {
+      "action": "block|allow",
+      "countries": "^([A-Z]{2})?(,[A-Z]{2}){0,149}$",
+      "enabled": "true|false",
+      "traffic_direction": "^(both|ingress|egress)$"
+    }
+  },
+  "usw": {
+    "dhcp_snoop": "true|false"
+  }
+}

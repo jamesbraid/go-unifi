@@ -232,6 +232,8 @@ func fail(err error) {
 func main() {
 	artifactFile := flag.String("file", "", "Local controller artifact to capture")
 	artifactURL := flag.String("url", "", "Controller artifact URL to download and capture")
+	image := flag.String("image", "", "Container image, pinned by digest, whose ace.jar layer to capture")
+	platform := flag.String("platform", "linux/amd64", "Image platform to capture with -image")
 	sourceLocation := flag.String("source-location", "", "Original artifact location (required with -file)")
 	mediaType := flag.String("media-type", "", "Artifact media type")
 	product := flag.String("product", "", "Controller product identity")
@@ -246,11 +248,26 @@ func main() {
 	// Before the artifact is fetched. This used to be checked only inside
 	// captureArtifact, which runs after the download, so a forgotten flag cost
 	// a 130 MB transfer and then reported itself as a panic.
-	if missing := requiredFlagInputs(*mediaType, *product, *build); len(missing) > 0 {
+	// With -image the media type is the layer's, read from the manifest, so
+	// it is not a flag the operator can get wrong.
+	flagMediaType := *mediaType
+	if *image != "" {
+		if *mediaType != "" {
+			fail(errors.New("-media-type comes from the image manifest with -image; leave it unset"))
+		}
+		flagMediaType = "from-manifest"
+	}
+	if missing := requiredFlagInputs(flagMediaType, *product, *build); len(missing) > 0 {
 		fail(fmt.Errorf("missing required input: %s", strings.Join(missing, ", ")))
 	}
-	if (*artifactFile == "") == (*artifactURL == "") {
-		fail(errors.New("exactly one of -file or -url is required"))
+	sources := 0
+	for _, v := range []string{*artifactFile, *artifactURL, *image} {
+		if v != "" {
+			sources++
+		}
+	}
+	if sources != 1 {
+		fail(errors.New("exactly one of -file, -url or -image is required"))
 	}
 	wd, err := os.Getwd()
 	if err != nil {
@@ -279,6 +296,24 @@ func main() {
 	}
 	artifactPath := *artifactFile
 	var downloadDir string
+	if *image != "" {
+		if err := os.MkdirAll(*contentStore, 0o700); err != nil {
+			fail(err)
+		}
+		downloadDir, err = os.MkdirTemp(*contentStore, ".capture-download-*")
+		if err != nil {
+			fail(err)
+		}
+		defer os.RemoveAll(downloadDir)
+		artifactPath, *mediaType, *sourceLocation, err = fetchImageLayer(
+			context.Background(),
+			&http.Client{Timeout: 2 * time.Hour},
+			*image, *platform, downloadDir,
+		)
+		if err != nil {
+			fail(err)
+		}
+	}
 	if *artifactURL != "" {
 		if err := os.MkdirAll(*contentStore, 0o700); err != nil {
 			fail(err)

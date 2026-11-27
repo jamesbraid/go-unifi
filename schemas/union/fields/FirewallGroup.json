@@ -1,0 +1,11 @@
+{
+  "description": "",
+  "group_members": [
+    ""
+  ],
+  "group_type": "address-group|port-group|ipv6-address-group|domain-group",
+  "name": ".{1,64}",
+  "source": "static|dynamic",
+  "update_interval_seconds": "",
+  "url": ""
+}

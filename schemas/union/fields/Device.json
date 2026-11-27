@@ -1,0 +1,352 @@
+{
+  "afc_enabled": "true|false",
+  "alarm_relay_config": {
+    "overheat_enabled": "true|false",
+    "overheat_hysteresis_celsius": "-?\\d{1,6}",
+    "overheat_threshold_celsius": "-?\\d{1,6}",
+    "poe_overvoltage_lockout_enabled": "true|false",
+    "poe_undervoltage_lockout_enabled": "true|false",
+    "power_state_enabled": "true|false",
+    "pulse_time_seconds": "-?\\d{1,6}"
+  },
+  "atf_enabled": "true|false",
+  "audio_info": {
+    "channel": "[2-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]",
+    "role": "host|client"
+  },
+  "bandsteering_mode": "off|equal|prefer_5g",
+  "baresip_auth_user": "^\\+?[a-zA-Z0-9_.\\-!~*'()]*",
+  "baresip_enabled": "true|false",
+  "baresip_extension": "^\\+?[a-zA-Z0-9_.\\-!~*'()]*",
+  "beep_enabled": "true|false",
+  "config_network": {
+    "bonding_enabled": "true|false",
+    "dns1": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$",
+    "dns2": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$",
+    "dnssuffix": "",
+    "gateway": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
+    "ip": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$",
+    "netmask": "^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254)))))$",
+    "type": "dhcp|static"
+  },
+  "disabled": "true|false",
+  "dot1x_fallback_networkconf_id": "[\\d\\w-]+|",
+  "dot1x_portctrl_enabled": "true|false",
+  "dpi_enabled": "true|false",
+  "eav_bridge_role": "host|client",
+  "ether_lighting": {
+    "behavior": "breath|steady",
+    "brightness": "[1-9]|[1-9][0-9]|100",
+    "led_mode": "standard|etherlighting",
+    "mode": "speed|network"
+  },
+  "ethernet_overrides": [
+    {
+      "disabled": "true|false",
+      "ifname": "eth[0-9]{1,2}",
+      "networkgroup": "LAN[2-8]?|WAN[2-9]?|MGMT"
+    }
+  ],
+  "fan_mode_override": "default|quiet",
+  "flowctrl_enabled": "true|false",
+  "gateway_vrrp_mode": "primary|secondary",
+  "gateway_vrrp_priority": "[1-9][0-9]|[1-9][0-9][0-9]",
+  "green_ap_enabled": "true|false",
+  "hardware_offload": "true|false",
+  "hdmi_ports": {
+    "color_format": "",
+    "connected": "true|false",
+    "latency": "",
+    "port_index": "",
+    "refresh_rate": "",
+    "resolution": "",
+    "state": "CLIENT_STATE_SUSPENDING|WAITING_HOST_MODE|OPERATING",
+    "type": "in|out",
+    "up": "true|false"
+  },
+  "hostname": ".{1,128}",
+  "jumboframe_enabled": "true|false",
+  "lcm_brightness": "[1-9]|[1-9][0-9]|100",
+  "lcm_brightness_override": "true|false",
+  "lcm_idle_timeout": "[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600",
+  "lcm_idle_timeout_override": "true|false",
+  "lcm_night_mode_begins": "(^$)|(^(0[0-9])|(1[0-9])|(2[0-3])):([0-5][0-9]$)",
+  "lcm_night_mode_ends": "(^$)|(^(0[0-9])|(1[0-9])|(2[0-3])):([0-5][0-9]$)",
+  "lcm_orientation_override": "0|90|180|270",
+  "lcm_settings_restricted_access": "true|false",
+  "lcm_status": "true|false",
+  "lcm_tracker_enabled": "true|false",
+  "lcm_tracker_seed": ".{0,50}",
+  "led_override": "default|on|off",
+  "led_override_color": "^#(?:[0-9a-fA-F]{3}){1,2}$",
+  "led_override_color_brightness": "^[0-9][0-9]?$|^100$",
+  "locked": "true|false",
+  "loopback_override": "true|false",
+  "lowpfmode_override": "true|false",
+  "lte_apn": ".{1,128}",
+  "lte_auth_type": "PAP|CHAP|PAP-CHAP|NONE",
+  "lte_data_limit_enabled": "true|false",
+  "lte_data_warning_enabled": "true|false",
+  "lte_ext_ant": "true|false",
+  "lte_hard_limit": "\\d+",
+  "lte_password": "",
+  "lte_poe": "true|false",
+  "lte_roaming_allowed": "true|false",
+  "lte_sim_pin": "[0-9]{4,8}",
+  "lte_soft_limit": "\\d+",
+  "lte_username": "",
+  "mbb_overrides": {
+    "primary_slot": "1|2",
+    "sim": [
+      {
+        "current_apn": {
+          "apn": "",
+          "auth_type": "PAP|CHAP|PAP-CHAP|NONE",
+          "password": "",
+          "pdp_type": "IPv4|IPv6|IPv4v6",
+          "roaming": "true|false",
+          "username": ""
+        },
+        "data_hard_limit_bytes": "\\d+",
+        "data_limit_enabled": "true|false",
+        "data_soft_limit_bytes": "\\d+",
+        "data_soft_limit_display_unit": "MB|GB",
+        "data_warning_threshold": "[0-9]|[1-9][0-9]|100",
+        "reset_date": "[0-9]|[1-2][0-9]|3[0-1]",
+        "reset_policy": "day|week|month",
+        "slot": "1|2",
+        "use_custom_apn": "true|false"
+      }
+    ]
+  },
+  "mesh_mlo_enabled": "true|false",
+  "mesh_sta_vap_enabled": "true|false",
+  "mgmt_network_id": "[\\d\\w-]+",
+  "name": ".{0,128}",
+  "nut_server": {
+    "credential_required": "true|false",
+    "enabled": "true|false",
+    "id": "",
+    "password": "",
+    "port": "[0-9]{1,5}",
+    "username": ""
+  },
+  "oob_port_config": [
+    {
+      "enabled": "true|false",
+      "ipv4": {
+        "ip": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$",
+        "netmask": "^(0|[1-9]|1[0-9]|2[0-9]|3[0-2])$|^$",
+        "type": "dhcp|static"
+      },
+      "ipv6": {
+        "ip": "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$",
+        "netmask": "^(0|[1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$",
+        "type": "slaac|dhcp|static|none"
+      },
+      "unit_id": "[1-8]"
+    }
+  ],
+  "outdoor_mode_override": "default|on|off",
+  "outlet_enabled": "true|false",
+  "outlet_overrides": [
+    {
+      "cycle_enabled": "true|false",
+      "index": "[0-9]{1,2}",
+      "name": ".{0,128}",
+      "relay_state": "true|false"
+    }
+  ],
+  "outlet_power_cycle_enabled": "true|false",
+  "outlet_power_cycle_on_ac_recovery_enabled": "true|false",
+  "outlet_power_cycle_on_ac_recovery_seconds": "[6-9][0-9]|[1-5][0-9]{2}|600",
+  "outlet_power_cycle_on_internet_loss_seconds": "[5-9]|[1-9][0-9]|[1-8][0-9]{2}|900",
+  "peer_to_peer_mode": "ap|sta",
+  "poe_mode": "auto|pasv24|passthrough|off",
+  "port_overrides": [
+    {
+      "aggregate_members": [
+        "[1-9]|[1-4][0-9]|5[0-6]"
+      ],
+      "autoneg": "true|false",
+      "dot1x_ctrl": "auto|force_authorized|force_unauthorized|mac_based|multi_host",
+      "dot1x_idle_timeout": "[0-9]|[1-9][0-9]{1,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]",
+      "eee_enabled": "true|false",
+      "egress_rate_limit_kbps": "6[4-9]|[7-9][0-9]|[1-9][0-9]{2,6}",
+      "egress_rate_limit_kbps_enabled": "true|false",
+      "excluded_networkconf_ids": [
+        ""
+      ],
+      "fec_mode": "rs-fec|fc-fec|default|disabled",
+      "flow_control_enabled": "true|false",
+      "forward": "all|native|customize|disabled",
+      "full_duplex": "true|false",
+      "isolation": "true|false",
+      "ld_status": "true|false",
+      "link_debounce": "0|[1-9]00|[1-4][0-9]00|5000",
+      "link_debounce_auto": "true|false",
+      "lldpmed_enabled": "true|false",
+      "lldpmed_notify_enabled": "true|false",
+      "mirror_port_idx": "[1-9]|[1-4][0-9]|5[0-6]",
+      "multicast_router_mode": "ALL|CUSTOM|NONE",
+      "multicast_router_networkconf_ids": [
+        ""
+      ],
+      "name": ".{0,128}",
+      "native_networkconf_id": "",
+      "op_mode": "switch|mirror|aggregate|routed|routed_aggregate",
+      "poe_mode": "auto|pasv24|passthrough|off",
+      "port_idx": "[1-9]|[1-4][0-9]|5[0-6]",
+      "port_keepalive_enabled": "true|false",
+      "port_security_enabled": "true|false",
+      "port_security_mac_address": [
+        "^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$"
+      ],
+      "portconf_id": "[\\d\\w-]+",
+      "precision_time_protocol_enabled": "true|false",
+      "priority_queue1_level": "[0-9]|[1-9][0-9]|100",
+      "priority_queue2_level": "[0-9]|[1-9][0-9]|100",
+      "priority_queue3_level": "[0-9]|[1-9][0-9]|100",
+      "priority_queue4_level": "[0-9]|[1-9][0-9]|100",
+      "qos_profile": {
+        "qos_policies": [
+          {
+            "qos_marking": {
+              "cos_code": "[0-7]",
+              "dscp_code": "0|8|16|24|32|40|48|56|10|12|14|18|20|22|26|28|30|34|36|38|44|46",
+              "ip_precedence_code": "[0-7]",
+              "queue": "[0-7]"
+            },
+            "qos_matching": {
+              "cos_code": "[0-7]",
+              "dscp_code": "[0-9]|[1-5][0-9]|6[0-3]",
+              "dst_port": "[0-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-5][0-9][0-9][0-9][0-9]|6[0-4][0-9][0-9][0-9]|65[0-4][0-9][0-9]|655[0-2][0-9]|6553[0-4]|65535",
+              "ip_precedence_code": "[0-7]",
+              "protocol": "([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])|ah|ax.25|dccp|ddp|egp|eigrp|encap|esp|etherip|fc|ggp|gre|hip|hmp|icmp|idpr-cmtp|idrp|igmp|igp|ip|ipcomp|ipencap|ipip|ipv6|ipv6-frag|ipv6-icmp|ipv6-nonxt|ipv6-opts|ipv6-route|isis|iso-tp4|l2tp|manet|mobility-header|mpls-in-ip|ospf|pim|pup|rdp|rohc|rspf|rsvp|sctp|shim6|skip|st|tcp|udp|udplite|vmtp|vrrp|wesp|xns-idp|xtp",
+              "src_port": "[0-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-5][0-9][0-9][0-9][0-9]|6[0-4][0-9][0-9][0-9]|65[0-4][0-9][0-9]|655[0-2][0-9]|6553[0-4]|65535"
+            }
+          }
+        ],
+        "qos_profile_mode": "custom|unifi_play|aes67_audio|crestron_audio_video|dante_audio|ndi_aes67_audio|ndi_dante_audio|qsys_audio_video|qsys_video_dante_audio|sdvoe_aes67_audio|sdvoe_dante_audio|shure_audio|smpte_st2110"
+      },
+      "routed_networkconf_id": "",
+      "sd_wan_underlay_port": "true|false",
+      "sd_wan_underlay_port_networkconf_id": "",
+      "setting_preference": "auto|manual",
+      "speed": "10|100|1000|2500|5000|10000|20000|25000|40000|50000|100000",
+      "stable_port_enabled": "true|false",
+      "stormctrl_bcast_enabled": "true|false",
+      "stormctrl_bcast_level": "[0-9]|[1-9][0-9]|100",
+      "stormctrl_bcast_rate": "[0-9]|[1-9][0-9]{1,6}|1[0-3][0-9]{6}|14[0-7][0-9]{5}|148[0-7][0-9]{4}|14880000",
+      "stormctrl_mcast_enabled": "true|false",
+      "stormctrl_mcast_level": "[0-9]|[1-9][0-9]|100",
+      "stormctrl_mcast_rate": "[0-9]|[1-9][0-9]{1,6}|1[0-3][0-9]{6}|14[0-7][0-9]{5}|148[0-7][0-9]{4}|14880000",
+      "stormctrl_type": "level|rate",
+      "stormctrl_ucast_enabled": "true|false",
+      "stormctrl_ucast_level": "[0-9]|[1-9][0-9]|100",
+      "stormctrl_ucast_rate": "[0-9]|[1-9][0-9]{1,6}|1[0-3][0-9]{6}|14[0-7][0-9]{5}|148[0-7][0-9]{4}|14880000",
+      "stp_bpdu_guard_enabled": "true|false",
+      "stp_edge_state": "auto|enabled|disabled",
+      "stp_port_mode": "true|false",
+      "stp_uplink": "true|false",
+      "tagged_vlan_mgmt": "auto|block_all|custom",
+      "trusted_port_mac": "(^$|^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$)",
+      "unit_id": "[1-8]",
+      "voice_networkconf_id": ""
+    }
+  ],
+  "power_source_ctrl": "auto|8023af|8023at|8023bt-type3|8023bt-type4|pasv24|poe-injector|ac|adapter|dc|rps",
+  "power_source_ctrl_budget": "[0-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9][0-9]",
+  "power_source_ctrl_enabled": "true|false",
+  "precision_time_protocol_config": {
+    "clock_mode": "boundary|sma|transparent",
+    "custom_announce_interval": "^(-[1-4]|[0-4])$",
+    "custom_announce_timeout": "^([2-9]|10)$",
+    "custom_delay_req_interval": "^(-[1-7]|[0-4])$",
+    "custom_domain": "^([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])",
+    "custom_sync_interval": "^(-[1-7]|[0-4])$",
+    "enabled": "true|false",
+    "priority1": "^([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])",
+    "priority2": "^([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])",
+    "profile": "smpte|ieee1588|aes67|aes_r16|custom",
+    "transport_type": "ipv4|layer2"
+  },
+  "ptmp_ap_mac": "^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$",
+  "ptp_ap_mac": "^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$",
+  "radio_table": [
+    {
+      "antenna_gain": "^-?([0-9]|[1-9][0-9])",
+      "antenna_id": "-1|[0-9]",
+      "channel": "[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|15|16|17|18|19|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|55|56|57|59|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto",
+      "dfs": "true|false",
+      "hard_noise_floor_enabled": "true|false",
+      "ht": "20|40|80|160|240|320|1080|2160|4320|1|2|4|8",
+      "loadbalance_enabled": "true|false",
+      "maxsta": "[1-9]|[1-9][0-9]|1[0-9]{2}|200|^$",
+      "min_rssi": "^-(6[7-9]|[7-8][0-9]|90)$",
+      "min_rssi_enabled": "true|false",
+      "name": "",
+      "radio": "ng|na|ad|6e|ah",
+      "radio_identifiers": [
+        {
+          "device_id": "",
+          "radio_name": ""
+        }
+      ],
+      "sens_level": "^-([5-8][0-9]|90)$",
+      "sens_level_enabled": "true|false",
+      "tx_power": "[\\d]+|auto",
+      "tx_power_mode": "auto|medium|high|low|custom|disabled",
+      "vwire_enabled": "true|false"
+    }
+  ],
+  "radiusprofile_id": "",
+  "resetbtn_enabled": "on|off",
+  "rps_override": {
+    "power_management_mode": "dynamic|static",
+    "rps_port_table": [
+      {
+        "name": ".{0,32}",
+        "port_idx": "[1-8]",
+        "port_mode": "auto|force_active|manual|disabled"
+      }
+    ]
+  },
+  "sma_port_config": {
+    "clock_source": "gps|external",
+    "delay_ns": "^([\\d]+[.]?[\\d]*)$",
+    "display": "ns|m|ft"
+  },
+  "snmp_contact": ".{0,255}",
+  "snmp_location": ".{0,255}",
+  "station_mode": "ptp|ptmp|wifi",
+  "stp_priority": "0|4096|8192|12288|16384|20480|24576|28672|32768|36864|40960|45056|49152|53248|57344|61440",
+  "stp_version": "stp|rstp|disabled",
+  "switch_vlan_enabled": "false|true",
+  "ubb_pair_name": ".{1,128}",
+  "ups_shutdown_remaining_minutes": "[1-9]|1[0-5]",
+  "vbms_override": {
+    "epo_enabled": "true|false",
+    "input_thd_level": "[0-2]",
+    "rated_voltage": "[1-9]|[1-9]\\d|[12]\\d{2}|300",
+    "self_test_interval": "0|[1-9]\\d{0,5}|[1-6]\\d{6}|7[0-6]\\d{5}|77[0-6]\\d{4}|777[0-5]\\d{3}|7776000"
+  },
+  "video_info": {
+    "audio_enabled": "true|false",
+    "audio_mode": "auto|pcm",
+    "channel": "[2-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]",
+    "color_format": "rgb|ycbcr444|ycbcr422",
+    "mode": "unicast|multicast",
+    "refresh_rate": "",
+    "resolution": "auto|1080p|1440p|4k",
+    "role": "host|client",
+    "tvwall_end_x": "[2-5]",
+    "tvwall_end_y": "[2-5]",
+    "tvwall_layout_x": "[1-4]",
+    "tvwall_layout_y": "[1-4]",
+    "tvwall_start_x": "[2-5]",
+    "tvwall_start_y": "[2-5]"
+  },
+  "volume": "[0-9]|[1-9][0-9]|100",
+  "x_baresip_password": "^[a-zA-Z0-9_.\\-!~*'()]*"
+}

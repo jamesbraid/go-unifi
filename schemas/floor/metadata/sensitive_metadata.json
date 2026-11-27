@@ -1,0 +1,126 @@
+{
+  "min_field_size": 5,
+  "default_names": [
+    "Default"
+  ],
+  "sensitive_system_properties": [
+    "reporter-uuid"
+  ],
+  "sensitive_db_fields_by_collection": {
+    "site": [
+      "anonymous_id",
+      "desc"
+    ],
+    "admin": [
+      "name",
+      "email",
+      "ubic_uuid",
+      "ubic_name",
+      "first_name",
+      "last_name"
+    ],
+    "wlanconf": [
+      "name",
+      "x_wep",
+      "x_passphrase"
+    ],
+    "setting": [
+      "x_ssh_username",
+      "x_ssh_password",
+      "x_ssh_sha512passwd",
+      "x_ssh_md5passwd",
+      "hostname",
+      "name",
+      "x_api_token",
+      "x_mgmt_key",
+      "x_mesh_psk",
+      "x_private_key",
+      "x_sso_token",
+      "x_stunnel_key",
+      "x_stunnel_certificate",
+      "x_stunnel_peer_certificate",
+      "management_ip",
+      "management_peer_ip"
+    ],
+    "usergroup": [
+      "name"
+    ],
+    "dpigroup": [
+      "name"
+    ],
+    "user": [
+      "hostname"
+    ],
+    "networkconf": [
+      "networkgroup",
+      "name",
+      "domain_name",
+      "ipsec_key_exchange",
+      "openvpn_username",
+      "x_auth_key",
+      "x_ca_crt",
+      "x_ca_key",
+      "x_dh_key",
+      "x_ipsec_pre_shared_key",
+      "x_openvpn_password",
+      "x_server_crt",
+      "x_server_key",
+      "x_shared_client_crt",
+      "x_shared_client_key",
+      "x_wan_password",
+      "x_wireguard_private_key",
+      "wan_username"
+    ],
+    "radiusprofile": [
+      "name",
+      "auth_servers.x_secret"
+    ],
+    "firewallrule": [
+      "name"
+    ],
+    "firewallgroup": [
+      "name"
+    ],
+    "device": [
+      "anonymous_device_id",
+      "name",
+      "x_authkey",
+      "x_ssh_hostkey",
+      "x_baresip_password",
+      "x_ble_adopt_key",
+      "x_ble_auth_key",
+      "x_vwirekey",
+      "serial",
+      "lte_username",
+      "lte_password",
+      "lte_apn",
+      "lte_sim_pin",
+      "lte_imei",
+      "lte_iccid",
+      "lte_networkoperator"
+    ],
+    "teleport_client":[
+      "name"
+    ],
+    "teleport_token": [
+      "secret_verifier_encoded"
+    ],
+    "account": [
+      "name",
+      "x_password"
+    ],
+    "dynamicdns": [
+      "host_name",
+      "login",
+      "x_password"
+    ],
+    "ssl_inspection_certificate": [
+      "name",
+      "root_certificate",
+      "intermediate_certificates"
+    ]
+  },
+  "sensitive_distinct_db_fields_by_collection": {
+    "rogue": "essid"
+  }
+}

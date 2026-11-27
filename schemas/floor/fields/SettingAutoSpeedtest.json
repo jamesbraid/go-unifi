@@ -1,0 +1,8 @@
+{
+  "cron_expr": "",
+  "enabled": "false|true",
+  "speed_test_mode": "ALL|CUSTOM",
+  "wan_list": [
+    "WAN[2-9]?"
+  ]
+}

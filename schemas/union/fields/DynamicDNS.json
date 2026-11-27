@@ -1,0 +1,12 @@
+{
+  "custom_service": "^[^\"' ]+$",
+  "host_name": "^[^\"' ]+$",
+  "interface": "wan[2-9]?",
+  "login": "^[^\"' ]+$",
+  "options": [
+    "^[^\"' ]+$"
+  ],
+  "server": "^[^\"' ]+$|^$",
+  "service": "afraid|changeip|cloudflare|cloudxns|ddnss|dhis|dnsexit|dnsomatic|dnspark|dnspod|dslreports|dtdns|duckdns|duiadns|dyn|dyndns|dynv6|easydns|freemyip|googledomains|loopia|namecheap|noip|nsupdate|ovh|sitelutions|spdyn|strato|tunnelbroker|zoneedit|cloudflare|custom",
+  "x_password": "^[^\"' ]+$"
+}

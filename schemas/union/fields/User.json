@@ -1,0 +1,21 @@
+{
+  "blocked": "",
+  "fixed_ap_enabled": "false|true",
+  "fixed_ap_mac": "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
+  "fixed_ip": "",
+  "hostname": "",
+  "last_seen": "",
+  "local_dns_record": "",
+  "local_dns_record_enabled": "false|true",
+  "mac": "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
+  "name": "",
+  "network_id": "",
+  "network_members_group_ids": [
+    ""
+  ],
+  "note": "",
+  "use_fixedip": "false|true",
+  "usergroup_id": "",
+  "virtual_network_override_enabled": "false|true",
+  "virtual_network_override_id": ""
+}

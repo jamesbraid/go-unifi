@@ -1,0 +1,34 @@
+{
+  "auto_unknown_traffic_handling": "true|false",
+  "enabled": "true|false",
+  "failover_querier": "",
+  "fastleave_for_network_ids": [
+    ""
+  ],
+  "flood_known_protocols": "true|false",
+  "flood_unknown_multicast_for_network_ids": [
+    ""
+  ],
+  "forward_unknown_mcast_router_ports": "true|false",
+  "network_ids": [
+    ""
+  ],
+  "primary_querier": "",
+  "querier_addresses": [
+    {
+      "mac": "",
+      "network_id": "",
+      "querier_address": "",
+      "query_interval": "[3-9][0-9]|1[0-7][0-9]|180"
+    }
+  ],
+  "querier_mode": "PRIMARY_AND_FAILOVER|CUSTOM|OFF",
+  "querier_subscription_mode": "ALL|CUSTOM",
+  "querier_switches": [
+    ""
+  ],
+  "subscription_mode": "ALL|CUSTOM",
+  "switches": [
+    ""
+  ]
+}

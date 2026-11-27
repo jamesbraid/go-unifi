@@ -1,0 +1,14 @@
+{
+  "controller_version": "",
+  "desc": "",
+  "is_public": "true|false",
+  "modules": [
+    {
+      "config": "",
+      "id": "",
+      "module_id": "",
+      "restrictions": ""
+    }
+  ],
+  "name": ""
+}

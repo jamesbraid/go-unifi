@@ -1,0 +1,10 @@
+{
+  "device_vlan_testing": "true|false",
+  "enabled": "true|false",
+  "mode": "auto|custom",
+  "pages": {
+    "internet": "true|false",
+    "network_settings": "true|false",
+    "vpn": "true|false"
+  }
+}

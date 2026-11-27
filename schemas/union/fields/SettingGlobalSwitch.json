@@ -1,0 +1,28 @@
+{
+  "acl_device_isolation": [
+    ""
+  ],
+  "acl_l3_isolation": [
+    {
+      "destination_networks": [
+        ""
+      ],
+      "source_network": ""
+    }
+  ],
+  "auto_stp_edge_detection_enabled": "true|false",
+  "dhcp_snoop": "true|false",
+  "dot1x_fallback_networkconf_id": "[\\d\\w-]+|",
+  "dot1x_portctrl_enabled": "true|false",
+  "flood_known_protocols": "true|false",
+  "flowctrl_enabled": "true|false",
+  "forward_unknown_mcast_router_ports": "true|false",
+  "jumboframe_enabled": "true|false",
+  "link_debounce": "0|[1-9]00|[1-4][0-9]00|5000",
+  "poe_staging_delay_msec": "0|200|400|600|800|1000|1200|1400|1600|1800|2000",
+  "radiusprofile_id": "",
+  "stp_version": "stp|rstp|disabled",
+  "switch_exclusions": [
+    "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"
+  ]
+}
