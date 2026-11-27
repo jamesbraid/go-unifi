@@ -80,11 +80,58 @@ func LoadPreferences() (map[string]map[string]Preference, error) {
 	if root == "" {
 		return nil, fmt.Errorf("unable to locate the module root (go.mod)")
 	}
-	a, _, err := behavior.Load(root)
+	a, _, err := behavior.LoadAt(root, behavior.Path)
 	if err != nil {
 		return nil, err
 	}
+	return preferencesFrom(a, behavior.Path)
+}
 
+// ReleasePreferences is one release's measured ownership: which release, the
+// product its Ownership section was measured on, and the tables.
+type ReleasePreferences struct {
+	Release    string
+	MeasuredOn string
+	Tables     map[string]map[string]Preference
+}
+
+// LoadReleasePreferences returns the ownership of every release the SDK
+// serves, oldest first: the floor's (schemas/behavior.floor.json), when
+// there is one, and the captured release's.
+//
+// Ownership is per release because the releases disagree. The floor is
+// measured on the standalone controller, with UniFi OS pins beside it;
+// 11.0.104 has no standalone build and is measured inside UniFi OS, where
+// the console pins fields the standalone controller leaves to manual mode.
+// Collapsing them would hand one release's answer to the other's users.
+func LoadReleasePreferences() ([]ReleasePreferences, error) {
+	root := ModuleRoot()
+	if root == "" {
+		return nil, fmt.Errorf("unable to locate the module root (go.mod)")
+	}
+	var out []ReleasePreferences
+	for _, rel := range []string{behavior.FloorPath, behavior.Path} {
+		a, ok, err := behavior.LoadAt(root, rel)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		tables, err := preferencesFrom(a, rel)
+		if err != nil {
+			return nil, err
+		}
+		platform := a.OwnershipPlatform
+		if platform == "" {
+			platform = "standalone"
+		}
+		out = append(out, ReleasePreferences{Release: a.ControllerVersion, MeasuredOn: platform, Tables: tables})
+	}
+	return out, nil
+}
+
+func preferencesFrom(a behavior.Artifact, path string) (map[string]map[string]Preference, error) {
 	out := map[string]map[string]Preference{}
 	for resource, byKey := range a.Ownership {
 		out[resource] = make(map[string]Preference, len(byKey))
@@ -98,7 +145,7 @@ func LoadPreferences() (map[string]map[string]Preference, error) {
 			if !covered {
 				return nil, fmt.Errorf("%s records uos_pins for %s.%s, which its ownership section "+
 					"does not measure; re-run the ownership sweep on both harnesses with "+
-					"BEHAVIOR_WRITE=1 instead of editing the file", behavior.Path, resource, key)
+					"BEHAVIOR_WRITE=1 instead of editing the file", path, resource, key)
 			}
 			entry.UOSExcludes = pins
 			out[resource][key] = entry

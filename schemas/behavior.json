@@ -112,6 +112,7 @@
       ]
     }
   },
+  "ownership_platform": "unifi-os",
   "discarded": {
     "APGroup": [],
     "Account": [],

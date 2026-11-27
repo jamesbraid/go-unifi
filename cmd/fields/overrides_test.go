@@ -44,6 +44,11 @@ func withPreferences(t *testing.T, tables map[string]map[string]fields.Preferenc
 	saved := preferenceTablesMap
 	preferenceTablesMap = tables
 	t.Cleanup(func() { preferenceTablesMap = saved })
+	savedLoader := loadReleasePreferences
+	loadReleasePreferences = func() ([]fields.ReleasePreferences, error) {
+		return []fields.ReleasePreferences{{Release: "test", MeasuredOn: "standalone", Tables: tables}}, nil
+	}
+	t.Cleanup(func() { loadReleasePreferences = savedLoader })
 	fn()
 }
 

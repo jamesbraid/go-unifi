@@ -482,6 +482,11 @@ func ComputeInputDigests(moduleRoot string) (Inputs, error) {
 	if _, err := os.Stat(filepath.Join(moduleRoot, "schemas", "floor.lock.json")); err == nil {
 		generatorFiles = append(generatorFiles, "schemas/floor.lock.json")
 	}
+	// The floor's measured behaviour is published too (per-release
+	// ownership), so it moves the output like the captured release's does.
+	if _, err := os.Stat(filepath.Join(moduleRoot, "schemas", "behavior.floor.json")); err == nil {
+		generatorFiles = append(generatorFiles, "schemas/behavior.floor.json")
+	}
 
 	// wirecontract/ carries the second generate directive and the artifact's
 	// published layout, so editing either moves this digest as an override edit

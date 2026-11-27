@@ -42,31 +42,57 @@ func TestOwnsOnSubtractsUOSExclusions(t *testing.T) {
 	}
 }
 
-// TestSuperMgmtRetentionExclusionsAreRecorded reads the real record, so
-// neither the uos_pins nor the owns in schemas/behavior.json can be deleted
-// without a failure. The exclusions are the only reason the UOS integration
-// leg passes.
-func TestSuperMgmtRetentionExclusionsAreRecorded(t *testing.T) {
-	prefs, err := LoadPreferences()
+// TestRetentionOwnershipIsRecordedPerRelease reads the real records, so no
+// release's measurement can be deleted, or merged into another's, without a
+// failure. The three data-retention windows are where the releases
+// disagree, measured rather than assumed:
+//
+//   - 10.6.109 (the floor), standalone: auto owns all three windows.
+//   - 11.0.104, which has no standalone build, inside UniFi OS: auto owns
+//     only the "others" window; the console sets the other two itself.
+//
+// Collapsing the two would hand one release's answer to the other's users.
+func TestRetentionOwnershipIsRecordedPerRelease(t *testing.T) {
+	releases, err := LoadReleasePreferences()
 	if err != nil {
 		t.Fatalf("load the recorded ownership: %v", err)
 	}
-
-	entry, ok := prefs["SettingSuperMgmt"]["data_retention_setting_preference"]
-	if !ok {
-		t.Fatal("SettingSuperMgmt.data_retention_setting_preference is gone from the table")
+	if len(releases) != 2 {
+		t.Fatalf("want the floor's and the captured release's ownership, got %d release(s)", len(releases))
 	}
-	for _, wire := range []string{
+	all := []string{
 		"data_retention_time_in_hours_for_5minutes_scale",
 		"data_retention_time_in_hours_for_hourly_scale",
+		"data_retention_time_in_hours_for_others",
+	}
+	for _, tc := range []struct {
+		release, measuredOn string
+		owns                []string
+	}{
+		{"10.6.109", "standalone", all},
+		{"11.0.104", "unifi-os", []string{"data_retention_time_in_hours_for_others"}},
 	} {
-		if !slices.Contains(entry.UOSExcludes, wire) {
-			t.Errorf("%s is not in uos_pins; UniFi OS pins it under both modes (measured: "+
-				"asking 1 stores 24), so the UOS integration leg will fail on it", wire)
+		var r *ReleasePreferences
+		for i := range releases {
+			if releases[i].Release == tc.release {
+				r = &releases[i]
+			}
 		}
-		if !slices.Contains(entry.Owns, wire) {
-			t.Errorf("%s left owns; the standalone controller does give it to manual mode, and "+
-				"a pin is only meaningful against a recorded ownership", wire)
+		if r == nil {
+			t.Errorf("no ownership recorded for %s", tc.release)
+			continue
+		}
+		if r.MeasuredOn != tc.measuredOn {
+			t.Errorf("%s ownership measured on %q, want %q", tc.release, r.MeasuredOn, tc.measuredOn)
+		}
+		entry, ok := r.Tables["SettingSuperMgmt"]["data_retention_setting_preference"]
+		if !ok {
+			t.Errorf("%s: SettingSuperMgmt.data_retention_setting_preference is gone from the table", tc.release)
+			continue
+		}
+		got := slices.Sorted(slices.Values(entry.Owns))
+		if !slices.Equal(got, tc.owns) {
+			t.Errorf("%s: data_retention_setting_preference owns %v, want %v", tc.release, got, tc.owns)
 		}
 	}
 }

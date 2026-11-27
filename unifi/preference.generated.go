@@ -2,7 +2,11 @@
 
 package unifi
 
-import "slices"
+import (
+	"slices"
+	"strconv"
+	"strings"
+)
 
 // Preference is one auto|manual mode field and the fields it governs.
 type Preference struct {
@@ -177,4 +181,292 @@ var PreferenceOwnedFields = map[string][]Preference{
 			"uapsd_enabled",
 		}},
 	},
+}
+
+// ReleaseOwnership is one UniFi Network release's measured ownership.
+type ReleaseOwnership struct {
+	// Release is the controller build the tables were measured against.
+	Release string
+
+	// MeasuredOn is the product the measurement ran on: "standalone" for
+	// the UniFi Network application, whose UOSExcludes say what changes
+	// inside a console, or "unifi-os" for a release with no standalone
+	// build, measured inside a console and carrying that answer in Owns.
+	MeasuredOn string
+
+	// Fields is keyed as PreferenceOwnedFields is.
+	Fields map[string][]Preference
+}
+
+// PreferenceOwnedFieldsByRelease is the measured ownership of every release
+// the SDK serves, oldest first. The releases disagree: a console pins fields
+// the standalone controller leaves to manual mode, and from Network 11 there
+// is no standalone build to measure. Use PreferencesFor to pick by the
+// controller's reported version.
+var PreferenceOwnedFieldsByRelease = []ReleaseOwnership{
+	{Release: "10.6.109", MeasuredOn: "standalone", Fields: map[string][]Preference{
+		"Device": {
+			{Container: "port_overrides", Mode: "setting_preference", Owns: []string{}},
+		},
+		"FirewallRule": {
+			{Mode: "setting_preference", Owns: []string{
+				"state_established",
+				"state_related",
+			}},
+		},
+		"Nat": {
+			{Mode: "setting_preference", Owns: []string{}},
+		},
+		"Network": {
+			{Mode: "ipv6_setting_preference", Owns: []string{
+				"dhcpdv6_dns_auto",
+				"dhcpdv6_leasetime",
+				"ipv6_ra_preferred_lifetime",
+			}},
+			{Mode: "setting_preference", Owns: []string{
+				"dhcpd_dns_enabled",
+				"dhcpd_gateway_enabled",
+				"dhcpd_leasetime",
+				"dhcpd_ntp_enabled",
+				"dhcpd_tftp_server",
+				"dhcpd_time_offset_enabled",
+				"dhcpd_unifi_controller",
+				"dhcpd_wins_enabled",
+				"domain_name",
+				"igmp_snooping",
+				"upnp_lan_enabled",
+			}},
+			{Mode: "wan_dns_preference", Owns: []string{
+				"wan_dns1",
+				"wan_dns2",
+			}},
+			{Mode: "wan_ipv6_dns_preference", Owns: []string{}},
+		},
+		"PortProfile": {
+			{Mode: "setting_preference", Owns: []string{
+				"egress_rate_limit_kbps_enabled",
+				"isolation",
+				"lldpmed_enabled",
+				"lldpmed_notify_enabled",
+				"port_keepalive_enabled",
+				"stormctrl_bcast_enabled",
+				"stormctrl_mcast_enabled",
+				"stormctrl_ucast_enabled",
+				"stp_port_mode",
+			}},
+		},
+		"SettingDashboard": {
+			{Mode: "layout_preference", Owns: []string{
+				"widgets",
+			}},
+		},
+		"SettingNtp": {
+			{Mode: "setting_preference", Owns: []string{
+				"ntp_server_1",
+				"ntp_server_2",
+				"ntp_server_3",
+				"ntp_server_4",
+			}},
+		},
+		"SettingRadioAi": {
+			{Mode: "setting_preference", Owns: []string{}},
+		},
+		"SettingSuperMgmt": {
+			{Mode: "data_retention_setting_preference", Owns: []string{
+				"data_retention_time_in_hours_for_5minutes_scale",
+				"data_retention_time_in_hours_for_hourly_scale",
+				"data_retention_time_in_hours_for_others",
+			}},
+		},
+		"SettingUsg": {
+			{Container: "dns_verification", Mode: "setting_preference", Owns: []string{
+				"domain",
+				"primary_dns_server",
+				"secondary_dns_server",
+			}},
+			{Mode: "timeout_setting_preference", Owns: []string{
+				"icmp_timeout",
+				"tcp_close_timeout",
+				"tcp_close_wait_timeout",
+				"tcp_established_timeout",
+				"tcp_fin_wait_timeout",
+				"tcp_last_ack_timeout",
+				"tcp_syn_recv_timeout",
+				"tcp_syn_sent_timeout",
+				"tcp_time_wait_timeout",
+				"udp_other_timeout",
+				"udp_stream_timeout",
+			}},
+		},
+		"WLAN": {
+			{Mode: "minrate_setting_preference", Owns: []string{
+				"minrate_na_data_rate_kbps",
+				"minrate_na_enabled",
+				"minrate_ng_data_rate_kbps",
+			}},
+			{Mode: "setting_preference", Owns: []string{
+				"bc_filter_enabled",
+				"bss_transition",
+				"dtim_mode",
+				"dtim_ng",
+				"fast_roaming_enabled",
+				"group_rekey",
+				"l2_isolation",
+				"mcastenhance_enabled",
+				"proxy_arp",
+				"uapsd_enabled",
+			}},
+		},
+	}},
+	{Release: "11.0.104", MeasuredOn: "unifi-os", Fields: map[string][]Preference{
+		"Device": {
+			{Container: "port_overrides", Mode: "setting_preference", Owns: []string{}},
+		},
+		"FirewallRule": {
+			{Mode: "setting_preference", Owns: []string{
+				"state_established",
+				"state_related",
+			}},
+		},
+		"Nat": {
+			{Mode: "setting_preference", Owns: []string{}},
+		},
+		"Network": {
+			{Mode: "ipv6_setting_preference", Owns: []string{
+				"dhcpdv6_dns_auto",
+				"dhcpdv6_leasetime",
+				"ipv6_ra_preferred_lifetime",
+			}},
+			{Mode: "setting_preference", Owns: []string{
+				"dhcpd_dns_enabled",
+				"dhcpd_gateway_enabled",
+				"dhcpd_leasetime",
+				"dhcpd_ntp_enabled",
+				"dhcpd_tftp_server",
+				"dhcpd_time_offset_enabled",
+				"dhcpd_unifi_controller",
+				"dhcpd_wins_enabled",
+				"domain_name",
+				"igmp_snooping",
+				"upnp_lan_enabled",
+			}},
+			{Mode: "wan_dns_preference", Owns: []string{
+				"wan_dns1",
+				"wan_dns2",
+			}},
+			{Mode: "wan_ipv6_dns_preference", Owns: []string{}},
+		},
+		"PortProfile": {
+			{Mode: "setting_preference", Owns: []string{
+				"egress_rate_limit_kbps_enabled",
+				"isolation",
+				"lldpmed_enabled",
+				"lldpmed_notify_enabled",
+				"port_keepalive_enabled",
+				"stormctrl_bcast_enabled",
+				"stormctrl_mcast_enabled",
+				"stormctrl_ucast_enabled",
+				"stp_port_mode",
+			}},
+		},
+		"SettingDashboard": {
+			{Mode: "layout_preference", Owns: []string{
+				"widgets",
+			}},
+		},
+		"SettingNtp": {
+			{Mode: "setting_preference", Owns: []string{
+				"ntp_server_1",
+				"ntp_server_2",
+				"ntp_server_3",
+				"ntp_server_4",
+			}},
+		},
+		"SettingRadioAi": {
+			{Mode: "setting_preference", Owns: []string{}},
+		},
+		"SettingSuperMgmt": {
+			{Mode: "data_retention_setting_preference", Owns: []string{
+				"data_retention_time_in_hours_for_others",
+			}},
+		},
+		"SettingUsg": {
+			{Container: "dns_verification", Mode: "setting_preference", Owns: []string{
+				"domain",
+				"primary_dns_server",
+				"secondary_dns_server",
+			}},
+			{Mode: "timeout_setting_preference", Owns: []string{
+				"icmp_timeout",
+				"tcp_close_timeout",
+				"tcp_close_wait_timeout",
+				"tcp_established_timeout",
+				"tcp_fin_wait_timeout",
+				"tcp_last_ack_timeout",
+				"tcp_syn_recv_timeout",
+				"tcp_syn_sent_timeout",
+				"tcp_time_wait_timeout",
+				"udp_other_timeout",
+				"udp_stream_timeout",
+			}},
+		},
+		"WLAN": {
+			{Mode: "minrate_setting_preference", Owns: []string{
+				"minrate_na_data_rate_kbps",
+				"minrate_na_enabled",
+				"minrate_ng_data_rate_kbps",
+			}},
+			{Mode: "setting_preference", Owns: []string{
+				"bc_filter_enabled",
+				"bss_transition",
+				"dtim_mode",
+				"dtim_ng",
+				"fast_roaming_enabled",
+				"group_rekey",
+				"l2_isolation",
+				"mcastenhance_enabled",
+				"proxy_arp",
+				"uapsd_enabled",
+			}},
+		},
+	}},
+}
+
+// PreferencesFor returns the ownership measured on the newest release at or
+// below version, or on the oldest release when version is older than all of
+// them or cannot be read. Pass ApiClient.Version().
+func PreferencesFor(version string) ReleaseOwnership {
+	if len(PreferenceOwnedFieldsByRelease) == 0 {
+		return ReleaseOwnership{}
+	}
+	pick := PreferenceOwnedFieldsByRelease[0]
+	for _, r := range PreferenceOwnedFieldsByRelease {
+		if compareReleases(r.Release, version) <= 0 {
+			pick = r
+		}
+	}
+	return pick
+}
+
+// compareReleases orders dotted numeric versions ("10.6.109" < "11.0.104").
+// A part that is not a number compares as zero, so an unreadable version
+// sorts before every release and PreferencesFor falls back to the oldest.
+func compareReleases(a, b string) int {
+	as, bs := strings.Split(a, "."), strings.Split(b, ".")
+	for i := 0; i < len(as) || i < len(bs); i++ {
+		var x, y int
+		if i < len(as) {
+			x, _ = strconv.Atoi(as[i])
+		}
+		if i < len(bs) {
+			y, _ = strconv.Atoi(bs[i])
+		}
+		if x != y {
+			if x < y {
+				return -1
+			}
+			return 1
+		}
+	}
+	return 0
 }

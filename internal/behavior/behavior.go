@@ -42,6 +42,13 @@ type Artifact struct {
 	// Preference.UOSExcludes. A key absent here has no measured exclusions.
 	UOSPins map[string]map[string][]string `json:"uos_pins,omitempty"`
 
+	// OwnershipPlatform names the product the Ownership section was
+	// measured on: "standalone" for the UniFi Network application, or
+	// "unifi-os" for a release that has no standalone build, where the only
+	// measurement is inside a console. Empty means standalone, the case for
+	// every artifact written before Network 11.
+	OwnershipPlatform string `json:"ownership_platform,omitempty"`
+
 	// Discarded: per resource, wire names the controller accepts on create
 	// and does not store -- the round-trip probe's finding. Replaces the
 	// wantDiscarded baselines.
@@ -259,7 +266,14 @@ func Active() string { return active }
 // returns a zero Artifact and false, so a consumer that predates the artifact
 // degrades to "nothing measured" rather than failing.
 func Load(root string) (Artifact, bool, error) {
-	raw, err := os.ReadFile(filepath.Join(root, active))
+	return LoadAt(root, active)
+}
+
+// LoadAt reads the artifact at rel under root, whichever release it is for.
+// The generator uses it to read the captured release's and the floor's side
+// by side; tests go through Load and the release SelectFor chose.
+func LoadAt(root, rel string) (Artifact, bool, error) {
+	raw, err := os.ReadFile(filepath.Join(root, rel))
 	if os.IsNotExist(err) {
 		return Artifact{}, false, nil
 	}
@@ -268,7 +282,7 @@ func Load(root string) (Artifact, bool, error) {
 	}
 	var a Artifact
 	if err := json.Unmarshal(raw, &a); err != nil {
-		return Artifact{}, false, fmt.Errorf("parse %s: %w", active, err)
+		return Artifact{}, false, fmt.Errorf("parse %s: %w", rel, err)
 	}
 	return a, true, nil
 }

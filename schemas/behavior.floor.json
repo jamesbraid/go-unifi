@@ -114,6 +114,44 @@
       ]
     }
   },
+  "uos_pins": {
+    "FirewallRule": {
+      "setting_preference": []
+    },
+    "Nat": {
+      "setting_preference": []
+    },
+    "Network": {
+      "ipv6_setting_preference": [],
+      "setting_preference": [],
+      "wan_dns_preference": [],
+      "wan_ipv6_dns_preference": []
+    },
+    "PortProfile": {
+      "setting_preference": []
+    },
+    "SettingDashboard": {
+      "layout_preference": []
+    },
+    "SettingNtp": {
+      "setting_preference": []
+    },
+    "SettingRadioAi": {
+      "setting_preference": []
+    },
+    "SettingSuperMgmt": {
+      "data_retention_setting_preference": []
+    },
+    "SettingUsg": {
+      "dns_verification.setting_preference": [],
+      "timeout_setting_preference": []
+    },
+    "WLAN": {
+      "minrate_setting_preference": [],
+      "setting_preference": []
+    }
+  },
+  "ownership_platform": "standalone",
   "discarded": {
     "APGroup": [],
     "Account": [],

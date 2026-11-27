@@ -5,41 +5,58 @@ import (
 	"testing"
 )
 
-// TestPublishedPreferenceCarriesUOSExclusions pins what consumers see.
+// TestPublishedOwnershipIsPerRelease pins what consumers see.
 //
-// PreferenceOwnedFields is the only published record of which fields a mode
-// takes over, and a Terraform provider settling the mode at plan time reads
-// it. Publishing Owns alone would hand every consumer the standalone answer
-// with nothing marking it as one of two -- so a provider talking to a UniFi
-// OS console would describe two retention windows as mode-owned when the
-// console pins them under either mode, and be wrong with no way to know.
-func TestPublishedPreferenceCarriesUOSExclusions(t *testing.T) {
-	var pref Preference
-	for _, p := range PreferenceOwnedFields["SettingSuperMgmt"] {
-		if p.Mode == "data_retention_setting_preference" {
-			pref = p
+// The published tables are the only record of which fields a mode takes
+// over, and a Terraform provider settling the mode at plan time reads them.
+// The releases disagree about the data-retention windows: on 10.6.109's
+// standalone controller auto owns all three, while 11.0.104, measured inside
+// UniFi OS because it has no standalone build, leaves auto only the "others"
+// window. A consumer has to get its own controller's answer, so lookups by
+// version pick the newest measured release at or below it.
+func TestPublishedOwnershipIsPerRelease(t *testing.T) {
+	retention := func(r ReleaseOwnership) Preference {
+		t.Helper()
+		for _, p := range r.Fields["SettingSuperMgmt"] {
+			if p.Mode == "data_retention_setting_preference" {
+				return p
+			}
 		}
+		t.Fatalf("%s: SettingSuperMgmt.data_retention_setting_preference is not published", r.Release)
+		return Preference{}
 	}
-	if pref.Mode == "" {
-		t.Fatal("SettingSuperMgmt.data_retention_setting_preference is not published")
-	}
+	others := []string{"data_retention_time_in_hours_for_others"}
 
-	for _, wire := range []string{
-		"data_retention_time_in_hours_for_5minutes_scale",
-		"data_retention_time_in_hours_for_hourly_scale",
+	for _, tc := range []struct {
+		version, release, measuredOn string
+		owns                         int
+	}{
+		{"10.6.109", "10.6.109", "standalone", 3},
+		{"10.6.200", "10.6.109", "standalone", 3}, // newer 10.6 builds get the floor's answer
+		{"", "10.6.109", "standalone", 3},         // an unreadable version falls back to the oldest
+		{"11.0.104", "11.0.104", "unifi-os", 1},
+		{"11.1.58", "11.0.104", "unifi-os", 1},
 	} {
-		if !slices.Contains(pref.UOSExcludes, wire) {
-			t.Errorf("%s is missing from the published UOSExcludes; a consumer on UniFi OS would "+
-				"treat a console-pinned field as settable", wire)
+		r := PreferencesFor(tc.version)
+		if r.Release != tc.release || r.MeasuredOn != tc.measuredOn {
+			t.Errorf("PreferencesFor(%q) = %s measured on %s, want %s on %s",
+				tc.version, r.Release, r.MeasuredOn, tc.release, tc.measuredOn)
+			continue
+		}
+		if got := retention(r).OwnsOn(false); len(got) != tc.owns {
+			t.Errorf("PreferencesFor(%q): data_retention_setting_preference owns %v, want %d field(s)",
+				tc.version, got, tc.owns)
 		}
 	}
-
-	// Both answers have to be reachable from the one entry.
-	if got := pref.OwnsOn(false); len(got) != 3 {
-		t.Errorf("standalone OwnsOn = %v, want all three", got)
+	if got := retention(PreferencesFor("11.0.104")).OwnsOn(false); !slices.Equal(got, others) {
+		t.Errorf("11.0.104 owns %v, want only the others window", got)
 	}
-	if got := pref.OwnsOn(true); !slices.Equal(got, []string{"data_retention_time_in_hours_for_others"}) {
-		t.Errorf("UniFi OS OwnsOn = %v, want only the others window", got)
+
+	// PreferenceOwnedFields stays the captured release's table.
+	for _, p := range PreferenceOwnedFields["SettingSuperMgmt"] {
+		if p.Mode == "data_retention_setting_preference" && !slices.Equal(p.Owns, others) {
+			t.Errorf("PreferenceOwnedFields carries %v, want the captured release's %v", p.Owns, others)
+		}
 	}
 }
 
@@ -47,12 +64,14 @@ func TestPublishedPreferenceCarriesUOSExclusions(t *testing.T) {
 // states. An exclusion naming a field that is not owned describes nothing,
 // and would quietly mean the generator or the table has drifted.
 func TestPublishedExclusionsAreSubsetsOfOwns(t *testing.T) {
-	for resource, prefs := range PreferenceOwnedFields {
-		for _, p := range prefs {
-			for _, wire := range p.UOSExcludes {
-				if !slices.Contains(p.Owns, wire) {
-					t.Errorf("%s.%s excludes %q on UniFi OS but does not own it anywhere",
-						resource, p.Mode, wire)
+	for _, r := range PreferenceOwnedFieldsByRelease {
+		for resource, prefs := range r.Fields {
+			for _, p := range prefs {
+				for _, wire := range p.UOSExcludes {
+					if !slices.Contains(p.Owns, wire) {
+						t.Errorf("%s: %s.%s excludes %q on UniFi OS but does not own it anywhere",
+							r.Release, resource, p.Mode, wire)
+					}
 				}
 			}
 		}

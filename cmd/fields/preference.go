@@ -16,6 +16,10 @@ var (
 	preferenceTablesMap  map[string]map[string]fields.Preference
 )
 
+// loadReleasePreferences reads every release's measured ownership. A
+// variable so tests can hand the generator tables instead of the artifacts.
+var loadReleasePreferences = fields.LoadReleasePreferences
+
 // preferenceTables lazily loads the measured ownership tables: the ownership
 // and uos_pins sections of schemas/behavior.json (see fields.LoadPreferences).
 func preferenceTables() map[string]map[string]fields.Preference {
@@ -40,56 +44,23 @@ func preferenceTables() map[string]map[string]fields.Preference {
 func generatePreferenceFile(generated map[string]bool) ([]byte, error) {
 	tables := preferenceTables()
 
-	var body bytes.Buffer
-	for _, resource := range slices.Sorted(maps.Keys(tables)) {
-		prefs := tables[resource]
-		if len(prefs) == 0 {
-			continue
-		}
-		if !generated[resource] {
-			return nil, fmt.Errorf(
-				"ownership is recorded for %s, which this run did not generate; the resource left the "+
-					"schema, so re-measure schemas/behavior.json (or drop the overrides/fields.toml entry) "+
-					"or restore the resource", resource)
-		}
+	body, err := renderPreferenceTables(tables, generated)
+	if err != nil {
+		return nil, err
+	}
 
-		fmt.Fprintf(&body, "\t%q: {\n", resource)
-		for _, key := range slices.Sorted(maps.Keys(prefs)) {
-			container, mode := splitPreferenceKey(key)
-			body.WriteString("\t\t{")
-			if container != "" {
-				fmt.Fprintf(&body, "Container: %q, ", container)
-			}
-			fmt.Fprintf(&body, "Mode: %q, Owns: []string{", mode)
-
-			owns := prefs[key].Owns
-			excludes := prefs[key].UOSExcludes
-			if len(owns) == 0 {
-				// A measured empty set is a result: this mode carries the
-				// enum and acts on nothing. Rendered explicitly so it reads
-				// as measured rather than missing.
-				body.WriteString("}},\n")
-				continue
-			}
-			body.WriteString("\n")
-			for _, wire := range slices.Sorted(slices.Values(owns)) {
-				fmt.Fprintf(&body, "\t\t\t%q,\n", wire)
-			}
-			body.WriteString("\t\t}")
-			// Carried through rather than folded into Owns: a consumer
-			// deciding what to send has to know which product it is talking
-			// to, and publishing only the standalone answer would have it
-			// describe UniFi OS wrongly with no way to tell.
-			if len(excludes) > 0 {
-				body.WriteString(", UOSExcludes: []string{\n")
-				for _, wire := range slices.Sorted(slices.Values(excludes)) {
-					fmt.Fprintf(&body, "\t\t\t%q,\n", wire)
-				}
-				body.WriteString("\t\t}")
-			}
-			body.WriteString("},\n")
+	releases, err := loadReleasePreferences()
+	if err != nil {
+		return nil, err
+	}
+	var byRelease bytes.Buffer
+	for _, r := range releases {
+		rendered, err := renderPreferenceTables(r.Tables, generated)
+		if err != nil {
+			return nil, fmt.Errorf("release %s: %w", r.Release, err)
 		}
-		body.WriteString("\t},\n")
+		fmt.Fprintf(&byRelease, "\t{Release: %q, MeasuredOn: %q, Fields: map[string][]Preference{\n%s\t}},\n",
+			r.Release, r.MeasuredOn, rendered)
 	}
 
 	src := fmt.Appendf(nil, `
@@ -97,7 +68,11 @@ func generatePreferenceFile(generated map[string]bool) ([]byte, error) {
 
 package unifi
 
-import "slices"
+import (
+	"slices"
+	"strconv"
+	"strings"
+)
 
 // Preference is one auto|manual mode field and the fields it governs.
 type Preference struct {
@@ -163,11 +138,131 @@ func (p Preference) OwnsOn(uos bool) []string {
 // two harnesses were measured on.
 var PreferenceOwnedFields = map[string][]Preference{
 %s}
-`, body.String())
+
+// ReleaseOwnership is one UniFi Network release's measured ownership.
+type ReleaseOwnership struct {
+	// Release is the controller build the tables were measured against.
+	Release string
+
+	// MeasuredOn is the product the measurement ran on: "standalone" for
+	// the UniFi Network application, whose UOSExcludes say what changes
+	// inside a console, or "unifi-os" for a release with no standalone
+	// build, measured inside a console and carrying that answer in Owns.
+	MeasuredOn string
+
+	// Fields is keyed as PreferenceOwnedFields is.
+	Fields map[string][]Preference
+}
+
+// PreferenceOwnedFieldsByRelease is the measured ownership of every release
+// the SDK serves, oldest first. The releases disagree: a console pins fields
+// the standalone controller leaves to manual mode, and from Network 11 there
+// is no standalone build to measure. Use PreferencesFor to pick by the
+// controller's reported version.
+var PreferenceOwnedFieldsByRelease = []ReleaseOwnership{
+%s}
+
+// PreferencesFor returns the ownership measured on the newest release at or
+// below version, or on the oldest release when version is older than all of
+// them or cannot be read. Pass ApiClient.Version().
+func PreferencesFor(version string) ReleaseOwnership {
+	if len(PreferenceOwnedFieldsByRelease) == 0 {
+		return ReleaseOwnership{}
+	}
+	pick := PreferenceOwnedFieldsByRelease[0]
+	for _, r := range PreferenceOwnedFieldsByRelease {
+		if compareReleases(r.Release, version) <= 0 {
+			pick = r
+		}
+	}
+	return pick
+}
+
+// compareReleases orders dotted numeric versions ("10.6.109" < "11.0.104").
+// A part that is not a number compares as zero, so an unreadable version
+// sorts before every release and PreferencesFor falls back to the oldest.
+func compareReleases(a, b string) int {
+	as, bs := strings.Split(a, "."), strings.Split(b, ".")
+	for i := 0; i < len(as) || i < len(bs); i++ {
+		var x, y int
+		if i < len(as) {
+			x, _ = strconv.Atoi(as[i])
+		}
+		if i < len(bs) {
+			y, _ = strconv.Atoi(bs[i])
+		}
+		if x != y {
+			if x < y {
+				return -1
+			}
+			return 1
+		}
+	}
+	return 0
+}
+`, body, byRelease.String())
 
 	formatted, err := format.Source(src)
 	if err != nil {
 		return nil, fmt.Errorf("unable to format the generated preference file: %w", err)
 	}
 	return formatted, nil
+}
+
+// renderPreferenceTables renders one release's ownership tables as the body of
+// a map[string][]Preference literal.
+func renderPreferenceTables(tables map[string]map[string]fields.Preference, generated map[string]bool) (string, error) {
+	var body bytes.Buffer
+	for _, resource := range slices.Sorted(maps.Keys(tables)) {
+		prefs := tables[resource]
+		if len(prefs) == 0 {
+			continue
+		}
+		if !generated[resource] {
+			return "", fmt.Errorf(
+				"ownership is recorded for %s, which this run did not generate; the resource left the "+
+					"schema, so re-measure schemas/behavior.json (or drop the overrides/fields.toml entry) "+
+					"or restore the resource", resource)
+		}
+
+		fmt.Fprintf(&body, "\t%q: {\n", resource)
+		for _, key := range slices.Sorted(maps.Keys(prefs)) {
+			container, mode := splitPreferenceKey(key)
+			body.WriteString("\t\t{")
+			if container != "" {
+				fmt.Fprintf(&body, "Container: %q, ", container)
+			}
+			fmt.Fprintf(&body, "Mode: %q, Owns: []string{", mode)
+
+			owns := prefs[key].Owns
+			excludes := prefs[key].UOSExcludes
+			if len(owns) == 0 {
+				// A measured empty set is a result: this mode carries the
+				// enum and acts on nothing. Rendered explicitly so it reads
+				// as measured rather than missing.
+				body.WriteString("}},\n")
+				continue
+			}
+			body.WriteString("\n")
+			for _, wire := range slices.Sorted(slices.Values(owns)) {
+				fmt.Fprintf(&body, "\t\t\t%q,\n", wire)
+			}
+			body.WriteString("\t\t}")
+			// Carried through rather than folded into Owns: a consumer
+			// deciding what to send has to know which product it is talking
+			// to, and publishing only the standalone answer would have it
+			// describe UniFi OS wrongly with no way to tell.
+			if len(excludes) > 0 {
+				body.WriteString(", UOSExcludes: []string{\n")
+				for _, wire := range slices.Sorted(slices.Values(excludes)) {
+					fmt.Fprintf(&body, "\t\t\t%q,\n", wire)
+				}
+				body.WriteString("\t\t}")
+			}
+			body.WriteString("},\n")
+		}
+		body.WriteString("\t},\n")
+	}
+
+	return body.String(), nil
 }
