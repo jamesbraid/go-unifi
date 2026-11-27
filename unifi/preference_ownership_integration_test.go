@@ -536,6 +536,14 @@ func onUOSHarness() bool {
 	return strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos")
 }
 
+// onSeededHarness reports the seeded UniFi OS console. It is UniFi OS, but
+// unlike the uos arm it runs the captured release, which from Network 11 has
+// no standalone build -- so its measurements are that release's primary
+// ones, filed where a standalone controller's would be, not as UOS deltas.
+func onSeededHarness() bool {
+	return strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos-seeded")
+}
+
 // harnessName labels a failure with the product it was measured against, so
 // a table mismatch does not read as a controller regression when it is a
 // difference between the two harnesses.

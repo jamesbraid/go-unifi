@@ -531,7 +531,7 @@ func TestIntegrationDeviceTagWriteContract(t *testing.T) {
 	}
 
 	if stored == nil {
-		if onUOSHarness() {
+		if onUOSHarness() || onSeededHarness() {
 			t.Errorf("LOUD: create no longer persists on %s; previously measured to persist here with a "+
 				"real id (see UOSWrites[%q] in %s) -- re-measure with BEHAVIOR_WRITE=1 before trusting "+
 				"either verdict", harnessName(), "DeviceTag", behavior.Path)
@@ -541,7 +541,7 @@ func TestIntegrationDeviceTagWriteContract(t *testing.T) {
 			"confirmed no-op on %s, not merely unmeasured", path, createStatus, probeName, harnessName())
 	} else {
 		id := objectID(stored)
-		if !onUOSHarness() {
+		if !onUOSHarness() && !onSeededHarness() {
 			t.Errorf("LOUD: POST %s now PERSISTS a tag (id=%q) on %s; previously confirmed a no-op here "+
 				"across five retries and three collection names -- if this holds up, DeviceTag's write "+
 				"contract needs recording for this harness too (see UOSWrites[%q] in %s)",
@@ -595,6 +595,18 @@ func TestIntegrationDeviceTagWriteContract(t *testing.T) {
 		contract := behavior.WriteContract{
 			CreateVerb: "POST", CreatePath: "v2/api/site/{site}/device-tags",
 			RequiredOnCreate: []string{"name"},
+		}
+		// The seeded console is the only harness that runs a release with
+		// no standalone build, so for that release it is the primary
+		// measurement and files into Writes; the UniFi OS arm beside a
+		// standalone controller files into UOSWrites.
+		if onSeededHarness() {
+			if behaviorWriteRequested() {
+				recordWrite(t, root, captured, "DeviceTag", "", contract, nil, nil)
+				return
+			}
+			compareRecorded(t, root, running, "DeviceTag", "", contract, nil, nil)
+			return
 		}
 		if behaviorWriteRequested() {
 			recordWriteUOS(t, root, captured, "DeviceTag", contract)
