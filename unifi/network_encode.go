@@ -190,8 +190,14 @@ var networkVLANOnlyFields = slices.Concat(networkCommonFields, []string{
 // networkWANFields is what a WAN network sends. ipv6_enabled exists nowhere
 // on the generated struct; it is synthesized from wan_type_v6 by the WAN
 // overrides below.
+//
+// firewall_zone_id: on 11.0.104 a WAN created without one is put in the
+// External zone, and one created naming another zone (DMZ was measured)
+// stores that zone. The same holds for VPN clients (default zone VPN) and
+// remote-user VPNs. It is omitempty, so a caller that names no zone sends no
+// key and the controller's default stands.
 var networkWANFields = slices.Concat(networkCommonFields, []string{
-	"setting_preference", "ipv6_setting_preference",
+	"setting_preference", "ipv6_setting_preference", "firewall_zone_id",
 	"wan_type", "wan_type_v6", "wan_networkgroup",
 
 	// Static addressing (wan_type "static" / wan_type_v6 "static")
@@ -249,7 +255,7 @@ var networkSiteVPNFields = slices.Concat(networkCommonFields, []string{
 // sends. dhcpd_dns_enabled is a plain bool sent on every write like any
 // other: omitting it turned the flag off on every read-modify-write.
 var networkVPNClientFields = slices.Concat(networkCommonFields, []string{
-	"ip_subnet", "vpn_type",
+	"ip_subnet", "vpn_type", "firewall_zone_id",
 	"vpn_client_default_route", "vpn_client_pull_dns",
 	"wireguard_client_mode",
 	"wireguard_client_configuration_file", "wireguard_client_configuration_filename",
@@ -264,7 +270,7 @@ var networkVPNClientFields = slices.Concat(networkCommonFields, []string{
 // here because live 10.4.57 controllers report it on remote-user-vpn
 // networks (tunnel MTU), not only on WANs.
 var networkUserVPNFields = slices.Concat(networkCommonFields, []string{
-	"setting_preference", "ip_subnet", "vpn_type",
+	"setting_preference", "ip_subnet", "vpn_type", "firewall_zone_id",
 	"vpn_binding_mode",
 	"mss_clamp", "mss_clamp_mss", "mss_clamp_ipv6", "mss_clamp_mss_ipv6",
 	"dhcpd_dns_1", "dhcpd_dns_2", "dhcpd_dns_3", "dhcpd_dns_4", "dhcpd_dns_enabled",
