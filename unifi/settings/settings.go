@@ -128,6 +128,11 @@ func GetSettingKey(setting Setting) (string, error) {
 		return "lcm", nil
 	case *Locale:
 		return "locale", nil
+	case *Lte:
+		// Measured on 11.0.104: get/setting lists it under "lte", and
+		// set/setting/lte validates lan_enabled_devices against the site's
+		// LTE devices (api.err.Lte.InvalidLanEnabledDevices).
+		return "lte", nil
 	case *MagicSiteToSiteVpn:
 		return "magic_site_to_site_vpn", nil
 	case *Mdns:
