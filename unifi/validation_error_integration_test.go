@@ -5,6 +5,7 @@ package unifi
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -100,8 +101,30 @@ func TestIntegrationValidationErrorShape(t *testing.T) {
 	}
 	if got, _ := detail["pattern"].(string); got == "" {
 		t.Errorf("validationError.pattern is empty; the pattern is the half that makes the error actionable")
-	} else if got != FieldValidationPatterns["Network"]["openvpn_encryption_cipher"] {
-		t.Errorf("controller pattern %q disagrees with the generated schema table %q",
-			got, FieldValidationPatterns["Network"]["openvpn_encryption_cipher"])
+	} else if want := FieldValidationPatterns["Network"]["openvpn_encryption_cipher"]; got != want {
+		// The generated tables carry the captured release's patterns. A
+		// floor controller may answer with an older, narrower enum (10.6.109
+		// knows two ciphers, 11.0.104 four), so there every value it names
+		// has to be one the table accepts, not the same string.
+		if !enumWithin(got, want) {
+			t.Errorf("controller pattern %q disagrees with the generated schema table %q", got, want)
+		} else {
+			t.Logf("controller pattern %q is a narrower enum than the generated %q; expected on the floor", got, want)
+		}
 	}
+}
+
+// enumWithin reports whether every alternative of an enum pattern a|b|c is
+// also an alternative of wider.
+func enumWithin(narrow, wider string) bool {
+	have := map[string]bool{}
+	for _, v := range strings.Split(wider, "|") {
+		have[v] = true
+	}
+	for _, v := range strings.Split(narrow, "|") {
+		if !have[v] {
+			return false
+		}
+	}
+	return true
 }

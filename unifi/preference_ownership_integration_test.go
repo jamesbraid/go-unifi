@@ -221,11 +221,13 @@ func TestIntegrationPreferenceOwnership(t *testing.T) {
 	}
 	var measurements []measuredOwnership
 
+	// The ownership tables are per release, like the rest of the artifact:
+	// the captured release's in behavior.json, the floor's beside it.
 	live := controllerVersion(ctx, t, s)
-	if writeArtifact && live != captured {
-		t.Fatalf("BEHAVIOR_WRITE=1 but the booted controller reports %s while schemas/VERSION says %s; "+
-			"recording would file the measurement against the wrong controller", live, captured)
+	if err := behavior.SelectFor(root, live); err != nil {
+		t.Fatal(err)
 	}
+	captured = live
 
 	deps := probeDeps{
 		apGroupID:    firstAPGroupID(ctx, t, s, c.Site),
