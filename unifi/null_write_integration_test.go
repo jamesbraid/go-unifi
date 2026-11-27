@@ -111,8 +111,14 @@ func nullWriteCases() []nullWriteCase {
 			},
 		},
 		{
-			field: "FirewallZone.network_ids", wire: "network_ids",
-			prepare: existingV2Object("firewall/zone"),
+			// Measured on 11.0.104, where every site has zones: null is
+			// rejected, which is why the SDK sends [] for an unset list.
+			// A pre-11 simulator site has no zone to exercise.
+			field: "FirewallZone.network_ids", wire: "network_ids", want: "rejected",
+			// The zone write DTO refuses the server-assigned keys a read
+			// carries ("Unrecognized field attr_no_edit"), so the control
+			// write sends the stored zone without them, as the SDK does.
+			prepare: withoutStoredKeys(existingV2Object("firewall/zone"), FirewallZone{}.readOnlyWire()),
 		},
 		{
 			field: "FirewallPolicy.connection_states", wire: "connection_states",
@@ -186,4 +192,19 @@ func clone(m map[string]any) map[string]any {
 		out[k] = v
 	}
 	return out
+}
+
+// withoutStoredKeys drops keys from the object prepare returns, for a
+// resource whose write refuses fields its read reports.
+func withoutStoredKeys(
+	prepare func(context.Context, *testing.T, *controllertest.Session, string) (string, map[string]any),
+	keys []string,
+) func(context.Context, *testing.T, *controllertest.Session, string) (string, map[string]any) {
+	return func(ctx context.Context, t *testing.T, s *controllertest.Session, site string) (string, map[string]any) {
+		path, stored := prepare(ctx, t, s, site)
+		for _, k := range keys {
+			delete(stored, k)
+		}
+		return path, stored
+	}
 }
