@@ -205,8 +205,9 @@ func New(ctx context.Context, cfg *Config) (*ApiClient, error) {
 		}
 	}
 
-	// setServerVersion is best-effort; version info is not required for operation.
-	_ = client.setServerVersion(ctx)
+	// Version detection is best-effort; version info is not required for
+	// operation. The cause is kept so a caller can say why it is missing.
+	client.versionErr = client.setServerVersion(ctx)
 
 	return client, nil
 }
@@ -230,6 +231,7 @@ type ApiClient struct {
 	loginErr    error // cached login error to prevent retry storms
 
 	version        string
+	versionErr     error
 	controllerUUID string
 
 	// Cloud Connector support
@@ -238,6 +240,13 @@ type ApiClient struct {
 
 func (c *ApiClient) Version() string {
 	return c.version
+}
+
+// VersionErr reports why Version is empty: every endpoint the client asked
+// for the controller version, and how each one failed. It is nil when the
+// version is known.
+func (c *ApiClient) VersionErr() error {
+	return c.versionErr
 }
 
 // ControllerUUID returns the controller identity reported by the status
@@ -551,7 +560,7 @@ func (c *ApiClient) ensureLoggedIn(ctx context.Context) error {
 	return c.loginWithRetry(ctx)
 }
 
-func (c *ApiClient) setServerVersion(ctx context.Context) (err error) {
+func (c *ApiClient) setServerVersion(ctx context.Context) error {
 	var status struct {
 		Meta struct {
 			ServerVersion string `json:"server_version"`
@@ -559,31 +568,46 @@ func (c *ApiClient) setServerVersion(ctx context.Context) (err error) {
 		} `json:"meta"`
 	}
 
-	err = c.do(ctx, http.MethodGet, "status", nil, &status)
-	if err != nil {
-		return err
+	// A failed status means the controller is not answering at all, and
+	// asking two more endpoints would only multiply the wait.
+	if err := c.do(ctx, http.MethodGet, "status", nil, &status); err != nil {
+		return fmt.Errorf("unable to determine controller version: status: %w", err)
 	}
 	c.controllerUUID = status.Meta.UUID
-
-	if version := status.Meta.ServerVersion; version != "" {
+	if status.Meta.ServerVersion != "" {
 		c.version = status.Meta.ServerVersion
 		return nil
 	}
+	errs := []error{errors.New("status: no server_version")}
 
-	// newer version of 6.0 controller, use sysinfo to determine version
-	// using default site since it must exist
-	si, err := c.sysinfo(ctx, "default")
-	if err != nil {
-		return err
+	// Controllers since 6.0, and every UniFi OS console with an API key,
+	// leave server_version out of status (measured on Network 11.0.104).
+	// sysinfo still reports it, but only for a site that exists, so the
+	// default site is a guess.
+	if si, err := c.sysinfo(ctx, "default"); err != nil {
+		errs = append(errs, fmt.Errorf("sysinfo on site default: %w", err))
+	} else if si.Version != "" {
+		c.version = si.Version
+		return nil
+	} else {
+		errs = append(errs, errors.New("sysinfo on site default: no version"))
 	}
 
-	c.version = si.Version
-
-	if c.version == "" {
-		return errors.New("unable to determine controller version")
+	// The Integration API reports the application version without naming a
+	// site, which covers a controller that has no site called default.
+	var info struct {
+		ApplicationVersion string `json:"applicationVersion"`
+	}
+	if err := c.do(ctx, http.MethodGet, "integration/v1/info", nil, &info); err != nil {
+		errs = append(errs, fmt.Errorf("integration/v1/info: %w", err))
+	} else if info.ApplicationVersion != "" {
+		c.version = info.ApplicationVersion
+		return nil
+	} else {
+		errs = append(errs, errors.New("integration/v1/info: no applicationVersion"))
 	}
 
-	return nil
+	return fmt.Errorf("unable to determine controller version: %w", errors.Join(errs...))
 }
 
 func (c *ApiClient) do(
