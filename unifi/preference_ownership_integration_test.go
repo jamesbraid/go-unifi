@@ -199,7 +199,7 @@ var networkPreferenceProbes = []preferenceProbe{
 // disagrees with the controller fails -- either the controller changed or
 // the record was wrong, and both are worth stopping for.
 func TestIntegrationPreferenceOwnership(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 20*time.Minute)
 
 	recorded, err := fields.LoadPreferences()
 	if err != nil {

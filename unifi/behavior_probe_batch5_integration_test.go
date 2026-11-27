@@ -38,7 +38,7 @@ import (
 // plain JSON POST despite uploaded_file_name's name: no multipart upload is
 // involved.
 func TestIntegrationBGPConfigWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	path := "/v2/api/site/" + c.Site + "/bgp/config"
@@ -150,7 +150,7 @@ func TestIntegrationBGPConfigWriteContract(t *testing.T) {
 // does, and records nothing beyond the create/update verb and path if it
 // does -- there is nothing else this controller lets it measure.
 func TestIntegrationFirewallZoneWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	path := "/v2/api/site/" + c.Site + "/firewall/zone"
@@ -233,7 +233,7 @@ func randomWireGuardKey(t *testing.T) string {
 // this records into the artifact: create and update share one endpoint --
 // the batch array -- with no by-id path at all.
 func TestIntegrationWireGuardPeerWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	body, status, err := s.PostJSON(ctx, "/api/s/"+c.Site+"/rest/networkconf", map[string]any{
@@ -459,7 +459,7 @@ func deviceTagByName(body any, name string) map[string]any {
 // once UOS's create is known to persist, it already answers the "does
 // anything persist" question this command exists to probe.
 func TestIntegrationDeviceTagWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 20*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	path := "/v2/api/site/" + c.Site + "/device-tags"
@@ -643,7 +643,7 @@ func TestIntegrationDeviceTagWriteContract(t *testing.T) {
 // Nothing here is recorded into the artifact: there is nothing new to
 // record, only a check that the reason nothing can be recorded still holds.
 func TestIntegrationUnmeasurableResourcesRecheck(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 20*time.Minute)
 	_, _, _ = behaviorGate(ctx, t, s, c.Site)
 
 	for _, collection := range []string{"broadcastgroup", "mediafile"} {

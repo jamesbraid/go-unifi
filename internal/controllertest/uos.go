@@ -25,7 +25,7 @@ import (
 // controller. Tests that are inherently one-harness (the gateway feature
 // sweep, which needs the standalone sim; the seeded-UOS probes, which need
 // the full console) call Start / StartUOSSeeded directly instead.
-func StartForHarness(ctx context.Context, t *testing.T) *Controller {
+func StartForHarness(ctx context.Context, t testing.TB) *Controller {
 	t.Helper()
 	switch harness := os.Getenv("UNIFI_TEST_HARNESS"); {
 	case strings.EqualFold(harness, "uos"):
@@ -44,13 +44,35 @@ func StartForHarness(ctx context.Context, t *testing.T) *Controller {
 // create, overwrite and delete site objects to find out what the controller
 // does with them, so they are only safe on a controller the run owns and
 // throws away; aimed at a real site they would rewrite it. One container per
-// test function, too — several probes write site singletons and clean nothing
-// up because the container is the cleanup, so nothing here may be shared
-// between test functions.
+// test function by default, too — several probes write site singletons and
+// clean nothing up because the container is the cleanup. With
+// UNIFI_TEST_SHARED_CONTROLLER set, the container is shared instead and the
+// test gets a site of its own, which contains those singletons just as well;
+// see sharedEnv for what that does not cover.
 //
 // Probes that boot a specific harness (Start, StartUOS, StartUOSSeeded) or
 // carry a second gate of their own keep their own preamble.
 func MutatingHarness(t *testing.T, timeout time.Duration) (context.Context, *Controller, *Session) {
+	t.Helper()
+	if os.Getenv(sharedEnv) == "" {
+		return PrivateMutatingHarness(t, timeout)
+	}
+	if os.Getenv("UNIFI_TEST_URL") != "" {
+		t.Skip("mutating probe only runs against the disposable container")
+	}
+	c, s := sharedController(t)
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	t.Cleanup(cancel)
+	site := *c
+	site.Site = freshSite(ctx, t, s)
+	return ctx, &site, s
+}
+
+// PrivateMutatingHarness is MutatingHarness with a controller of the test's
+// own, whatever UNIFI_TEST_SHARED_CONTROLLER says. A probe that touches
+// controller-wide state -- admins, the super site, site management, device
+// adoption -- uses it, because a fresh site does not contain what it writes.
+func PrivateMutatingHarness(t *testing.T, timeout time.Duration) (context.Context, *Controller, *Session) {
 	t.Helper()
 	if os.Getenv("UNIFI_TEST_URL") != "" {
 		t.Skip("mutating probe only runs against the disposable container")
@@ -148,7 +170,7 @@ func uosImageFromEnv() string {
 // Skip is reserved for a genuinely unreachable docker daemon;
 // UNIFI_TEST_REQUIRE (set by CI) disables even that so a required gate goes
 // red rather than green when docker is missing.
-func StartUOS(ctx context.Context, t *testing.T) *Controller {
+func StartUOS(ctx context.Context, t testing.TB) *Controller {
 	t.Helper()
 
 	maybeSkipDocker(t)
@@ -230,7 +252,7 @@ func uosHostConfig(hc *container.HostConfig) {
 // console: SSO login, a CSRF header on writes, and Network paths under
 // /proxy/network. Controller.RootURL carries the console root for the login,
 // and NewSession picks the UniFi OS dialect off it.
-func StartUOSSeeded(ctx context.Context, t *testing.T) *Controller {
+func StartUOSSeeded(ctx context.Context, t testing.TB) *Controller {
 	t.Helper()
 
 	maybeSkipDocker(t)
@@ -289,7 +311,7 @@ const uosAPIKeyPath = "/unifi/api-key"
 // Network 11, and X-API-KEY is how the provider and ubitofu authenticate in
 // production, so a key bootstrap that broke silently would leave that path
 // untested behind a green run.
-func readAPIKey(ctx context.Context, t *testing.T, c testcontainers.Container) string {
+func readAPIKey(ctx context.Context, t testing.TB, c testcontainers.Container) string {
 	t.Helper()
 	rc, err := c.CopyFileFromContainer(ctx, uosAPIKeyPath)
 	if err != nil {

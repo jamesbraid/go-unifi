@@ -209,7 +209,7 @@ var v1DriftProbes = []struct {
 // from the wire is ordinary: an option nobody set is simply absent. A wire
 // field missing from the schema is the discovery.
 func TestIntegrationV1Drift(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 20*time.Minute)
 
 	seen := map[string]bool{}
 	compared := 0

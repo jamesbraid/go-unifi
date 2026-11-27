@@ -145,7 +145,7 @@ func mergeBehaviorArtifact(t *testing.T, root, version string, mutate func(*beha
 // rather than coercion), re-reads, and records every field the controller
 // refused to store verbatim.
 func TestIntegrationCoercionFloors(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -367,7 +367,7 @@ func renderStoredValue(v any) string {
 // owns the artifact entry outright: two probes replacing the same key would
 // each erase the other's measured facts.
 func TestIntegrationWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -851,7 +851,7 @@ func compareWriteContract(t *testing.T, resource string, pinned map[string]behav
 // directly. The paid branch is measured and NOT recorded: see the loud log
 // below and the comment on paidHotspotPackage.
 func TestIntegrationHotspotPackageWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -1122,7 +1122,7 @@ func v1ErrCode(body any) string {
 // min_items, a distinct fact from required_on_create, which can only say
 // whether the key may be omitted at all.
 func TestIntegrationOSPFRouterWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -1315,7 +1315,7 @@ func defaultLANNetworkID(ctx context.Context, t *testing.T, s *controllertest.Se
 // it as discarded would tell the encoder to stop sending a field the
 // controller does keep.
 func TestIntegrationDevicePortOverridesDiscard(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -1544,7 +1544,7 @@ func storedPortOverride(ctx context.Context, t *testing.T, s *controllertest.Ses
 // would have to do the same, and these two verdicts are what says whether it
 // does.
 func TestIntegrationDeviceRadioTableWrites(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -2051,7 +2051,7 @@ func blankValue(v any) bool {
 //     with the rest of the tree: its PUT merges, so leaving a key out preserves
 //     the stored value rather than clearing it.
 func TestIntegrationFirewallGroupWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -2398,7 +2398,7 @@ func compareEmptySemantics(t *testing.T, section string, pinned, got map[string]
 // matching_target selects which filter list has to be non-empty, and a flat
 // list naming any of them would tell a caller addressing IPs to send domains.
 func TestIntegrationTrafficRouteWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -2961,7 +2961,7 @@ func trafficRouteEmptyTargetKeys(
 // always rewrites this", which is false and would tell a caller to stop
 // sending a value the controller does honour. It is asserted below instead.
 func TestIntegrationPortForwardWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -3455,7 +3455,7 @@ func portForwardClearing(
 // vanishing from the request rather than turning every write into a
 // rejection.
 func TestIntegrationDNSRecordWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -4249,7 +4249,7 @@ func listMinItems(ctx context.Context, t *testing.T, sweep *createSweep, seed ma
 // VLAN nor deleted -- which is what makes the requirement hold on every site
 // rather than only on this one.
 func TestIntegrationNetworkWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 60*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 60*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
@@ -4596,7 +4596,7 @@ func networkUntaggedSlotIsTaken(ctx context.Context, t *testing.T, s *controller
 // surprise: a WPA-PSK SSID with no passphrase creates, and so does an SSID
 // with no security and no name.
 func TestIntegrationWLANWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 

@@ -26,7 +26,7 @@ import (
 // out of it, which is the one place "switch, the default" is a deliberate
 // transition rather than an initial value.
 func TestIntegrationDevicePortOverridesOpModeSweep(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	emulated := controllertest.StartDevices(ctx, t, c, controllertest.DeviceRequest{Model: "USM8P"})
 	if len(emulated) != 1 {

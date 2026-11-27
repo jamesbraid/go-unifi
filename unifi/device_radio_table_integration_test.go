@@ -28,7 +28,7 @@ import (
 // which replaces on both levels in the same document -- so the two writers
 // differ, and this is what says the difference is real.
 func TestIntegrationUpdateDeviceRadioTable(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 
 	emulated := controllertest.StartDevices(ctx, t, c,
 		controllertest.DeviceRequest{Model: "U7PRO"},

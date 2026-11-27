@@ -27,7 +27,7 @@ import (
 // list ITEM, and only once an item is present at all: ip and x_secret,
 // dotted per the artifact's nested-field convention.
 func TestIntegrationRADIUSProfileWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	path := "/api/s/" + c.Site + "/rest/radiusprofile"
@@ -213,7 +213,7 @@ func TestIntegrationRADIUSProfileWriteContract(t *testing.T) {
 // which this measures by adopting a real device via the herder rather than
 // trusting an opaque literal.
 func TestIntegrationSpatialRecordWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	devices := controllertest.StartDevices(ctx, t, c, controllertest.DeviceRequest{Model: controllertest.GatewayModel})
@@ -400,7 +400,7 @@ func TestIntegrationSpatialRecordWriteContract(t *testing.T) {
 // requiredness. dst_port's empty-vs-omit pair is measured afterwards, seeded
 // in independently once protocol=tcp is already established.
 func TestIntegrationFirewallRuleWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	ruleIndex := 2010
@@ -525,7 +525,7 @@ func firewallRuleSeedDstPort(
 // validation shape create uses, so there is no field this resource can ever
 // legally omit from a write.
 func TestIntegrationNetworkMembersGroupWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	path := "/v2/api/site/" + c.Site + "/network-members-group"
@@ -650,7 +650,7 @@ func TestIntegrationNetworkMembersGroupWriteContract(t *testing.T) {
 // the vpn branch a single known-good body would exercise, closing the gap a
 // prior measurement of this resource left open.
 func TestIntegrationAccountWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	spec := simpleV1Spec{
@@ -726,7 +726,7 @@ func TestIntegrationAccountWriteContract(t *testing.T) {
 // controller with a bare HTML 500 on every branch -- a real bug, measured
 // and logged rather than silently absorbed into the required-field list.
 func TestIntegrationRoutingWriteContract(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 30*time.Minute)
 	root, captured, running := behaviorGate(ctx, t, s, c.Site)
 
 	path := "/api/s/" + c.Site + "/rest/routing"

@@ -108,10 +108,16 @@ func imageFromEnv() string {
 // the test rather than skipping green. UNIFI_TEST_REQUIRE (set by CI)
 // disables even that skip: a required gate run without docker must go red,
 // never green.
-func maybeSkipDocker(t *testing.T) {
+func maybeSkipDocker(t testing.TB) {
 	t.Helper()
-	if os.Getenv("UNIFI_TEST_REQUIRE") == "" {
-		testcontainers.SkipIfProviderIsNotHealthy(t)
+	if os.Getenv("UNIFI_TEST_REQUIRE") != "" {
+		return
+	}
+	switch tt := t.(type) {
+	case *testing.T:
+		testcontainers.SkipIfProviderIsNotHealthy(tt)
+	case detached:
+		testcontainers.SkipIfProviderIsNotHealthy(tt.T)
 	}
 }
 
@@ -119,7 +125,7 @@ func maybeSkipDocker(t *testing.T) {
 // and registers its removal. It must be created before the controller so
 // t.Cleanup tears them down in the right order: cleanups run LIFO, so the
 // container is removed first and the network is free to go afterwards.
-func newDeviceNetwork(ctx context.Context, t *testing.T, what string) *testcontainers.DockerNetwork {
+func newDeviceNetwork(ctx context.Context, t testing.TB, what string) *testcontainers.DockerNetwork {
 	t.Helper()
 	net, err := network.New(ctx)
 	if err != nil {
@@ -147,7 +153,7 @@ func newDeviceNetwork(ctx context.Context, t *testing.T, what string) *testconta
 // the check would mean t.Fatalf skipped it, stranding the container — and
 // with it any network it joined, whose removal then fails on the
 // still-attached endpoint.
-func startContainer(ctx context.Context, t *testing.T, req testcontainers.ContainerRequest, what string) testcontainers.Container {
+func startContainer(ctx context.Context, t testing.TB, req testcontainers.ContainerRequest, what string) testcontainers.Container {
 	t.Helper()
 	c, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 		ContainerRequest: req,
@@ -175,7 +181,7 @@ func startContainer(ctx context.Context, t *testing.T, req testcontainers.Contai
 
 // mappedHostPort returns the host-side coordinates of one exposed container
 // port, for building the base URL the test host drives the controller over.
-func mappedHostPort(ctx context.Context, t *testing.T, c testcontainers.Container, port string) (host, mapped string) {
+func mappedHostPort(ctx context.Context, t testing.TB, c testcontainers.Container, port string) (host, mapped string) {
 	t.Helper()
 	host, err := c.Host(ctx)
 	if err != nil {
@@ -206,7 +212,7 @@ func mappedHostPort(ctx context.Context, t *testing.T, c testcontainers.Containe
 // post-adopt keeps working. Both host-global constraints the old fixed
 // 127.0.0.1:8080 binding imposed are gone with it: controllers no longer
 // collide on a host port, and no local-docker-daemon assumption remains.
-func Start(ctx context.Context, t *testing.T) *Controller {
+func Start(ctx context.Context, t testing.TB) *Controller {
 	t.Helper()
 
 	if target := os.Getenv("UNIFI_TEST_URL"); target != "" {
@@ -308,7 +314,7 @@ var readyPollInterval = 3 * time.Second
 // answers HTTP 200 HTML on every path) mean "still booting" and retry;
 // anything else — an HTTP error status or a JSON rc != "ok" — is a real
 // rejection and fails immediately.
-func waitReady(ctx context.Context, t *testing.T, c *Controller) {
+func waitReady(ctx context.Context, t testing.TB, c *Controller) {
 	t.Helper()
 
 	deadline := time.Now().Add(2 * time.Minute)
@@ -365,7 +371,7 @@ func dumpLogs(ctx context.Context, t testing.TB, container testcontainers.Contai
 //
 // Call it once per controller and share the session. UniFi OS rate-limits
 // logins hard (see LoginUOS), so a per-request login locks the suite out.
-func (c *Controller) NewSession(ctx context.Context, t *testing.T) *Session {
+func (c *Controller) NewSession(ctx context.Context, t testing.TB) *Session {
 	t.Helper()
 	if c.APIKey != "" {
 		s := NewSession(c.BaseURL)

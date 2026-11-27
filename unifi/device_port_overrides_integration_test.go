@@ -21,7 +21,7 @@ import (
 // every other port and every other member of that port -- including members
 // this client does not model, which is why the merge is done on raw JSON.
 func TestIntegrationUpdateDevicePortOverrides(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 25*time.Minute)
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 25*time.Minute)
 
 	emulated := controllertest.StartDevices(ctx, t, c, controllertest.DeviceRequest{Model: "USM8P"})
 	if len(emulated) != 1 {
