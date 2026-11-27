@@ -43,6 +43,7 @@ import (
 func TestIntegrationFirewallRuleIndexBuckets(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 15*time.Minute)
 	site := c.Site
+	skipWhereNotServed(ctx, t, s, site, "FirewallRule")
 
 	cases := []struct {
 		name     string

@@ -11,6 +11,7 @@ import (
 
 	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
+	"github.com/ubiquiti-community/go-unifi/internal/fields"
 	"github.com/ubiquiti-community/go-unifi/internal/probe"
 )
 
@@ -139,13 +140,13 @@ func measureSimpleV1Contract(
 		t.Fatalf("transport to %s: %v", path, err)
 	}
 	if status/100 != 2 {
-		t.Fatalf("the known-good %s body was rejected (HTTP %d, %s): %v\n\nNothing removed from a "+
-			"body that does not create can measure anything.",
-			spec.resource, status, v1ErrCode(body), firstData(t, body))
+		notServed(ctx, t, s, site, spec.resource, fmt.Sprintf("known-good create refused: HTTP %d %s",
+			status, v1ErrCode(body)))
 	}
 	id := objectID(firstData(t, body))
 	if id == "" {
-		t.Fatalf("the created %s carries no id, so nothing below can re-read it: %v", spec.resource, body)
+		notServed(ctx, t, s, site, spec.resource, fmt.Sprintf("known-good create answered HTTP %d "+
+			"with no _id and stored nothing", status))
 	}
 	defer s.DeleteJSON(ctx, path+"/"+id) //nolint:errcheck
 
@@ -407,4 +408,63 @@ func stringSlicesEqual(a, b []string) bool {
 		}
 	}
 	return true
+}
+
+// notServed ends a write-contract probe on a release that no longer serves
+// the collection: a known-good create is refused, or answered with no id.
+// Network 11.0.104 does both (dpiapp, dpigroup and firewallrule answer ok and
+// store nothing; wlangroup refuses; channelplan answers 500), and those are
+// facts about the release to record, not probe failures.
+//
+// Under BEHAVIOR_WRITE it files observed as the resource's NotServed write
+// contract. Otherwise it compares against what the artifact recorded, fails
+// when the release used to serve the collection or the reply changed, and
+// stops the test when the recorded outcome repeated.
+func notServed(ctx context.Context, t *testing.T, s *controllertest.Session, site, resource, observed string) {
+	t.Helper()
+	root := fields.ModuleRoot()
+	running := runningControllerVersion(ctx, t, s, site)
+	if behaviorWriteRequested() {
+		mergeBehaviorArtifact(t, root, running, func(a *behavior.Artifact) {
+			if a.Writes == nil {
+				a.Writes = map[string]behavior.WriteContract{}
+			}
+			a.Writes[resource] = behavior.WriteContract{NotServed: observed}
+		})
+		t.Skipf("%s is not served on %s: %s (recorded)", resource, running, observed)
+	}
+	art, _, err := behavior.Load(root)
+	if err != nil {
+		t.Fatalf("load %s: %v", behavior.Active(), err)
+	}
+	recorded := art.Writes[resource].NotServed
+	switch {
+	case recorded == "":
+		t.Fatalf("%s is not served on %s (%s), but %s records it as served; re-measure with BEHAVIOR_WRITE=1",
+			resource, running, observed, behavior.Active())
+	case recorded != observed:
+		t.Fatalf("%s is still not served on %s, but the reply changed: recorded %q, now %q",
+			resource, running, recorded, observed)
+	}
+	t.Skipf("%s is not served on %s, as recorded: %s", resource, running, observed)
+}
+
+// skipWhereNotServed stops a test of resource on a release whose artifact
+// records the collection as not served. It reads the artifact for the
+// release actually running, so a test that measures firewall rules still
+// runs everywhere they exist.
+func skipWhereNotServed(ctx context.Context, t *testing.T, s *controllertest.Session, site, resource string) {
+	t.Helper()
+	root := fields.ModuleRoot()
+	running := runningControllerVersion(ctx, t, s, site)
+	if err := behavior.SelectFor(root, running); err != nil {
+		return
+	}
+	art, _, err := behavior.Load(root)
+	if err != nil {
+		t.Fatalf("load %s: %v", behavior.Active(), err)
+	}
+	if why := art.Writes[resource].NotServed; why != "" {
+		t.Skipf("%s is not served on %s: %s", resource, running, why)
+	}
 }

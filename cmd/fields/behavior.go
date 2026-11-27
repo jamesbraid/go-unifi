@@ -243,3 +243,42 @@ var FieldCoercionFloors = map[string]map[string]string{`, pkg)
 	b.WriteString("}\n")
 	return format.Source(b.Bytes())
 }
+
+// generateNotServedFile renders NotServed: every resource the captured
+// release no longer serves, with the reply its measurement observed. A
+// consumer that targets that release reads it to refuse such a resource at
+// plan time instead of creating something the controller drops.
+func generateNotServedFile(measured behavior.Artifact) ([]byte, error) {
+	var b bytes.Buffer
+	b.WriteString(`// Code generated from schemas/behavior.json
+// DO NOT EDIT.
+
+package unifi
+
+// NotServedOn records a collection a UniFi Network release no longer serves:
+// the release measured, and the reply to a known-good create, as observed.
+type NotServedOn struct {
+	Release  string
+	Observed string
+}
+
+// NotServed lists, per generated type, the collections the captured release
+// does not serve. On older releases the same types are served as before; the
+// create there is unaffected, and on the listed release a create that is
+// acknowledged without being stored fails with ErrCreateNotStored.
+var NotServed = map[string]NotServedOn{
+`)
+	names := make([]string, 0, len(measured.Writes))
+	for name, w := range measured.Writes {
+		if w.NotServed != "" {
+			names = append(names, name)
+		}
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		fmt.Fprintf(&b, "\t%q: {Release: %q, Observed: %q},\n",
+			name, measured.ControllerVersion, measured.Writes[name].NotServed)
+	}
+	b.WriteString("}\n")
+	return format.Source(b.Bytes())
+}

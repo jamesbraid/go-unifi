@@ -1058,6 +1058,12 @@ const UnifiVersion = %q
 
 	writeGenerated(filepath.Join(outDir, "version.generated.go"), versionGo)
 
+	notServedGo, err := generateNotServedFile(measured)
+	if err != nil {
+		panic(err)
+	}
+	writeGenerated(filepath.Join(outDir, "not_served.generated.go"), notServedGo)
+
 	lifecycleGo, err := generateLifecycleFile(lifecycleTable)
 	if err != nil {
 		panic(err)

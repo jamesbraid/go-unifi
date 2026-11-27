@@ -172,6 +172,11 @@ type Coercion struct {
 // resource's create and update. Nested fields are named by dotted path
 // ("source.zone_id"), like the ownership section names them.
 type WriteContract struct {
+	// NotServed is set when this release no longer serves the collection:
+	// the measured reply to a known-good create, kept as observed rather than
+	// normalised -- a create answered ok that stores nothing, a refusal with
+	// its error code, or a bare HTTP 500. Every other field is then empty.
+	NotServed  string `json:"not_served,omitempty"`
 	CreateVerb string `json:"create_verb"`
 	CreatePath string `json:"create_path"`
 	UpdateVerb string `json:"update_verb"`

@@ -26,6 +26,7 @@ import (
 // update per rule.
 func TestIntegrationReorderFirewallRules(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 15*time.Minute)
+	skipWhereNotServed(ctx, t, s, c.Site, "FirewallRule")
 	client := harnessClient(ctx, t, c)
 	base := "/api/s/" + c.Site + "/rest/firewallrule"
 
