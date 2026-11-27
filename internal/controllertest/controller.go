@@ -62,6 +62,10 @@ type Controller struct {
 	// dialect (/proxy/network plus the header) with no login. Empty for a
 	// classic controller and for an image that minted no key.
 	APIKey string
+
+	// container is the controller's own container when the harness booted
+	// one, for tests of the container's lifecycle. Nil for UNIFI_TEST_URL.
+	container testcontainers.Container
 }
 
 // informURLFor builds the device inform endpoint for a controller reachable
@@ -331,7 +335,7 @@ func waitReady(ctx context.Context, t *testing.T, c *Controller) {
 
 // dumpLogs surfaces the tail of the controller's own output on startup
 // failure.
-func dumpLogs(ctx context.Context, t *testing.T, container testcontainers.Container) {
+func dumpLogs(ctx context.Context, t testing.TB, container testcontainers.Container) {
 	t.Helper()
 
 	if container == nil {

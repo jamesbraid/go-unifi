@@ -161,6 +161,7 @@ func StartUOS(ctx context.Context, t *testing.T) *Controller {
 
 	req := testcontainers.ContainerRequest{
 		Image:              image,
+		Env:                uosEnv,
 		ExposedPorts:       []string{uosNetworkPort},
 		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(15 * time.Minute),
 		HostConfigModifier: uosHostConfig,
@@ -177,6 +178,14 @@ func StartUOS(ctx context.Context, t *testing.T) *Controller {
 		Site:     demoSite,
 	}
 }
+
+// uosEnv tells systemd inside the console that it runs in a container.
+// Docker sets no container= variable, so systemd detects no virtualisation
+// and its shutdown remounts / read-only. With AppArmor unconfined that
+// remount succeeds, the read-only root survives a restart, and the next boot
+// fails with EROFS. Newer images set this themselves; the 5.1.42 and early
+// 6.0.21 images do not.
+var uosEnv = map[string]string{"container": "docker"}
 
 // uosHostConfig applies the runtime contract systemd-as-PID-1 needs, from
 // jamesbraid/unifi-containers' unifi-os compose: a capability list (no
@@ -230,6 +239,7 @@ func StartUOSSeeded(ctx context.Context, t *testing.T) *Controller {
 
 	req := testcontainers.ContainerRequest{
 		Image: uosSeededImageFromEnv(),
+		Env:   uosEnv,
 		// Only the console is published, on an ephemeral port. The inform
 		// port stays a container port reached across the network, and exactly
 		// one network keeps ContainerIP unambiguous.
@@ -253,6 +263,7 @@ func StartUOSSeeded(ctx context.Context, t *testing.T) *Controller {
 
 	root := fmt.Sprintf("https://%s:%s", host, port)
 	return &Controller{
+		container: c,
 		APIKey:    readAPIKey(ctx, t, c),
 		BaseURL:   root + uosNetworkPrefix,
 		RootURL:   root,
