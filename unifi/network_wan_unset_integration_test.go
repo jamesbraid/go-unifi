@@ -32,6 +32,9 @@ func TestIntegrationWANEncoderUnset(t *testing.T) {
 		WANType:         strPtr("dhcp"),
 		WANTypeV6:       strPtr("disabled"),
 		WANNetworkGroup: strPtr("WAN2"),
+		// Required on create from 11.0.104; set here so the test still
+		// measures what the encoder does with everything it leaves unset.
+		WANLoadBalanceType: strPtr("failover-only"),
 	}
 
 	// PostJSON marshals n through Network.MarshalJSON -> marshalWAN, so this

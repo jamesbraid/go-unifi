@@ -51,7 +51,7 @@ var networkCrossFieldRules = []crossFieldCase{
 	// Rejected, error names the right thing.
 	{flag: "dhcpguard_enabled", purpose: PurposeCorporate, partner: "dhcpd_ip_1", want: "api.err.MissingIPAddress"},
 	{flag: "dhcpd_ntp_enabled", purpose: PurposeCorporate, partner: "dhcpd_ntp_1", want: "api.err.NtpAddressInvalid"},
-	{flag: "wan_pppoe_username_enabled", purpose: PurposeWAN, partner: "wan_username", extra: map[string]any{"wan_type": "pppoe"}, want: "api.err.InvalidWanPppoeCredentials"},
+	{flag: "wan_pppoe_username_enabled", purpose: PurposeWAN, partner: "wan_username", extra: map[string]any{"wan_load_balance_type": "failover-only", "wan_type": "pppoe"}, want: "api.err.InvalidWanPppoeCredentials"},
 
 	// Not a missing-partner rule at all: dhcp_relay_enabled and
 	// dhcpd_enabled are mutually exclusive, and the base payload here runs a
@@ -73,9 +73,9 @@ var networkCrossFieldRules = []crossFieldCase{
 	{flag: "mac_override_enabled", purpose: PurposeCorporate, partner: "mac_override", want: "accepted"},
 	{flag: "ipv6_ra_enabled", purpose: PurposeCorporate, partner: "ipv6_subnet", want: "accepted"},
 	{flag: "auto_scale_enabled", purpose: PurposeCorporate, partner: "", want: "accepted"},
-	{flag: "wan_vlan_enabled", purpose: PurposeWAN, partner: "wan_vlan", extra: map[string]any{"wan_type": "dhcp"}, want: "accepted"},
-	{flag: "interface_mtu_enabled", purpose: PurposeWAN, partner: "interface_mtu", extra: map[string]any{"wan_type": "dhcp"}, want: "accepted"},
-	{flag: "wan_smartq_enabled", purpose: PurposeWAN, partner: "wan_smartq_up_rate", extra: map[string]any{"wan_type": "dhcp"}, want: "accepted"},
+	{flag: "wan_vlan_enabled", purpose: PurposeWAN, partner: "wan_vlan", extra: map[string]any{"wan_load_balance_type": "failover-only", "wan_type": "dhcp"}, want: "accepted"},
+	{flag: "interface_mtu_enabled", purpose: PurposeWAN, partner: "interface_mtu", extra: map[string]any{"wan_load_balance_type": "failover-only", "wan_type": "dhcp"}, want: "accepted"},
+	{flag: "wan_smartq_enabled", purpose: PurposeWAN, partner: "wan_smartq_up_rate", extra: map[string]any{"wan_load_balance_type": "failover-only", "wan_type": "dhcp"}, want: "accepted"},
 }
 
 // TestIntegrationNetworkCrossFieldRules pins the measured behaviour of every

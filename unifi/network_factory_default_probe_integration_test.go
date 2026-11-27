@@ -77,6 +77,9 @@ func TestIntegrationNetworkFactoryDefaults(t *testing.T) {
 				"name":    "probe-factory-default-wan",
 				"purpose": PurposeWAN,
 				"enabled": true,
+				// Required on create from 11.0.104; a declared enum, and
+				// harmless, on 10.6.
+				"wan_load_balance_type": "failover-only",
 			},
 		},
 	}

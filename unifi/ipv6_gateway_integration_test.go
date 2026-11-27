@@ -43,6 +43,7 @@ func TestIntegrationIPV6InterfaceTypeWithGateway(t *testing.T) {
 	wanBody, wanStatus, err := s.PostJSON(ctx, "/api/s/"+c.Site+"/rest/networkconf", map[string]any{
 		"name": "ipv6-probe-wan", "purpose": PurposeWAN, "enabled": true,
 		"wan_networkgroup": "WAN", "wan_type": "dhcp", "wan_type_v6": "dhcpv6",
+		"wan_load_balance_type": "failover-only",
 	})
 	if wanStatus != 200 {
 		raw, _ := json.Marshal(wanBody)

@@ -78,6 +78,8 @@ func ensureWANNetwork(ctx context.Context, t *testing.T, s *controllertest.Sessi
 	body, status, err := s.PostJSON(ctx, "/api/s/"+site+"/rest/networkconf", map[string]any{
 		"name": "probe-wan", "purpose": PurposeWAN, "enabled": true,
 		"wan_networkgroup": "WAN", "wan_type": "dhcp", "wan_type_v6": "disabled",
+		// Required on create from 11.0.104 (api.err.WanLoadBalanceTypeMissing).
+		"wan_load_balance_type": "failover-only",
 	})
 	if err != nil || (status != 200 && status != 201) {
 		t.Logf("unable to seed a WAN network (status %d, %v); v2 probes will fail", status, err)
