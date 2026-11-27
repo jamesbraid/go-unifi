@@ -110,11 +110,13 @@ func behaviorGate(ctx context.Context, t *testing.T, s *controllertest.Session, 
 	t.Helper()
 	root, captured = capturedBehaviorVersion(t)
 	running = runningControllerVersion(ctx, t, s, site)
-	if behaviorWriteRequested() && running != captured {
-		t.Fatalf("BEHAVIOR_WRITE=1 but the booted controller reports %s while schemas/VERSION says %s; "+
-			"recording would file the measurement against the wrong controller", running, captured)
+	// One artifact per release: the captured release's, or the floor's.
+	// A controller that is neither has nothing to compare against, and
+	// writing for it would file the measurement under a release it is not.
+	if err := behavior.SelectFor(root, running); err != nil {
+		t.Fatal(err)
 	}
-	return root, captured, running
+	return root, running, running
 }
 
 // mergeBehaviorArtifact load-modify-writes the artifact so each probe owns

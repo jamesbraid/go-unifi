@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
 // Artifact is the whole measured-behaviour record for one controller version.
@@ -209,14 +210,51 @@ type WriteContract struct {
 	MinItems map[string]int `json:"min_items,omitempty"`
 }
 
-// Path is the artifact's location relative to the module root.
+// Path is the artifact for the captured release, the one generation reads.
 const Path = "schemas/behavior.json"
+
+// FloorPath is the artifact for the floor release, the oldest the SDK still
+// serves. Behaviour is measured per release, so a test talking to a floor
+// controller compares against this one instead.
+const FloorPath = "schemas/behavior.floor.json"
+
+// active is the artifact Load and Write use. A test binary talks to one
+// controller, so it is chosen once per run by SelectFor and defaults to the
+// captured release's.
+var active = Path
+
+// SelectFor points Load and Write at the artifact recorded for the release
+// a test run is talking to: Path for the captured release in schemas/VERSION,
+// FloorPath for the floor in schemas/FLOOR_VERSION. Any other release has no
+// artifact, and that is an error rather than a fallback, because comparing
+// against another release's measurements reports a version difference as
+// drift.
+func SelectFor(root, running string) error {
+	read := func(name string) string {
+		raw, _ := os.ReadFile(filepath.Join(root, "schemas", name))
+		return strings.TrimSpace(string(raw))
+	}
+	captured, floor := read("VERSION"), read("FLOOR_VERSION")
+	switch running {
+	case captured:
+		active = Path
+	case floor:
+		active = FloorPath
+	default:
+		return fmt.Errorf("no behaviour artifact for UniFi Network %s: the captured release is %s and the floor is %q",
+			running, captured, floor)
+	}
+	return nil
+}
+
+// Active is the artifact path Load and Write currently use, for messages.
+func Active() string { return active }
 
 // Load reads the artifact from root. A missing file is not an error -- it
 // returns a zero Artifact and false, so a consumer that predates the artifact
 // degrades to "nothing measured" rather than failing.
 func Load(root string) (Artifact, bool, error) {
-	raw, err := os.ReadFile(filepath.Join(root, Path))
+	raw, err := os.ReadFile(filepath.Join(root, active))
 	if os.IsNotExist(err) {
 		return Artifact{}, false, nil
 	}
@@ -225,7 +263,7 @@ func Load(root string) (Artifact, bool, error) {
 	}
 	var a Artifact
 	if err := json.Unmarshal(raw, &a); err != nil {
-		return Artifact{}, false, fmt.Errorf("parse %s: %w", Path, err)
+		return Artifact{}, false, fmt.Errorf("parse %s: %w", active, err)
 	}
 	return a, true, nil
 }
@@ -267,5 +305,5 @@ func Write(root string, a Artifact) error {
 		return err
 	}
 	raw = append(raw, '\n')
-	return os.WriteFile(filepath.Join(root, Path), raw, 0o644)
+	return os.WriteFile(filepath.Join(root, active), raw, 0o644)
 }
