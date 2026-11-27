@@ -214,11 +214,11 @@ var FieldValidationPatterns = map[string]map[string]string{
 	"DeviceRadioTable": {
 		"antenna_gain":  "^-?([0-9]|[1-9][0-9])",
 		"antenna_id":    "-1|[0-9]",
-		"channel":       "[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|16|17|21|25|29|33|34|36|37|38|40|41|42|44|45|46|48|49|52|53|56|57|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto",
-		"ht":            "20|40|80|160|240|320|1080|2160|4320",
+		"channel":       "[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|15|16|17|18|19|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|55|56|57|59|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto",
+		"ht":            "20|40|80|160|240|320|1080|2160|4320|1|2|4|8",
 		"maxsta":        "[1-9]|[1-9][0-9]|1[0-9]{2}|200|^$",
 		"min_rssi":      "^-(6[7-9]|[7-8][0-9]|90)$",
-		"radio":         "ng|na|ad|6e",
+		"radio":         "ng|na|ad|6e|ah",
 		"sens_level":    "^-([5-8][0-9]|90)$",
 		"tx_power":      "[\\d]+|auto",
 		"tx_power_mode": "auto|medium|high|low|custom|disabled",
@@ -243,7 +243,9 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"display":      "ns|m|ft",
 	},
 	"DeviceVbmsOverride": {
-		"input_thd_level": "[0-2]",
+		"input_thd_level":    "[0-2]",
+		"rated_voltage":      "[1-9]|[1-9]\\d|[12]\\d{2}|300",
+		"self_test_interval": "0|[1-9]\\d{0,5}|[1-6]\\d{6}|7[0-6]\\d{5}|77[0-6]\\d{4}|777[0-5]\\d{3}|7776000",
 	},
 	"DeviceVideoInfo": {
 		"audio_mode":      "auto|pcm",
@@ -477,7 +479,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"mss_clamp_mss_ipv6":                  "^(50[0-9]|5[1-9][0-9]|[6-9][0-9]{2}|[1-7][0-9]{3}|8[0-8][0-9]{2}|89[0-5][0-9]|8960)$",
 		"name":                                ".{1,128}",
 		"networkgroup":                        "LAN[2-8]?",
-		"openvpn_encryption_cipher":           "AES_256_CBC|BF_CBC",
+		"openvpn_encryption_cipher":           "AES_256_CBC|AES_192_CBC|AES_128_CBC|BF_CBC",
 		"openvpn_interface":                   "wan[2-9]?",
 		"openvpn_local_address":               "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$",
 		"openvpn_local_port":                  "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$",
@@ -503,7 +505,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"uid_vpn_type":                        "openvpn|wireguard",
 		"uplink_band":                         "ng|na|6e",
 		"uplink_identity":                     "^.{0,128}$",
-		"uplink_security":                     "Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise",
+		"uplink_security":                     "Open|Enhanced Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise",
 		"uplink_ssid":                         "^.{0,32}$",
 		"vlan":                                "[2-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|400[0-9]|401[0-8]|^$",
 		"vpn_binding_mode":                    "static|interface|any",
@@ -526,18 +528,21 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"wan_gateway_v6":                      "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$",
 		"wan_ip":                              "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$",
 		"wan_ip_aliases":                      "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\/([8-9]|[1-2][0-9]|3[0-2])$|^$",
+		"wan_ipip_ipv6_gateway":               "^[A-Za-z0-9:._-]{0,253}$",
+		"wan_ipip_ipv6_identifier":            "^[A-Fa-f0-9:]{0,45}$",
+		"wan_ipip_username":                   "^[^\"' ]{0,64}$",
 		"wan_ipv6":                            "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$",
 		"wan_ipv6_dns1":                       "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$",
 		"wan_ipv6_dns2":                       "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$",
 		"wan_ipv6_dns_preference":             "auto|manual",
 		"wan_load_balance_type":               "failover-only|weighted",
 		"wan_load_balance_weight":             "^$|[1-9]|[1-9][0-9]",
-		"wan_netmask":                         "^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254)))))$",
+		"wan_netmask":                         "^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254|255)))))$",
 		"wan_networkgroup":                    "WAN[2-9]?|WAN_LTE_FAILOVER",
 		"wan_prefixlen":                       "^([1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$",
 		"wan_smartq_down_rate":                "[0-9]{1,9}|1000000000",
 		"wan_smartq_up_rate":                  "[0-9]{1,9}|1000000000",
-		"wan_type":                            "disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe",
+		"wan_type":                            "disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe|ipip,asahi|ipip,jpix|ipip,multifeed|ipip,ntt",
 		"wan_type_v6":                         "disabled|slaac|dhcpv6|static",
 		"wan_username":                        "[^\"' ]+|^$",
 		"wan_vlan":                            "[0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$",
@@ -549,6 +554,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"x_openvpn_shared_secret_key":                 "[0-9A-Fa-f]{512}",
 		"x_pptpc_password":                            "[^\\\"\\' ]+",
 		"x_uplink_password":                           "^.{0,256}$",
+		"x_wan_ipip_password":                         "^.{0,64}$",
 		"x_wan_password":                              "[^\"' ]+|^$",
 	},
 	"NetworkIGMPQuerierSwitches": {
@@ -1309,7 +1315,7 @@ const (
 )
 
 // DeviceRadioTableHtValues are the values the controller accepts for DeviceRadioTable.ht.
-var DeviceRadioTableHtValues = []int64{20, 40, 80, 160, 240, 320, 1080, 2160, 4320}
+var DeviceRadioTableHtValues = []int64{20, 40, 80, 160, 240, 320, 1080, 2160, 4320, 1, 2, 4, 8}
 
 // DeviceRadioTableMaxstaMin and DeviceRadioTableMaxstaMax are the inclusive bounds the controller accepts for DeviceRadioTable.maxsta.
 const (
@@ -1324,7 +1330,7 @@ const (
 )
 
 // DeviceRadioTableRadioValues are the values the controller accepts for DeviceRadioTable.radio.
-var DeviceRadioTableRadioValues = []string{"ng", "na", "ad", "6e"}
+var DeviceRadioTableRadioValues = []string{"ng", "na", "ad", "6e", "ah"}
 
 // DeviceRadioTableSensLevelMin and DeviceRadioTableSensLevelMax are the inclusive bounds the controller accepts for DeviceRadioTable.sens_level.
 const (
@@ -1384,6 +1390,12 @@ var DeviceSmaPortConfigDisplayValues = []string{"ns", "m", "ft"}
 const (
 	DeviceVbmsOverrideInputThdLevelMin int64 = 0
 	DeviceVbmsOverrideInputThdLevelMax int64 = 2
+)
+
+// DeviceVbmsOverrideRatedVoltageMin and DeviceVbmsOverrideRatedVoltageMax are the inclusive bounds the controller accepts for DeviceVbmsOverride.rated_voltage.
+const (
+	DeviceVbmsOverrideRatedVoltageMin int64 = 1
+	DeviceVbmsOverrideRatedVoltageMax int64 = 300
 )
 
 // DeviceVideoInfoAudioModeValues are the values the controller accepts for DeviceVideoInfo.audio_mode.
@@ -1855,7 +1867,7 @@ const (
 )
 
 // NetworkOpenVPNEncryptionCipherValues are the values the controller accepts for Network.openvpn_encryption_cipher.
-var NetworkOpenVPNEncryptionCipherValues = []string{"AES_256_CBC", "BF_CBC"}
+var NetworkOpenVPNEncryptionCipherValues = []string{"AES_256_CBC", "AES_192_CBC", "AES_128_CBC", "BF_CBC"}
 
 // NetworkOpenVPNLocalPortMin and NetworkOpenVPNLocalPortMax are the inclusive bounds the controller accepts for Network.openvpn_local_port.
 const (
@@ -1927,7 +1939,7 @@ const (
 )
 
 // NetworkUplinkSecurityValues are the values the controller accepts for Network.uplink_security.
-var NetworkUplinkSecurityValues = []string{"Open", "WEP", "WPA2-Personal", "WPA3-Personal", "WPA2-Enterprise", "WPA3-Enterprise"}
+var NetworkUplinkSecurityValues = []string{"Open", "Enhanced Open", "WEP", "WPA2-Personal", "WPA3-Personal", "WPA2-Enterprise", "WPA3-Enterprise"}
 
 // NetworkUplinkSSIDMinLength and NetworkUplinkSSIDMaxLength are the character-count bounds the controller accepts for Network.uplink_ssid.
 const (
@@ -2008,7 +2020,7 @@ const (
 )
 
 // NetworkWANTypeValues are the values the controller accepts for Network.wan_type.
-var NetworkWANTypeValues = []string{"disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe"}
+var NetworkWANTypeValues = []string{"disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe", "ipip,asahi", "ipip,jpix", "ipip,multifeed", "ipip,ntt"}
 
 // NetworkWANTypeV6Values are the values the controller accepts for Network.wan_type_v6.
 var NetworkWANTypeV6Values = []string{"disabled", "slaac", "dhcpv6", "static"}
@@ -2035,6 +2047,12 @@ var NetworkWireguardInterfaceBindingModeIPVersionValues = []string{"v4", "v6"}
 const (
 	NetworkUplinkPasswordMinLength int64 = 0
 	NetworkUplinkPasswordMaxLength int64 = 256
+)
+
+// NetworkWANIPipPasswordMinLength and NetworkWANIPipPasswordMaxLength are the character-count bounds the controller accepts for Network.x_wan_ipip_password.
+const (
+	NetworkWANIPipPasswordMinLength int64 = 0
+	NetworkWANIPipPasswordMaxLength int64 = 64
 )
 
 // NetworkNATOutboundIPAddressesModeValues are the values the controller accepts for NetworkNATOutboundIPAddresses.mode.
@@ -2771,11 +2789,11 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	"DeviceRadioTable": {
 		"antenna_gain":  {Pattern: "^-?([0-9]|[1-9][0-9])", Min: -99, Max: 99, HasBounds: true},
 		"antenna_id":    {Pattern: "-1|[0-9]", Min: -1, Max: 9, HasBounds: true},
-		"channel":       {Pattern: "[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|16|17|21|25|29|33|34|36|37|38|40|41|42|44|45|46|48|49|52|53|56|57|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto"},
-		"ht":            {Pattern: "20|40|80|160|240|320|1080|2160|4320", Int64Values: []int64{20, 40, 80, 160, 240, 320, 1080, 2160, 4320}},
+		"channel":       {Pattern: "[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|15|16|17|18|19|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|55|56|57|59|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto"},
+		"ht":            {Pattern: "20|40|80|160|240|320|1080|2160|4320|1|2|4|8", Int64Values: []int64{20, 40, 80, 160, 240, 320, 1080, 2160, 4320, 1, 2, 4, 8}},
 		"maxsta":        {Pattern: "[1-9]|[1-9][0-9]|1[0-9]{2}|200|^$", Min: 1, Max: 200, HasBounds: true},
 		"min_rssi":      {Pattern: "^-(6[7-9]|[7-8][0-9]|90)$", Min: -90, Max: -67, HasBounds: true},
-		"radio":         {Pattern: "ng|na|ad|6e", Values: []string{"ng", "na", "ad", "6e"}},
+		"radio":         {Pattern: "ng|na|ad|6e|ah", Values: []string{"ng", "na", "ad", "6e", "ah"}},
 		"sens_level":    {Pattern: "^-([5-8][0-9]|90)$", Min: -90, Max: -50, HasBounds: true},
 		"tx_power":      {Pattern: "[\\d]+|auto"},
 		"tx_power_mode": {Pattern: "auto|medium|high|low|custom|disabled", Values: []string{"auto", "medium", "high", "low", "custom", "disabled"}},
@@ -2800,7 +2818,9 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"display":      {Pattern: "ns|m|ft", Values: []string{"ns", "m", "ft"}},
 	},
 	"DeviceVbmsOverride": {
-		"input_thd_level": {Pattern: "[0-2]", Min: 0, Max: 2, HasBounds: true},
+		"input_thd_level":    {Pattern: "[0-2]", Min: 0, Max: 2, HasBounds: true},
+		"rated_voltage":      {Pattern: "[1-9]|[1-9]\\d|[12]\\d{2}|300", Min: 1, Max: 300, HasBounds: true},
+		"self_test_interval": {Pattern: "0|[1-9]\\d{0,5}|[1-6]\\d{6}|7[0-6]\\d{5}|77[0-6]\\d{4}|777[0-5]\\d{3}|7776000"},
 	},
 	"DeviceVideoInfo": {
 		"audio_mode":      {Pattern: "auto|pcm", Values: []string{"auto", "pcm"}},
@@ -3034,7 +3054,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"mss_clamp_mss_ipv6":                  {Pattern: "^(50[0-9]|5[1-9][0-9]|[6-9][0-9]{2}|[1-7][0-9]{3}|8[0-8][0-9]{2}|89[0-5][0-9]|8960)$", Min: 500, Max: 8960, HasBounds: true},
 		"name":                                {Pattern: ".{1,128}", MinLength: 1, MaxLength: 128, HasLength: true},
 		"networkgroup":                        {Pattern: "LAN[2-8]?"},
-		"openvpn_encryption_cipher":           {Pattern: "AES_256_CBC|BF_CBC", Values: []string{"AES_256_CBC", "BF_CBC"}},
+		"openvpn_encryption_cipher":           {Pattern: "AES_256_CBC|AES_192_CBC|AES_128_CBC|BF_CBC", Values: []string{"AES_256_CBC", "AES_192_CBC", "AES_128_CBC", "BF_CBC"}},
 		"openvpn_interface":                   {Pattern: "wan[2-9]?"},
 		"openvpn_local_address":               {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$"},
 		"openvpn_local_port":                  {Pattern: "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$", Min: 1, Max: 65535, HasBounds: true},
@@ -3060,7 +3080,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"uid_vpn_type":                        {Pattern: "openvpn|wireguard", Values: []string{"openvpn", "wireguard"}},
 		"uplink_band":                         {Pattern: "ng|na|6e", Values: []string{"ng", "na", "6e"}},
 		"uplink_identity":                     {Pattern: "^.{0,128}$", MinLength: 0, MaxLength: 128, HasLength: true},
-		"uplink_security":                     {Pattern: "Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise", Values: []string{"Open", "WEP", "WPA2-Personal", "WPA3-Personal", "WPA2-Enterprise", "WPA3-Enterprise"}},
+		"uplink_security":                     {Pattern: "Open|Enhanced Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise", Values: []string{"Open", "Enhanced Open", "WEP", "WPA2-Personal", "WPA3-Personal", "WPA2-Enterprise", "WPA3-Enterprise"}},
 		"uplink_ssid":                         {Pattern: "^.{0,32}$", MinLength: 0, MaxLength: 32, HasLength: true},
 		"vlan":                                {Pattern: "[2-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|400[0-9]|401[0-8]|^$", Min: 2, Max: 4018, HasBounds: true},
 		"vpn_binding_mode":                    {Pattern: "static|interface|any", Values: []string{"static", "interface", "any"}},
@@ -3083,18 +3103,21 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"wan_gateway_v6":                      {Pattern: "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$"},
 		"wan_ip":                              {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$"},
 		"wan_ip_aliases":                      {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\/([8-9]|[1-2][0-9]|3[0-2])$|^$"},
+		"wan_ipip_ipv6_gateway":               {Pattern: "^[A-Za-z0-9:._-]{0,253}$"},
+		"wan_ipip_ipv6_identifier":            {Pattern: "^[A-Fa-f0-9:]{0,45}$"},
+		"wan_ipip_username":                   {Pattern: "^[^\"' ]{0,64}$"},
 		"wan_ipv6":                            {Pattern: "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$"},
 		"wan_ipv6_dns1":                       {Pattern: "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$"},
 		"wan_ipv6_dns2":                       {Pattern: "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$"},
 		"wan_ipv6_dns_preference":             {Pattern: "auto|manual", Values: []string{"auto", "manual"}},
 		"wan_load_balance_type":               {Pattern: "failover-only|weighted", Values: []string{"failover-only", "weighted"}},
 		"wan_load_balance_weight":             {Pattern: "^$|[1-9]|[1-9][0-9]", Min: 1, Max: 99, HasBounds: true},
-		"wan_netmask":                         {Pattern: "^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254)))))$"},
+		"wan_netmask":                         {Pattern: "^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254|255)))))$"},
 		"wan_networkgroup":                    {Pattern: "WAN[2-9]?|WAN_LTE_FAILOVER"},
 		"wan_prefixlen":                       {Pattern: "^([1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$", Min: 1, Max: 128, HasBounds: true},
 		"wan_smartq_down_rate":                {Pattern: "[0-9]{1,9}|1000000000"},
 		"wan_smartq_up_rate":                  {Pattern: "[0-9]{1,9}|1000000000"},
-		"wan_type":                            {Pattern: "disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe", Values: []string{"disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe"}},
+		"wan_type":                            {Pattern: "disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe|ipip,asahi|ipip,jpix|ipip,multifeed|ipip,ntt", Values: []string{"disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe", "ipip,asahi", "ipip,jpix", "ipip,multifeed", "ipip,ntt"}},
 		"wan_type_v6":                         {Pattern: "disabled|slaac|dhcpv6|static", Values: []string{"disabled", "slaac", "dhcpv6", "static"}},
 		"wan_username":                        {Pattern: "[^\"' ]+|^$"},
 		"wan_vlan":                            {Pattern: "[0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$", Min: 0, Max: 4094, HasBounds: true},
@@ -3106,6 +3129,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"x_openvpn_shared_secret_key":                 {Pattern: "[0-9A-Fa-f]{512}"},
 		"x_pptpc_password":                            {Pattern: "[^\\\"\\' ]+"},
 		"x_uplink_password":                           {Pattern: "^.{0,256}$", MinLength: 0, MaxLength: 256, HasLength: true},
+		"x_wan_ipip_password":                         {Pattern: "^.{0,64}$", MinLength: 0, MaxLength: 64, HasLength: true},
 		"x_wan_password":                              {Pattern: "[^\"' ]+|^$"},
 	},
 	"NetworkIGMPQuerierSwitches": {

@@ -1,26 +1,27 @@
 {
   "format_version": 1,
   "controller": {
-    "product": "unifi-controller",
-    "build": "v10.6.101+atag-10.6.101-35991 8d587448-5c86-42ee-b444-ced0188c68da",
-    "network_version": "10.6.101"
+    "product": "unifi-os-server",
+    "build": "v11.0.104+atag-11.0.104-37279",
+    "network_version": "11.0.104",
+    "uos_version": "6.0.21-1"
   },
   "source": {
-    "location": "https://fw-download.ubnt.com/data/unifi-controller/1ea2-debian-10.6.101-8d587448-5c86-42ee-b444-ced0188c68da.deb",
-    "media_type": "application/vnd.debian.binary-package",
-    "byte_size": 146763554,
-    "sha256": "b5ab809c2680b7ec22106ef19c7942f1fa343338c3eed1829303d95b2ce4fdd7",
-    "content_store_locator": "sha256/b5ab809c2680b7ec22106ef19c7942f1fa343338c3eed1829303d95b2ce4fdd7"
+    "location": "ghcr.io/jamesbraid/unifi-os-server@sha256:8519c894c6de573f810f9c7b14307d4c928a493cdae49559d4c10ce3d22a3841?platform=linux/amd64&manifest=sha256:dc21e2b0c72ce8678d577842d6f6b797c2649e79d606fb051ae6e41838d1d23a&layer=sha256:c9b1eaa07c66f7839d05dd7abd05e627edac6aa0a7a4bdb6dfbf59f96b58032e",
+    "media_type": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+    "byte_size": 289389466,
+    "sha256": "c9b1eaa07c66f7839d05dd7abd05e627edac6aa0a7a4bdb6dfbf59f96b58032e",
+    "content_store_locator": "sha256/c9b1eaa07c66f7839d05dd7abd05e627edac6aa0a7a4bdb6dfbf59f96b58032e"
   },
   "inputs": {
     "extraction_rules_sha256": "5a34dc4c1a5833799bd6a054c3bb064413798fae3de0c3c7c1d89e8ea0d13294",
-    "generator_inputs_sha256": "4c46272e7865e36c3af455fac5bf4fe2ec7fc4dfa20513d3a7b7006c3dc1154b"
+    "generator_inputs_sha256": "abd14e8e1674d8273217373a0658c9f7f006dd840f63d106c1c15386b0817a04"
   },
   "snapshots": {
-    "structural_sha256": "4568e3c9414b1ab4ec2b66c3c5109537e5fdcd2cf26345d51229e490e8f470a7",
-    "sensitivity_sha256": "7cbf064aadf45fc601ed52bffcfb88e657d64460f35c1bb9719858cdee44434c",
+    "structural_sha256": "1e9159fd56fa41c25ac0b0cc98d0133fee69d58a21e37e052cf81005738d774d",
+    "sensitivity_sha256": "1a3a0687a7c4a4101dc1afac2854949d74410c8a4fc3fb74c1a64019cfa0a34f",
     "field_documents": {
-      ".extracted": "ec8dcc2cf646e64d955eeb0c3bc026ac3dcca6e78a0b4953c7a97c06118a09b6",
+      ".extracted": "b27d44210783230aa206ba09a377af7bfcb87edb222e67a3dbb0e22493059592",
       "Account.json": "7f661922852b06d5662a0a49197851b865c87f42646475f0c4227262202719bb",
       "ApGroups.json": "5bb42a67efcb29899abac9769636641f96af41023a0653458fa08df5609a699b",
       "AuthenticationRequest.json": "5bff8bbbc83744a67af12a9f985251b80991b7b029d8362bfc9edfec9570613f",
@@ -30,7 +31,7 @@
       "ClientInfo.json": "899b7de7660caebb936dce06d55f95b56baf5cc1b6a9c5e89b9630dbbca0a494",
       "ContentFiltering.json": "b9b0546b0c1f905bd9b86e12c6214f7d5fa9c6b83716a5f62479adf93e83d2f0",
       "Dashboard.json": "4eca0c67ccaafe1452b88026038e08610e8a571c37f479d5ed7e4b23277a2052",
-      "Device.json": "ccc1e1c94ba68eabd306802b2870ad62e4ad4f374750db5db14d41c703e315e9",
+      "Device.json": "5c171407d9516871257b6eaf36fb1c312bff42958ed2b877d24963075dde2d11",
       "DeviceTag.json": "682f58064bdfba1acebfce7bfbb5d9371c290737b1165747a2290bd3642d5dae",
       "DhcpOption.json": "0989d421853ceb5579d1fdf78713373049e5fef44b447cdbde3c8947f4a2a388",
       "DnsRecord.json": "68c8a70830367e7b9d6156d1e0ef5b3945b53382e3b054031a7c3468b38fa10a",
@@ -46,15 +47,15 @@
       "HotspotPackage.json": "9be2981d486f407baf35edbe0fca9d28d9b0399d498e6bf3db2d54cff1e10a6c",
       "MediaFile.json": "6097c549cc2c3cb1f2b89f0ec9e6c0212ec172b854b7fde175c323a81e6237c3",
       "Nat.json": "b3695e369968cf9493083fb2ba20e6fcb9e64db1aa1325558105009bee372907",
-      "NetworkConf.json": "f1b227dd6a80758bbd6456bd005ef1131979e59f390d8fbcb4ae3df971a53cf2",
+      "NetworkConf.json": "203f922e017e6c68a4dda7e06b9ba0a0af86ccc972a1d26e036b24ec192aa1bc",
       "NetworkMembersGroup.json": "b4ccc128f60a663c8b802ca05de666dbaadd10a106ec9383eb388fc9b3480a01",
       "OSPFRouter.json": "e071f03d18ae3bd43317ce420d299d03b3302492bde9e88c139db4dfb292d1e7",
-      "PortConf.json": "887052a8c2f736f7b73b09c34885bc91dbfa7ad1500928057fc9e10bf2188561",
+      "PortConf.json": "d364f56926adc71c9c3c4b7509e0555ac8f9acaae0b86b1e706abefb291b8fab",
       "PortForward.json": "750f41373e7478a270f8bd8dfe94ec82cd8c7d918e99ac868928dbffecf1967a",
       "RadiusProfile.json": "f842c1a3fcca3dbcce1a796edafc31644a869e730d8c63e1e9684008ca106e4d",
       "Routing.json": "26210d0d626aa8e9ea7ac5a6a242cb1654a319eac8f404cc42ab5b20a756c33f",
       "ScheduleTask.json": "b71aadf402609467e8abbb798d1f019c69d51f2e5ed24baa59770a3826053f45",
-      "Setting.json": "ca840d38f45bfd3f8aabd02e7ddd433cbe4e0acda14956074cefc0690582936b",
+      "Setting.json": "f33a43dc7c2a61ccc708a11e0d498a29923e25c7d77ffcf9d97fa9def131b5e5",
       "SettingAutoSpeedtest.json": "db8d9ebd8d3655bf0c4ae056491d274cafd1f504d05c3cb5324844c0aae94056",
       "SettingBaresip.json": "046f3bbff010bb718646b09b1952cc6b20fd3757b42d4788952ac20050281a7e",
       "SettingBroadcast.json": "b99723d8610f3f46c8d529933f87cdff389e40cafc68af8fdd6e5e16c868ce09",
@@ -69,12 +70,13 @@
       "SettingGlobalAp.json": "3d95a47ae7cdf3ddf8a5d8830497c4c37c25ffaac5cc28ef1ee63bb055edca17",
       "SettingGlobalNat.json": "576885fc7a3889705f366dd52745d619a7bc274f7e289011cdacd587ebc258fe",
       "SettingGlobalSwitch.json": "db8d6df6eb84dbf04febdaa5eb66a1f90b2f3c0c556c2980e2ffa0558ee76754",
-      "SettingGuestAccess.json": "0945253c8b384821f39258fb28aa929d55234c04f25da298dd8ae51cd102d5fc",
+      "SettingGuestAccess.json": "d3fd9343cd509f97d7c61a952cc7cafd5a44d4430e49990ba4b8981dab012398",
       "SettingIgmpSnooping.json": "6c8466c87eecb5fe293dc2479b26ef960d95653d09e9712d0037fcfff8d2d338",
       "SettingIps.json": "77f6ab066c70cab1cd3293b116cbc2eab3697ad66e480a6817cc4aed559bae30",
       "SettingIpsSuppression.json": "694b520e3c18db9c047287bc1cc974134e7fab081607870674b7febe9f04d805",
       "SettingLcm.json": "d7967330dabef7ce51456a1eed7575d721c02060a8829ee3af0cacb9ebe63022",
       "SettingLocale.json": "6e169930a59def060488a9c385a0f32ce9a5311c7689bdc54f8e0fbdc0b47295",
+      "SettingLte.json": "f41593a8c7b94d71ce8ebd64e081f1a10d3e0c663cf75a48a05a809e2a1ab179",
       "SettingMagicSiteToSiteVpn.json": "8eb663f66631d0fa83cc221bf03a3ab48612e4f67ca37f4b47196cad908ffb6f",
       "SettingMdns.json": "55007a8444131ea62ab3eb73a899f99d99b986a7948e7f62cb4c30c056b0cf04",
       "SettingMgmt.json": "ff63c3e7e4aad61f53e5f429d216d5ce3e60f7903a2040cf2d0fb3a79c308b92",
@@ -90,7 +92,7 @@
       "SettingSuperApplicationDegradation.json": "8eb663f66631d0fa83cc221bf03a3ab48612e4f67ca37f4b47196cad908ffb6f",
       "SettingSuperCloudaccess.json": "e69d6d529eb88e905539b39663dab04325033a93602e1c4e57c82eeabee327e1",
       "SettingSuperEvents.json": "e40621e5dd7cec5fbfae98b8e4efe737eca5601351a8c24b78018730664d6241",
-      "SettingSuperFwupdate.json": "01608802c87a35b3800542132e31adec1c91df7e992a5bd313cda1d93dd97336",
+      "SettingSuperFwupdate.json": "b3a8188783b7417b5a40cd0b2376c9b7fd00fb83e46eecb81fa569b901030d45",
       "SettingSuperIdentity.json": "c420e258bda20c84b85b84f9e4a1c1cb954394e07862cbcdc06567015e56b112",
       "SettingSuperMail.json": "48c554e7d2317be2053771d2262bb4e07acc8e32039f17c997218208d727bfa6",
       "SettingSuperMgmt.json": "4585e6e5e38ffeb5cb33b318e30a85225eef572bc9baf6187d184d07a4358786",
@@ -109,9 +111,8 @@
       "User.json": "630f51ce9a125de210d07a9f8045fad0759d1ef61577e0b7ea4486ee83cb3c5e",
       "UserGroup.json": "04f8c288638b2e0041acc6167b4ad461d01f02de2a335b2316582a77f78fd748",
       "WireGuardPeer.json": "593492f40cd328f85da7b1eabcf6b8ece4191182025249b4950824b9bd7c3238",
-      "WlanConf.json": "125293dbd6f897472b964c64672e5879287f96a12a31d7fcf6f6b62dd571e631",
-      "WlanGroup.json": "4cf6d0e554f271a79b1c180b38d1fa79dab4be697b55952615537ddaf244cd85"
+      "WlanConf.json": "125293dbd6f897472b964c64672e5879287f96a12a31d7fcf6f6b62dd571e631"
     }
   },
-  "captured_at": "2026-09-06T10:58:15Z"
+  "captured_at": "2026-11-27T06:29:15Z"
 }

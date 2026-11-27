@@ -85,6 +85,14 @@ var networkEncoderPresenceAllowlistTODOs = []string{
 	"uplink_ssid",
 	"wan_pppoe_rfc4638_enabled",
 	"x_uplink_password",
+
+	// Added by the 11.0.104 capture: the IPv4-over-IPv6 (IPIP) WAN. Not yet
+	// probed on 11.0.104; see the ipip candidates in
+	// network_field_candidates_test.go.
+	"wan_ipip_ipv6_gateway",
+	"wan_ipip_ipv6_identifier",
+	"wan_ipip_username",
+	"x_wan_ipip_password",
 }
 
 // networkEncoderAllowlist contains generated wire names that are intentionally

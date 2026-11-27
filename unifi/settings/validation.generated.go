@@ -64,6 +64,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 	},
 	"SettingGuestAccess": {
 		"auth":                                    "none|hotspot|custom",
+		"auth_url":                                "^[^\\x00-\\x1F\\x7F]*$",
 		"custom_ip":                               "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
 		"expire":                                  "[\\d]+|custom",
 		"expire_number":                           "^[1-9][0-9]{0,5}|1000000$",
@@ -119,6 +120,9 @@ var FieldValidationPatterns = map[string]map[string]string{
 	"SettingLcm": {
 		"brightness":   "[1-9]|[1-9][0-9]|100",
 		"idle_timeout": "[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600",
+	},
+	"SettingLte": {
+		"lan_enabled_devices": "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
 	},
 	"SettingMdns": {
 		"mode": "all|auto|custom",
@@ -188,8 +192,8 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"state": "off|simple|advanced",
 	},
 	"SettingSuperFwupdate": {
-		"controller_channel": "internal|alpha|beta|release-candidate|release",
-		"firmware_channel":   "internal|alpha|beta|release-candidate|release",
+		"controller_channel": "dev|qa|internal|alpha|beta|release-candidate|lts|release",
+		"firmware_channel":   "dev|qa|internal|alpha|beta|release-candidate|lts|release",
 	},
 	"SettingSuperMail": {
 		"provider": "smtp|cloud|disabled",
@@ -528,10 +532,10 @@ const (
 var SettingSslInspectionStateValues = []string{"off", "simple", "advanced"}
 
 // SettingSuperFwupdateControllerChannelValues are the values the controller accepts for SettingSuperFwupdate.controller_channel.
-var SettingSuperFwupdateControllerChannelValues = []string{"internal", "alpha", "beta", "release-candidate", "release"}
+var SettingSuperFwupdateControllerChannelValues = []string{"dev", "qa", "internal", "alpha", "beta", "release-candidate", "lts", "release"}
 
 // SettingSuperFwupdateFirmwareChannelValues are the values the controller accepts for SettingSuperFwupdate.firmware_channel.
-var SettingSuperFwupdateFirmwareChannelValues = []string{"internal", "alpha", "beta", "release-candidate", "release"}
+var SettingSuperFwupdateFirmwareChannelValues = []string{"dev", "qa", "internal", "alpha", "beta", "release-candidate", "lts", "release"}
 
 // SettingSuperMailProviderValues are the values the controller accepts for SettingSuperMail.provider.
 var SettingSuperMailProviderValues = []string{"smtp", "cloud", "disabled"}
@@ -685,6 +689,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	},
 	"SettingGuestAccess": {
 		"auth":                                    {Pattern: "none|hotspot|custom", Values: []string{"none", "hotspot", "custom"}},
+		"auth_url":                                {Pattern: "^[^\\x00-\\x1F\\x7F]*$"},
 		"custom_ip":                               {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$"},
 		"expire":                                  {Pattern: "[\\d]+|custom"},
 		"expire_number":                           {Pattern: "^[1-9][0-9]{0,5}|1000000$"},
@@ -740,6 +745,9 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	"SettingLcm": {
 		"brightness":   {Pattern: "[1-9]|[1-9][0-9]|100", Min: 1, Max: 100, HasBounds: true},
 		"idle_timeout": {Pattern: "[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600", Min: 10, Max: 3600, HasBounds: true},
+	},
+	"SettingLte": {
+		"lan_enabled_devices": {Pattern: "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"},
 	},
 	"SettingMdns": {
 		"mode": {Pattern: "all|auto|custom", Values: []string{"all", "auto", "custom"}},
@@ -809,8 +817,8 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"state": {Pattern: "off|simple|advanced", Values: []string{"off", "simple", "advanced"}},
 	},
 	"SettingSuperFwupdate": {
-		"controller_channel": {Pattern: "internal|alpha|beta|release-candidate|release", Values: []string{"internal", "alpha", "beta", "release-candidate", "release"}},
-		"firmware_channel":   {Pattern: "internal|alpha|beta|release-candidate|release", Values: []string{"internal", "alpha", "beta", "release-candidate", "release"}},
+		"controller_channel": {Pattern: "dev|qa|internal|alpha|beta|release-candidate|lts|release", Values: []string{"dev", "qa", "internal", "alpha", "beta", "release-candidate", "lts", "release"}},
+		"firmware_channel":   {Pattern: "dev|qa|internal|alpha|beta|release-candidate|lts|release", Values: []string{"dev", "qa", "internal", "alpha", "beta", "release-candidate", "lts", "release"}},
 	},
 	"SettingSuperMail": {
 		"provider": {Pattern: "smtp|cloud|disabled", Values: []string{"smtp", "cloud", "disabled"}},

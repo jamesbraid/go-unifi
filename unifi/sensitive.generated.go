@@ -13,7 +13,7 @@ import "regexp"
 // unanticipated field name away from printing key material, and cannot be
 // audited against anything.
 //
-// 28 names.
+// 29 names.
 var sensitiveWireFields = map[string]bool{
 	"lte_password":            true,
 	"lte_sim_pin":             true,
@@ -41,6 +41,7 @@ var sensitiveWireFields = map[string]bool{
 	"x_ssh_sha512passwd":      true,
 	"x_sso_token":             true,
 	"x_stunnel_key":           true,
+	"x_wan_ipip_password":     true,
 	"x_wan_password":          true,
 	"x_wireguard_private_key": true,
 }
@@ -83,6 +84,7 @@ var SensitiveFieldsByCollection = map[string][]string{
 		"x_openvpn_password",
 		"x_server_key",
 		"x_shared_client_key",
+		"x_wan_ipip_password",
 		"x_wan_password",
 		"x_wireguard_private_key",
 	},

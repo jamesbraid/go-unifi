@@ -163,7 +163,7 @@ type Network struct {
 	OpenVPNCompressionDisabled                    bool                            `json:"openvpn_compression_disabled"`
 	OpenVPNConfiguration                          *string                         `json:"openvpn_configuration,omitempty"`
 	OpenVPNConfigurationFilename                  *string                         `json:"openvpn_configuration_filename,omitempty"`
-	OpenVPNEncryptionCipher                       *string                         `json:"openvpn_encryption_cipher,omitempty"` // AES_256_CBC|BF_CBC
+	OpenVPNEncryptionCipher                       *string                         `json:"openvpn_encryption_cipher,omitempty"` // AES_256_CBC|AES_192_CBC|AES_128_CBC|BF_CBC
 	OpenVPNInterface                              *string                         `json:"openvpn_interface,omitempty"`         // wan[2-9]?
 	OpenVPNLocalAddress                           *string                         `json:"openvpn_local_address,omitempty"`     // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
 	OpenVPNLocalPort                              *int64                          `json:"openvpn_local_port,omitempty"`        // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
@@ -221,7 +221,7 @@ type Network struct {
 	UplinkIDentity                                *string                         `json:"uplink_identity,omitempty"`   // ^.{0,128}$
 	UplinkPassword                                *string                         `json:"x_uplink_password,omitempty"` // ^.{0,256}$
 	UplinkSSID                                    *string                         `json:"uplink_ssid,omitempty"`       // ^.{0,32}$
-	UplinkSecurity                                *string                         `json:"uplink_security,omitempty"`   // Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise
+	UplinkSecurity                                *string                         `json:"uplink_security,omitempty"`   // Open|Enhanced Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise
 	UserGroupID                                   *string                         `json:"usergroup_id,omitempty"`
 	VLAN                                          *int64                          `json:"vlan,omitempty"` // [2-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|400[0-9]|401[0-8]|^$
 	VLANEnabled                                   bool                            `json:"vlan_enabled"`
@@ -259,38 +259,46 @@ type Network struct {
 	WANIPV6DNS1                                   *string                         `json:"wan_ipv6_dns1,omitempty"`           // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
 	WANIPV6DNS2                                   *string                         `json:"wan_ipv6_dns2,omitempty"`           // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
 	WANIPV6DNSPreference                          *string                         `json:"wan_ipv6_dns_preference,omitempty"` // auto|manual
-	WANLoadBalanceType                            *string                         `json:"wan_load_balance_type,omitempty"`   // failover-only|weighted
-	WANLoadBalanceWeight                          *int64                          `json:"wan_load_balance_weight,omitempty"` // ^$|[1-9]|[1-9][0-9]
-	WANNetmask                                    *string                         `json:"wan_netmask,omitempty"`             // ^((128|192|224|240|248|252|254)\.0\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0)|255\.(0|128|192|224|240|248|252|254)))))$
-	WANNetworkGroup                               *string                         `json:"wan_networkgroup,omitempty"`        // WAN[2-9]?|WAN_LTE_FAILOVER
-	WANPassword                                   string                          `json:"x_wan_password"`                    // [^"' ]+|^$
-	WANPppoePasswordEnabled                       bool                            `json:"wan_pppoe_password_enabled"`
-	WANPppoeRfc4638Enabled                        bool                            `json:"wan_pppoe_rfc4638_enabled"`
-	WANPppoeUsernameEnabled                       bool                            `json:"wan_pppoe_username_enabled"`
-	WANPrefixlen                                  *int64                          `json:"wan_prefixlen,omitempty"` // ^([1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$
-	WANProviderCapabilities                       *NetworkWANProviderCapabilities `json:"wan_provider_capabilities,omitempty"`
-	WANSla                                        *string                         `json:"wan_sla,omitempty"`
-	WANSmartQDownRate                             *int64                          `json:"wan_smartq_down_rate,omitempty"` // [0-9]{1,9}|1000000000
-	WANSmartQEnabled                              bool                            `json:"wan_smartq_enabled"`
-	WANSmartQUpRate                               *int64                          `json:"wan_smartq_up_rate,omitempty"` // [0-9]{1,9}|1000000000
-	WANType                                       *string                         `json:"wan_type,omitempty"`           // disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe
-	WANTypeV6                                     *string                         `json:"wan_type_v6,omitempty"`        // disabled|slaac|dhcpv6|static
-	WANUsername                                   string                          `json:"wan_username"`                 // [^"' ]+|^$
-	WANVLAN                                       *int64                          `json:"wan_vlan,omitempty"`           // [0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$
-	WANVLANEnabled                                bool                            `json:"wan_vlan_enabled"`
-	WireguardClientConfigurationFile              *string                         `json:"wireguard_client_configuration_file,omitempty"`
-	WireguardClientConfigurationFilename          *string                         `json:"wireguard_client_configuration_filename,omitempty"`
-	WireguardClientMode                           *string                         `json:"wireguard_client_mode,omitempty"` // file|manual
-	WireguardClientPeerIP                         *string                         `json:"wireguard_client_peer_ip,omitempty"`
-	WireguardClientPeerPort                       *int64                          `json:"wireguard_client_peer_port,omitempty"` // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
-	WireguardClientPeerPublicKey                  *string                         `json:"wireguard_client_peer_public_key,omitempty"`
-	WireguardClientPresharedKey                   *string                         `json:"wireguard_client_preshared_key,omitempty"`
-	WireguardClientPresharedKeyEnabled            bool                            `json:"wireguard_client_preshared_key_enabled"`
-	WireguardInterface                            *string                         `json:"wireguard_interface,omitempty"`                         // wan[2-9]?
-	WireguardInterfaceBindingModeIPVersion        *string                         `json:"wireguard_interface_binding_mode_ip_version,omitempty"` // ^(v4|v6)$
-	WireguardLocalWANIP                           *string                         `json:"wireguard_local_wan_ip,omitempty"`
-	WireguardPrivateKey                           *string                         `json:"x_wireguard_private_key,omitempty"`
-	WireguardPublicKey                            *string                         `json:"wireguard_public_key,omitempty"`
+	// Only on UniFi Network 11.0.104 and later.
+	WANIPipIPV6Gateway *string `json:"wan_ipip_ipv6_gateway,omitempty"` // ^[A-Za-z0-9:._-]{0,253}$
+	// Only on UniFi Network 11.0.104 and later.
+	WANIPipIPV6IDentifier *string `json:"wan_ipip_ipv6_identifier,omitempty"` // ^[A-Fa-f0-9:]{0,45}$
+	// Only on UniFi Network 11.0.104 and later.
+	WANIPipPassword *string `json:"x_wan_ipip_password,omitempty"` // ^.{0,64}$
+	// Only on UniFi Network 11.0.104 and later.
+	WANIPipUsername                        *string                         `json:"wan_ipip_username,omitempty"`       // ^[^"' ]{0,64}$
+	WANLoadBalanceType                     *string                         `json:"wan_load_balance_type,omitempty"`   // failover-only|weighted
+	WANLoadBalanceWeight                   *int64                          `json:"wan_load_balance_weight,omitempty"` // ^$|[1-9]|[1-9][0-9]
+	WANNetmask                             *string                         `json:"wan_netmask,omitempty"`             // ^((128|192|224|240|248|252|254)\.0\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0)|255\.(0|128|192|224|240|248|252|254|255)))))$
+	WANNetworkGroup                        *string                         `json:"wan_networkgroup,omitempty"`        // WAN[2-9]?|WAN_LTE_FAILOVER
+	WANPassword                            string                          `json:"x_wan_password"`                    // [^"' ]+|^$
+	WANPppoePasswordEnabled                bool                            `json:"wan_pppoe_password_enabled"`
+	WANPppoeRfc4638Enabled                 bool                            `json:"wan_pppoe_rfc4638_enabled"`
+	WANPppoeUsernameEnabled                bool                            `json:"wan_pppoe_username_enabled"`
+	WANPrefixlen                           *int64                          `json:"wan_prefixlen,omitempty"` // ^([1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$
+	WANProviderCapabilities                *NetworkWANProviderCapabilities `json:"wan_provider_capabilities,omitempty"`
+	WANSla                                 *string                         `json:"wan_sla,omitempty"`
+	WANSmartQDownRate                      *int64                          `json:"wan_smartq_down_rate,omitempty"` // [0-9]{1,9}|1000000000
+	WANSmartQEnabled                       bool                            `json:"wan_smartq_enabled"`
+	WANSmartQUpRate                        *int64                          `json:"wan_smartq_up_rate,omitempty"` // [0-9]{1,9}|1000000000
+	WANType                                *string                         `json:"wan_type,omitempty"`           // disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe|ipip,asahi|ipip,jpix|ipip,multifeed|ipip,ntt
+	WANTypeV6                              *string                         `json:"wan_type_v6,omitempty"`        // disabled|slaac|dhcpv6|static
+	WANUsername                            string                          `json:"wan_username"`                 // [^"' ]+|^$
+	WANVLAN                                *int64                          `json:"wan_vlan,omitempty"`           // [0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$
+	WANVLANEnabled                         bool                            `json:"wan_vlan_enabled"`
+	WireguardClientConfigurationFile       *string                         `json:"wireguard_client_configuration_file,omitempty"`
+	WireguardClientConfigurationFilename   *string                         `json:"wireguard_client_configuration_filename,omitempty"`
+	WireguardClientMode                    *string                         `json:"wireguard_client_mode,omitempty"` // file|manual
+	WireguardClientPeerIP                  *string                         `json:"wireguard_client_peer_ip,omitempty"`
+	WireguardClientPeerPort                *int64                          `json:"wireguard_client_peer_port,omitempty"` // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
+	WireguardClientPeerPublicKey           *string                         `json:"wireguard_client_peer_public_key,omitempty"`
+	WireguardClientPresharedKey            *string                         `json:"wireguard_client_preshared_key,omitempty"`
+	WireguardClientPresharedKeyEnabled     bool                            `json:"wireguard_client_preshared_key_enabled"`
+	WireguardInterface                     *string                         `json:"wireguard_interface,omitempty"`                         // wan[2-9]?
+	WireguardInterfaceBindingModeIPVersion *string                         `json:"wireguard_interface_binding_mode_ip_version,omitempty"` // ^(v4|v6)$
+	WireguardLocalWANIP                    *string                         `json:"wireguard_local_wan_ip,omitempty"`
+	WireguardPrivateKey                    *string                         `json:"x_wireguard_private_key,omitempty"`
+	WireguardPublicKey                     *string                         `json:"wireguard_public_key,omitempty"`
 }
 
 func (dst *Network) UnmarshalJSON(b []byte) error {

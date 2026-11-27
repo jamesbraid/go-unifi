@@ -63,6 +63,8 @@ var asciiClassFields = []string{
 	"Device.mgmt_network_id",
 	"DevicePortOverrides.portconf_id",
 	"DeviceRadioTable.tx_power",
+	"DeviceVbmsOverride.rated_voltage",
+	"DeviceVbmsOverride.self_test_interval",
 	"DpiGroup.dpiapp_ids",
 	"FirewallRule.dst_firewallgroup_ids",
 	"FirewallRule.dst_networkconf_id",
@@ -210,6 +212,15 @@ func shorthandsOutsideAClass(pattern string) []string {
 // on their behalf. Nobody downstream should relax a local test because this
 // exists. What it buys is that the case is announced when it arrives, rather
 // than discovered afterwards by a translation that quietly mis-validated.
+// bareShorthandFields are the pinned patterns known to carry a shorthand
+// outside a character class. The first arrived with the 11.0.104 capture:
+// both UPS override validators write a bare \d. A consumer expands those to
+// [0-9], brackets included, and the provider was told when they landed.
+var bareShorthandFields = map[string]bool{
+	"DeviceVbmsOverride.rated_voltage":      true,
+	"DeviceVbmsOverride.self_test_interval": true,
+}
+
 func TestPinnedShorthandsAreAllInsideACharacterClass(t *testing.T) {
 	pinned := map[string]bool{}
 	for _, key := range asciiClassFields {
@@ -222,7 +233,15 @@ func TestPinnedShorthandsAreAllInsideACharacterClass(t *testing.T) {
 			return
 		}
 		checked++
-		if loose := shorthandsOutsideAClass(pattern); len(loose) > 0 {
+		loose := shorthandsOutsideAClass(pattern)
+		if bareShorthandFields[key] {
+			if len(loose) == 0 {
+				t.Errorf("%s is listed in bareShorthandFields but now keeps every shorthand inside a class; "+
+					"drop it from the list", key)
+			}
+			return
+		}
+		if len(loose) > 0 {
 			t.Errorf("%s has %v outside a character class\n\n"+
 				"pattern: %s\n\n"+
 				"Every pinned pattern until now kept its shorthand inside a class, so a "+

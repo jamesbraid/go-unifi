@@ -2,4 +2,4 @@
 
 package unifi
 
-const UnifiVersion = "10.6.101"
+const UnifiVersion = "11.0.104"

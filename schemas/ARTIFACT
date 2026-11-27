@@ -1,1 +1,1 @@
-https://fw-download.ubnt.com/data/unifi-controller/1ea2-debian-10.6.101-8d587448-5c86-42ee-b444-ced0188c68da.deb
+ghcr.io/jamesbraid/unifi-os-server@sha256:8519c894c6de573f810f9c7b14307d4c928a493cdae49559d4c10ce3d22a3841?platform=linux/amd64&manifest=sha256:dc21e2b0c72ce8678d577842d6f6b797c2649e79d606fb051ae6e41838d1d23a&layer=sha256:c9b1eaa07c66f7839d05dd7abd05e627edac6aa0a7a4bdb6dfbf59f96b58032e

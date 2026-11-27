@@ -208,6 +208,14 @@ var networkFieldCandidates = []fieldCandidate{
 		}),
 	},
 
+	// IPv4-over-IPv6 (IPIP) WANs, new in 11.0.104: the tunnel Japanese ISPs
+	// offer alongside MAP-E and DS-Lite. Each field is probed on an "ipip,ntt"
+	// WAN, the type that carries it.
+	{Wire: "wan_ipip_ipv6_gateway", Purpose: PurposeWAN, Value: "2001:db8::1", Prereq: probeIPIPWAN},
+	{Wire: "wan_ipip_ipv6_identifier", Purpose: PurposeWAN, Value: "::1:2:3:4", Prereq: probeIPIPWAN},
+	{Wire: "wan_ipip_username", Purpose: PurposeWAN, Value: "probe-user", Prereq: probeIPIPWAN},
+	{Wire: "x_wan_ipip_password", Purpose: PurposeWAN, Value: "probe-pass", Prereq: probeIPIPWAN},
+
 	// SD-WAN marks a WAN as an underlay for the overlay fabric.
 	{Wire: "sdwan_underlay", Purpose: PurposeWAN, Value: true, Prereq: probeWANBase},
 
@@ -266,6 +274,9 @@ var probeWANBase = map[string]any{
 	"wan_load_balance_type": "failover-only",
 	"report_wan_event":      false,
 }
+
+// probeIPIPWAN is probeWANBase as an IPv4-over-IPv6 tunnel WAN.
+var probeIPIPWAN = mergePrereq(probeWANBase, map[string]any{"wan_type": "ipip,ntt"})
 
 // wifiUplinkWANPrereq is probeWANBase with WiFi tethering turned on, plus
 // whichever sibling fields the candidate under test needs to be meaningful.
