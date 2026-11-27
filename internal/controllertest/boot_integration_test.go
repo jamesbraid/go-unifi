@@ -82,10 +82,17 @@ func TestIntegrationControllerBoots(t *testing.T) {
 	// captured version: the UOS image installs the pinned Network app with the
 	// product's own updater, so both harnesses boot what schemas/VERSION names.
 	if strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos") && os.Getenv("UNIFI_UOS_IMAGE") == "" {
-		if want := capturedVersion(t); runningVersion != want {
-			t.Errorf("UOS image %s should bundle Network %s (schemas/VERSION) but the controller "+
-				"reports %q; bump uosDefaultImage to an image built against the captured version",
+		if want := classicVersion(t); runningVersion != want {
+			t.Errorf("UOS image %s should bundle Network %s (the floor, or schemas/VERSION without one) "+
+				"but the controller reports %q; bump uosDefaultImage to match",
 				uosDefaultImage, want, runningVersion)
+		}
+	}
+	// The seeded console is the lane that runs the captured release itself.
+	if strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos-seeded") && os.Getenv("UNIFI_UOS_SEEDED_IMAGE") == "" {
+		if want := capturedVersion(t); runningVersion != want {
+			t.Errorf("seeded UOS image %s should bundle Network %s (schemas/VERSION) but the controller "+
+				"reports %q; bump uosSeededImage to match", uosSeededImage, want, runningVersion)
 		}
 	}
 

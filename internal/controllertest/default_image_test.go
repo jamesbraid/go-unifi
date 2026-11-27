@@ -20,7 +20,7 @@ import (
 // a statement about one controller generation, and measuring it against the
 // wrong one attributes the answer to a release that never produced it.
 func TestDefaultImageMatchesTheCapturedVersion(t *testing.T) {
-	version := capturedVersion(t)
+	version := classicVersion(t)
 
 	want := "ghcr.io/jamesbraid/unifi-network:" + version + "-sim"
 	if defaultImage != want {
@@ -30,6 +30,22 @@ func TestDefaultImageMatchesTheCapturedVersion(t *testing.T) {
 			"a local measurement attributed to the wrong generation is the failure "+
 			"this guards.", defaultImage, want, version)
 	}
+}
+
+// classicVersion is the release the simulation harnesses boot: the floor when
+// there is one, since Network 11 ships no standalone or simulation build and
+// the floor is the newest release they can run, and the captured version
+// otherwise.
+func classicVersion(t *testing.T) string {
+	t.Helper()
+	raw, err := os.ReadFile("../../schemas/FLOOR_VERSION")
+	if err == nil {
+		return strings.TrimSpace(string(raw))
+	}
+	if !os.IsNotExist(err) {
+		t.Fatalf("read the floor version: %v", err)
+	}
+	return capturedVersion(t)
 }
 
 // capturedVersion reads schemas/VERSION, the controller build the schemas were

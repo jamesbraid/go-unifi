@@ -60,6 +60,9 @@ jobs:
           - name: UniFi OS Server
             runner: ubuntu-24.04-arm
             harness: uos
+          - name: UniFi OS Server (seeded)
+            runner: ubuntu-24.04-arm
+            harness: uos-seeded
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -121,8 +124,14 @@ jobs:
           set -euo pipefail
           if [ "$HARNESS" = uos ]; then
             export UNIFI_TEST_HARNESS=uos UNIFI_UOS_TEST=1
+          elif [ "$HARNESS" = uos-seeded ]; then
+            # The captured release itself. Network 11 has no simulation
+            # build, so this is its only harness.
+            export UNIFI_TEST_HARNESS=uos-seeded
           else
-            version="$(cat schemas/VERSION)"
+            # The classic harness boots the floor when there is one: the
+            # newest release with a standalone simulation build.
+            version="$(cat schemas/FLOOR_VERSION 2>/dev/null || cat schemas/VERSION)"
             export UNIFI_TEST_IMAGE="ghcr.io/jamesbraid/unifi-network:${version}-sim"
             export UNIFI_TEST_EXPECT_VERSION="$version"
           fi
