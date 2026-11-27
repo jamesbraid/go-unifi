@@ -49,6 +49,14 @@ type Artifact struct {
 	// every artifact written before Network 11.
 	OwnershipPlatform string `json:"ownership_platform,omitempty"`
 
+	// OwnershipUOSVersion is the UniFi OS release Ownership was measured
+	// inside, when OwnershipPlatform is "unifi-os", and UOSPinsUOSVersion the
+	// one UOSPins were. The console changes behaviour on its own schedule:
+	// 10.6.101's pins came from UniFi OS 5.1.37 and 10.6.109's from 5.1.42,
+	// so a difference between them is not the Network app's alone.
+	OwnershipUOSVersion string `json:"ownership_uos_version,omitempty"`
+	UOSPinsUOSVersion   string `json:"uos_pins_uos_version,omitempty"`
+
 	// Discarded: per resource, wire names the controller accepts on create
 	// and does not store -- the round-trip probe's finding. Replaces the
 	// wantDiscarded baselines.

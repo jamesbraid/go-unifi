@@ -276,7 +276,8 @@ func projectBehavior(
 	for _, section := range slices.Sorted(maps.Keys(file)) {
 		// Scalars describing the artifact as a whole, not per-resource
 		// sections.
-		if section == "controller_version" || section == "ownership_platform" {
+		switch section {
+		case "controller_version", "ownership_platform", "ownership_uos_version", "uos_pins_uos_version":
 			continue // in the provenance block instead
 		}
 		var byKey map[string]json.RawMessage

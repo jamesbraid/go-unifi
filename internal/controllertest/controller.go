@@ -63,6 +63,13 @@ type Controller struct {
 	// classic controller and for an image that minted no key.
 	APIKey string
 
+	// UOSVersion is the UniFi OS release of a console harness, read from the
+	// image's org.opencontainers.image.version label without its packaging
+	// revision ("5.1.42" from "5.1.42-3"). The console can change behaviour
+	// independently of the Network app it bundles, so a measurement made
+	// inside one names both. Empty for a classic controller.
+	UOSVersion string
+
 	// container is the controller's own container when the harness booted
 	// one, for tests of the container's lifecycle. Nil for UNIFI_TEST_URL.
 	container testcontainers.Container

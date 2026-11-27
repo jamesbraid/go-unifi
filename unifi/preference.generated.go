@@ -194,6 +194,14 @@ type ReleaseOwnership struct {
 	// build, measured inside a console and carrying that answer in Owns.
 	MeasuredOn string
 
+	// UOSVersion is the UniFi OS release Owns was measured inside when
+	// MeasuredOn is "unifi-os", and UOSExcludesUOSVersion the release the
+	// exclusions were measured on. The console changes behaviour on its own
+	// schedule, so a lookup keyed on the Network version alone cannot say
+	// which product moved; these say which console the answer came from.
+	UOSVersion            string
+	UOSExcludesUOSVersion string
+
 	// Fields is keyed as PreferenceOwnedFields is.
 	Fields map[string][]Preference
 }
@@ -204,7 +212,7 @@ type ReleaseOwnership struct {
 // is no standalone build to measure. Use PreferencesFor to pick by the
 // controller's reported version.
 var PreferenceOwnedFieldsByRelease = []ReleaseOwnership{
-	{Release: "10.6.109", MeasuredOn: "standalone", Fields: map[string][]Preference{
+	{Release: "10.6.109", MeasuredOn: "standalone", UOSVersion: "", UOSExcludesUOSVersion: "5.1.42", Fields: map[string][]Preference{
 		"Device": {
 			{Container: "port_overrides", Mode: "setting_preference", Owns: []string{}},
 		},
@@ -318,7 +326,7 @@ var PreferenceOwnedFieldsByRelease = []ReleaseOwnership{
 			}},
 		},
 	}},
-	{Release: "11.0.104", MeasuredOn: "unifi-os", Fields: map[string][]Preference{
+	{Release: "11.0.104", MeasuredOn: "unifi-os", UOSVersion: "6.0.21", UOSExcludesUOSVersion: "", Fields: map[string][]Preference{
 		"Device": {
 			{Container: "port_overrides", Mode: "setting_preference", Owns: []string{}},
 		},

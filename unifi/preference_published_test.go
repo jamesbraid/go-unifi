@@ -48,6 +48,15 @@ func TestPublishedOwnershipIsPerRelease(t *testing.T) {
 				tc.version, got, tc.owns)
 		}
 	}
+	// Each answer names the console it came from, since UniFi OS changes
+	// behaviour on its own schedule.
+	if r := PreferencesFor("11.0.104"); r.UOSVersion != "6.0.21" {
+		t.Errorf("11.0.104 ownership names UniFi OS %q, want 6.0.21", r.UOSVersion)
+	}
+	if r := PreferencesFor("10.6.109"); r.UOSVersion != "" || r.UOSExcludesUOSVersion != "5.1.42" {
+		t.Errorf("10.6.109 ownership names UniFi OS %q, exclusions %q; want none and 5.1.42",
+			r.UOSVersion, r.UOSExcludesUOSVersion)
+	}
 	if got := retention(PreferencesFor("11.0.104")).OwnsOn(false); !slices.Equal(got, others) {
 		t.Errorf("11.0.104 owns %v, want only the others window", got)
 	}

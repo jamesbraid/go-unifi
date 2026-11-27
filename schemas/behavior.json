@@ -113,6 +113,7 @@
     }
   },
   "ownership_platform": "unifi-os",
+  "ownership_uos_version": "6.0.21",
   "discarded": {
     "APGroup": [],
     "Account": [],

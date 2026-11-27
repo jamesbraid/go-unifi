@@ -59,8 +59,9 @@ func generatePreferenceFile(generated map[string]bool) ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("release %s: %w", r.Release, err)
 		}
-		fmt.Fprintf(&byRelease, "\t{Release: %q, MeasuredOn: %q, Fields: map[string][]Preference{\n%s\t}},\n",
-			r.Release, r.MeasuredOn, rendered)
+		fmt.Fprintf(&byRelease, "\t{Release: %q, MeasuredOn: %q, UOSVersion: %q, UOSExcludesUOSVersion: %q, "+
+			"Fields: map[string][]Preference{\n%s\t}},\n",
+			r.Release, r.MeasuredOn, r.UOSVersion, r.UOSExcludesUOSVersion, rendered)
 	}
 
 	src := fmt.Appendf(nil, `
@@ -149,6 +150,14 @@ type ReleaseOwnership struct {
 	// inside a console, or "unifi-os" for a release with no standalone
 	// build, measured inside a console and carrying that answer in Owns.
 	MeasuredOn string
+
+	// UOSVersion is the UniFi OS release Owns was measured inside when
+	// MeasuredOn is "unifi-os", and UOSExcludesUOSVersion the release the
+	// exclusions were measured on. The console changes behaviour on its own
+	// schedule, so a lookup keyed on the Network version alone cannot say
+	// which product moved; these say which console the answer came from.
+	UOSVersion            string
+	UOSExcludesUOSVersion string
 
 	// Fields is keyed as PreferenceOwnedFields is.
 	Fields map[string][]Preference

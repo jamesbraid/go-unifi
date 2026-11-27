@@ -92,7 +92,12 @@ func LoadPreferences() (map[string]map[string]Preference, error) {
 type ReleasePreferences struct {
 	Release    string
 	MeasuredOn string
-	Tables     map[string]map[string]Preference
+	// UOSVersion is the UniFi OS release Owns was measured inside, when
+	// MeasuredOn is "unifi-os"; UOSExcludesUOSVersion the one the exclusions
+	// were. Empty when not measured on a console.
+	UOSVersion            string
+	UOSExcludesUOSVersion string
+	Tables                map[string]map[string]Preference
 }
 
 // LoadReleasePreferences returns the ownership of every release the SDK
@@ -126,7 +131,11 @@ func LoadReleasePreferences() ([]ReleasePreferences, error) {
 		if platform == "" {
 			platform = "standalone"
 		}
-		out = append(out, ReleasePreferences{Release: a.ControllerVersion, MeasuredOn: platform, Tables: tables})
+		out = append(out, ReleasePreferences{
+			Release: a.ControllerVersion, MeasuredOn: platform,
+			UOSVersion: a.OwnershipUOSVersion, UOSExcludesUOSVersion: a.UOSPinsUOSVersion,
+			Tables: tables,
+		})
 	}
 	return out, nil
 }

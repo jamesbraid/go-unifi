@@ -152,6 +152,7 @@
     }
   },
   "ownership_platform": "standalone",
+  "uos_pins_uos_version": "5.1.42",
   "discarded": {
     "APGroup": [],
     "Account": [],

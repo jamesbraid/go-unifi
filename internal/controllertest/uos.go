@@ -194,10 +194,11 @@ func StartUOS(ctx context.Context, t testing.TB) *Controller {
 	host, port := mappedHostPort(ctx, t, c, "7443/tcp")
 
 	return &Controller{
-		BaseURL:  fmt.Sprintf("http://%s:%s", host, port),
-		Username: demoUsername,
-		Password: demoPassword,
-		Site:     demoSite,
+		UOSVersion: uosImageVersion(ctx, t, c),
+		BaseURL:    fmt.Sprintf("http://%s:%s", host, port),
+		Username:   demoUsername,
+		Password:   demoPassword,
+		Site:       demoSite,
 	}
 }
 
@@ -285,15 +286,16 @@ func StartUOSSeeded(ctx context.Context, t testing.TB) *Controller {
 
 	root := fmt.Sprintf("https://%s:%s", host, port)
 	return &Controller{
-		container: c,
-		APIKey:    readAPIKey(ctx, t, c),
-		BaseURL:   root + uosNetworkPrefix,
-		RootURL:   root,
-		Username:  uosSeededUsername,
-		Password:  uosSeededPassword,
-		Site:      demoSite,
-		Network:   net.Name,
-		InformURL: informURL,
+		UOSVersion: uosImageVersion(ctx, t, c),
+		container:  c,
+		APIKey:     readAPIKey(ctx, t, c),
+		BaseURL:    root + uosNetworkPrefix,
+		RootURL:    root,
+		Username:   uosSeededUsername,
+		Password:   uosSeededPassword,
+		Site:       demoSite,
+		Network:    net.Name,
+		InformURL:  informURL,
 	}
 }
 
@@ -331,4 +333,25 @@ func readAPIKey(ctx context.Context, t testing.TB, c testcontainers.Container) s
 		t.Fatalf("seeded console's %s is empty", uosAPIKeyPath)
 	}
 	return key
+}
+
+// uosVersionLabel is where unifi-containers images name their UniFi OS
+// release.
+const uosVersionLabel = "org.opencontainers.image.version"
+
+// uosImageVersion reads the console's UniFi OS release from its image label,
+// dropping the packaging revision. An image without the label yields "",
+// which a measurement then records as an unknown console.
+func uosImageVersion(ctx context.Context, t testing.TB, c testcontainers.Container) string {
+	t.Helper()
+	info, err := c.Inspect(ctx)
+	if err != nil || info.Config == nil {
+		t.Logf("cannot inspect the console image for its UniFi OS version: %v", err)
+		return ""
+	}
+	v := info.Config.Labels[uosVersionLabel]
+	if i := strings.IndexByte(v, '-'); i >= 0 {
+		v = v[:i]
+	}
+	return v
 }

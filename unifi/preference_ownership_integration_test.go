@@ -338,11 +338,13 @@ func TestIntegrationPreferenceOwnership(t *testing.T) {
 			target := &a.Ownership
 			if onUOSHarness() {
 				target = &a.UOSPins
+				a.UOSPinsUOSVersion = c.UOSVersion
 			} else if onSeededHarness() {
 				// The seeded console is the only harness for a release with
 				// no standalone build, so its ownership is the release's
 				// own, measured inside UniFi OS, and says so.
 				a.OwnershipPlatform = "unifi-os"
+				a.OwnershipUOSVersion = c.UOSVersion
 			} else {
 				a.OwnershipPlatform = "standalone"
 			}
