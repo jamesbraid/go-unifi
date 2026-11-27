@@ -54,6 +54,17 @@ func TestIntegrationSiteVPNRemoteSubnets(t *testing.T) {
 	t.Run("created with no remote subnets", func(t *testing.T) {
 		n := base("subnets-empty", "203.0.113.51")
 		n.IPSecDynamicRouting = true
+		// From 11.0.104 dynamic routing needs a real local address
+		// (api.err.IpsecDynamicRoutingRequiresLocalIPAddress), and the
+		// controller accepts only one the site owns: a static WAN's wan_ip.
+		// Older releases take the network without one, and a static WAN
+		// changes nothing there.
+		wan, err := ensureStaticWAN(ctx, t, c.NewSession(ctx, t), c.Site)
+		if err != nil {
+			t.Fatalf("seed a static WAN for the tunnel's local address: %v", err)
+		}
+		n.IPSecLocalIP = &wan.IP
+		n.IPSecInterface = &wan.Interface
 
 		created, err := client.CreateNetwork(ctx, c.Site, n)
 		if err != nil {
