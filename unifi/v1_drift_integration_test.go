@@ -21,6 +21,22 @@ import (
 // never accepts them on a write -- but it is always a decision, which is
 // what this list records.
 var v1DriftAllowlist = map[string]string{
+	// Device addressing and topology the controller reports from the
+	// device's own inform. Measured 2026-11-27 with an emulated UXGENT
+	// (unifi-emu-herder v0.6.0); never sent by a caller.
+	"lan_ip":             "device-reported LAN address, read-only",
+	"last_wan_ip":        "device-reported last WAN address, read-only",
+	"downlink_lldp_macs": "device-reported LLDP neighbours, read-only",
+	"uplink":             "device-reported uplink topology, read-only",
+
+	// Credentials the 11.0.104 controller issues a device for its message
+	// bus, returned on every read of stat/device. Deliberately not
+	// modelled: a client type carrying a private key would hand it to
+	// every consumer that logs or stores a device.
+	"rabbitmq_client_certificate": "controller-issued device credential, read-only and never modelled",
+	"rabbitmq_client_private_key": "controller-issued device private key, read-only and never modelled",
+	"rabbitmq_root_certificate":   "controller-issued trust root for the device, read-only and never modelled",
+
 	// Assigned by the controller on several v1 collections and on the v2
 	// firewall zone. Never sent by a caller; modelling it would add a field
 	// nothing can set.
@@ -155,7 +171,10 @@ var v1DriftAllowlist = map[string]string{
 // when it completes -- both shapes measured within 45s of adoption on
 // 10.6.101 -- so a single read sees exactly one, and the staleness sweep
 // must not demand either on every run.
-var v1DriftPhaseDependent = map[string]bool{"upgrade_state": true, "upgrade_to_firmware": true}
+//
+// lan_ip is the same kind of field: on 10.6.109 one read of a freshly
+// adopted UXGENT carried it and the next run's did not.
+var v1DriftPhaseDependent = map[string]bool{"upgrade_state": true, "upgrade_to_firmware": true, "lan_ip": true}
 
 // v1DriftProbes are the collections compared, with a seed where the site
 // ships none of that object. A seed returning a body has it POSTed to the
@@ -282,7 +301,11 @@ func TestIntegrationV1Drift(t *testing.T) {
 	// device one, on a target that cannot herd devices) leaves its entries
 	// legitimately unseen.
 	if compared == len(v1DriftProbes) {
+		running := runningControllerVersion(ctx, t, s, c.Site)
 		for wire := range v1DriftAllowlist {
+			if only, ok := v1DriftReleaseOnly[wire]; ok && only != running {
+				continue // measured on one release only; it is that release's entry to check
+			}
 			if !seen[wire] && !v1DriftPhaseDependent[wire] {
 				t.Errorf("v1DriftAllowlist carries %q, but no probed collection returns it unmodelled any more; "+
 					"take it off the list", wire)
@@ -325,4 +348,37 @@ func declaredWireNames(v any) map[string]bool {
 	}
 	walk(typ)
 	return out
+}
+
+// v1DriftReleaseOnly marks allowlist entries measured drifting on one release
+// only, keyed wire name to release. The allowlist covers both releases the
+// SDK serves, so an entry one release never returns is not stale there; it is
+// checked for staleness only on the release it was measured on.
+//
+// Measured 2026-11-27, both releases with an emulated UXGENT from
+// unifi-emu-herder v0.6.0: the 10.6.109 simulator's device document lacks
+// the 11.0.104 console's stats and topology fields, and only 10.6.109
+// reports stat unmodelled.
+var v1DriftReleaseOnly = map[string]string{
+	"stat": "10.6.109",
+
+	"active_geo_info":             "11.0.104",
+	"connection_network_id":       "11.0.104",
+	"connection_network_name":     "11.0.104",
+	"displayable_version":         "11.0.104",
+	"downlink_lldp_macs":          "11.0.104",
+	"downlink_table":              "11.0.104",
+	"geo_info":                    "11.0.104",
+	"is_access_point":             "11.0.104",
+	"last_downtime_stats":         "11.0.104",
+	"lldp_table":                  "11.0.104",
+	"overheating":                 "11.0.104",
+	"rabbitmq_client_certificate": "11.0.104",
+	"rabbitmq_client_private_key": "11.0.104",
+	"rabbitmq_root_certificate":   "11.0.104",
+	"reported_networks":           "11.0.104",
+	"safe_for_autoupgrade":        "11.0.104",
+	"sys_stats":                   "11.0.104",
+	"uplink":                      "11.0.104",
+	"uptime_stats":                "11.0.104",
 }
