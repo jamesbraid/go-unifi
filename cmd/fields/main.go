@@ -136,6 +136,10 @@ type ResourceInfo struct {
 	CreateMethod   string
 	Types          map[string]*FieldInfo
 	FieldProcessor func(name string, f *FieldInfo) error
+	// Lifecycle is which releases carry each top-level field that the floor
+	// and current captures do not share, keyed by wire name. Empty without
+	// a floor lock.
+	Lifecycle map[string]lifecycle
 }
 
 type FieldInfo struct {
@@ -448,6 +452,9 @@ func buildLockedSchemas(
 		if err := os.RemoveAll(swap.to); err != nil {
 			return "", capturelock.Snapshots{}, err
 		}
+		if err := os.MkdirAll(filepath.Dir(swap.to), 0o755); err != nil {
+			return "", capturelock.Snapshots{}, err
+		}
 		if err := os.Rename(swap.from, swap.to); err != nil {
 			return "", capturelock.Snapshots{}, err
 		}
@@ -693,12 +700,49 @@ func main() {
 		panic(err)
 	}
 
+	// A floor lock names the oldest release the SDK still serves. Its
+	// definitions are merged with the current ones, so one type set carries
+	// every field either release has, each marked with the releases it
+	// spans; see mergeFieldDirs.
+	genFieldsDir := fieldsDir
+	var lifecycles map[string]map[string]lifecycle
+	floorLockPath := filepath.Join(schemasDir, floorLockName)
+	if fileExists(floorLockPath) {
+		floorLock, err := capturelock.LoadFile(floorLockPath)
+		if err != nil {
+			panic(fmt.Errorf("load floor lock: %w", err))
+		}
+		floorArtifact, err := capturelock.ResolveArtifact(*contentStoreFlag, floorLock)
+		if err != nil {
+			panic(fmt.Errorf("floor artifact: %w", err))
+		}
+		floorDir := filepath.Join(schemasDir, "floor")
+		floorFields := filepath.Join(floorDir, "fields")
+		if _, _, err := buildLockedSchemas(schemasDir, floorFields, filepath.Join(floorDir, "metadata"), customDir,
+			floorArtifact, floorLock.Controller.NetworkVersion, &floorLock.Snapshots); err != nil {
+			panic(fmt.Errorf("floor capture: %w", err))
+		}
+		// The classic harnesses boot the floor: Network 11 has no
+		// standalone or simulation build, so the floor is the newest
+		// release they can run. CI and the default-image check read it here.
+		if err := os.WriteFile(filepath.Join(schemasDir, "FLOOR_VERSION"),
+			[]byte(floorLock.Controller.NetworkVersion+"\n"), 0o644); err != nil {
+			panic(err)
+		}
+		genFieldsDir = filepath.Join(schemasDir, "union", "fields")
+		lifecycles, err = mergeFieldDirs(floorFields, fieldsDir, genFieldsDir,
+			floorLock.Controller.NetworkVersion, lock.Controller.NetworkVersion)
+		if err != nil {
+			panic(err)
+		}
+	}
+
 	if *extractOnly {
 		fmt.Println("Fields JSON ready!")
 		return
 	}
 
-	fieldsFiles, err := os.ReadDir(fieldsDir)
+	fieldsFiles, err := os.ReadDir(genFieldsDir)
 	if err != nil {
 		panic(err)
 	}
@@ -735,6 +779,11 @@ func main() {
 		panic(err)
 	}
 
+	// Per Go type, which releases carry each field the floor and current
+	// captures do not share; written out as FieldLifecycle once the loop
+	// finishes.
+	lifecycleTable := map[string]map[string]lifecycle{}
+
 	for _, fieldsFile := range fieldsFiles {
 		name := fieldsFile.Name()
 
@@ -756,7 +805,7 @@ func main() {
 		if after, ok := strings.CutPrefix(structName, "Setting"); ok {
 			goFile = strcase.ToSnake(after) + ".generated.go"
 		}
-		fieldsFilePath := filepath.Join(fieldsDir, fieldsFile.Name())
+		fieldsFilePath := filepath.Join(genFieldsDir, fieldsFile.Name())
 		b, err := os.ReadFile(fieldsFilePath)
 		if err != nil {
 			fmt.Printf("skipping file %s: %s", fieldsFile.Name(), err)
@@ -764,6 +813,10 @@ func main() {
 		}
 
 		resource := NewResource(structName, urlPath)
+		if life := lifecycles[fieldsFile.Name()]; len(life) > 0 {
+			resource.Lifecycle = topLevelLifecycle(life)
+			lifecycleTable[structName] = life
+		}
 
 		switch resource.StructName {
 		case "Account":
@@ -1004,6 +1057,12 @@ const UnifiVersion = %q
 	}
 
 	writeGenerated(filepath.Join(outDir, "version.generated.go"), versionGo)
+
+	lifecycleGo, err := generateLifecycleFile(lifecycleTable)
+	if err != nil {
+		panic(err)
+	}
+	writeGenerated(filepath.Join(outDir, "lifecycle.generated.go"), lifecycleGo)
 
 	preferenceGo, err := generatePreferenceFile(generatedResources)
 	if err != nil {
@@ -1326,6 +1385,9 @@ func (r *ResourceInfo) processJSON(b []byte) error {
 		fieldInfo, err := r.fieldInfoFromValidation(name, validation)
 		if err != nil {
 			continue
+		}
+		if l, ok := r.Lifecycle[name]; ok {
+			fieldInfo.Doc = lifecycleDoc(l)
 		}
 		t.Fields[fieldInfo.FieldName] = fieldInfo
 	}

@@ -3,6 +3,8 @@
 # Only the VERSION/SOURCE markers and README are tracked.
 /schemas/fields/
 /schemas/metadata/
+/schemas/floor/
+/schemas/union/
 
 # Workspace scratch for the generator (downloads, jar extraction, staging).
 # Same filesystem as schemas/ so the cache swap is an atomic rename; the Go
