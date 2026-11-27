@@ -131,6 +131,7 @@ func (dst *ClientInfo) UnmarshalJSON(b []byte) error {
 		WifiExperienceAverage               *types.Number `json:"wifi_experience_average"`
 		WifiExperienceScore                 *types.Number `json:"wifi_experience_score"`
 		WifiTxAttempts                      *types.Number `json:"wifi_tx_attempts"`
+		WifiTxRetriesPercentage             types.Number  `json:"wifi_tx_retries_percentage"`
 		WiredRateMbps                       *types.Number `json:"wired_rate_mbps"`
 
 		*Alias
@@ -373,6 +374,9 @@ func (dst *ClientInfo) UnmarshalJSON(b []byte) error {
 			var zero int64
 			dst.WifiTxAttempts = &zero
 		}
+	}
+	if val, err := aux.WifiTxRetriesPercentage.Float64(); err == nil {
+		dst.WifiTxRetriesPercentage = val
 	}
 	if aux.WiredRateMbps != nil {
 		if val, err := aux.WiredRateMbps.Int64(); err == nil {

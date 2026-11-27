@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+
+	"github.com/ubiquiti-community/go-unifi/unifi/types"
 )
 
 type SpatialRecord struct {
@@ -69,6 +71,10 @@ type SpatialRecordPosition struct {
 func (dst *SpatialRecordPosition) UnmarshalJSON(b []byte) error {
 	type Alias SpatialRecordPosition
 	aux := &struct {
+		X types.Number `json:"x"`
+		Y types.Number `json:"y"`
+		Z types.Number `json:"z"`
+
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -77,6 +83,15 @@ func (dst *SpatialRecordPosition) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+	if val, err := aux.X.Float64(); err == nil {
+		dst.X = val
+	}
+	if val, err := aux.Y.Float64(); err == nil {
+		dst.Y = val
+	}
+	if val, err := aux.Z.Float64(); err == nil {
+		dst.Z = val
 	}
 
 	return nil

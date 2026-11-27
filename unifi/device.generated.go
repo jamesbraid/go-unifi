@@ -1409,6 +1409,8 @@ type DeviceSmaPortConfig struct {
 func (dst *DeviceSmaPortConfig) UnmarshalJSON(b []byte) error {
 	type Alias DeviceSmaPortConfig
 	aux := &struct {
+		DelayNs types.Number `json:"delay_ns"`
+
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -1417,6 +1419,9 @@ func (dst *DeviceSmaPortConfig) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+	if val, err := aux.DelayNs.Float64(); err == nil {
+		dst.DelayNs = val
 	}
 
 	return nil

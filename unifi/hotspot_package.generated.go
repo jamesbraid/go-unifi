@@ -55,12 +55,14 @@ type HotspotPackage struct {
 func (dst *HotspotPackage) UnmarshalJSON(b []byte) error {
 	type Alias HotspotPackage
 	aux := &struct {
+		Amount               types.Number  `json:"amount"`
 		Hours                *types.Number `json:"hours"`
 		Index                *types.Number `json:"index"`
 		LimitDown            *types.Number `json:"limit_down"`
 		LimitQuota           *types.Number `json:"limit_quota"`
 		LimitUp              *types.Number `json:"limit_up"`
 		TrialDurationMinutes *types.Number `json:"trial_duration_minutes"`
+		TrialReset           types.Number  `json:"trial_reset"`
 
 		*Alias
 	}{
@@ -70,6 +72,9 @@ func (dst *HotspotPackage) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+	if val, err := aux.Amount.Float64(); err == nil {
+		dst.Amount = val
 	}
 	if aux.Hours != nil {
 		if val, err := aux.Hours.Int64(); err == nil {
@@ -118,6 +123,9 @@ func (dst *HotspotPackage) UnmarshalJSON(b []byte) error {
 			var zero int64
 			dst.TrialDurationMinutes = &zero
 		}
+	}
+	if val, err := aux.TrialReset.Float64(); err == nil {
+		dst.TrialReset = val
 	}
 
 	return nil

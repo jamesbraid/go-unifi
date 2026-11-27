@@ -1286,8 +1286,12 @@ func (r *ResourceInfo) fieldInfoFromValidation(name string, validation any) (*Fi
 						break
 					}
 
+					// A float can arrive quoted. Measured on 11.0.104: a
+					// hotspotpackage trial_reset sent as the number 24 is
+					// stored and read back as the string "24". Decoding
+					// through types.Number accepts both shapes.
 					omitEmpty = true
-					fieldInfo = NewFieldInfo(fieldName, name, "float64", fieldValidation, omitEmpty, false, false, "")
+					fieldInfo = NewFieldInfo(fieldName, name, "float64", fieldValidation, omitEmpty, false, false, fields.Number)
 					return fieldInfo, r.FieldProcessor(fieldName, fieldInfo)
 				}
 

@@ -45,6 +45,10 @@
 				{{- else }}
 		{{- if eq .FieldType "string" }}
 	dst.{{ .FieldName }} = aux.{{ .FieldName }}.String()
+		{{- else if eq .FieldType "float64" }}
+	if val, err := aux.{{ .FieldName }}.Float64(); err == nil {
+		dst.{{ .FieldName }} = val
+	}
 		{{- else }}
 	if val, err := aux.{{ .FieldName }}.Int64(); err == nil {
 		dst.{{ .FieldName }} = val
