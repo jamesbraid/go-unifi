@@ -102,13 +102,28 @@ finished". On the dev upgrade it took 14.2s.
 
 ## References inside other objects
 
-On the UDM every reference examined points at the new UUIDs; no hex
-reference is left: firewall-policies `source.zone_id`,
-`destination.zone_id` and `network_ids`, and zone `network_ids`.
+The migration does not rewrite every reference. Most move to the new
+UUIDs, but at least one keeps the old ObjectId:
 
-On the dev upgrade wlanconf `networkconf_id`, `usergroup_id` and
-`ap_group_ids`, and portconf `native_networkconf_id`, all point at the new
-UUIDs.
+| Reference | After the upgrade | Source |
+|---|---|---|
+| firewall-policies `source.zone_id`, `destination.zone_id` | new zone UUID | UDM |
+| firewall-policies `source.network_ids`, `destination.network_ids` | new networkconf UUIDs | UDM |
+| zone `network_ids` | new networkconf UUIDs | UDM |
+| wlanconf `networkconf_id` | new UUID | dev upgrade |
+| wlanconf `usergroup_id` | new UUID | dev upgrade |
+| wlanconf `ap_group_ids` | new UUIDs | dev upgrade |
+| portconf `native_networkconf_id` | new UUID | dev upgrade |
+| user (client) `network_id` | **old ObjectId, not rewritten**; it still resolves, through networkconf `legacy_id` | dev upgrade |
+
+A consumer cannot assume a reference field holds a UUID after the upgrade.
+A client's `network_id` has to be matched against networkconf `legacy_id`
+as well as `_id`.
+
+Other client state measured across the dev upgrade: `use_fixedip` and
+`fixed_ip` survive unchanged, and a client with no reservation gains
+`use_fixedip: false`, a default the migration writes out. A disabled second
+WAN stays disabled.
 
 Adopted devices survive the upgrade without being adopted again: they keep
 their authkey and the controller pushes them a new `mgmt_cfg`. Device
@@ -134,6 +149,12 @@ disabled them. Not reproduced yet.
 go-unifi's types come from the 10.6.101 controller's own definitions, so
 none of the 11.x-only fields are modelled yet. They arrive with an 11.x
 schema capture.
+
+`legacy_id` is the exception: the 11.0.104 API returns it on networkconf,
+wlanconf and sites, but the controller's own field definitions do not
+declare it, so a capture cannot add it. go-unifi does not model it. Re-homing
+networkconf and wlanconf works through the GET by old id, and every other
+collection through its natural key.
 
 | Collection | Field | Modelled at 10.6.101 |
 |---|---|---|
