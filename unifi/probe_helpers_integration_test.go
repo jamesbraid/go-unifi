@@ -152,3 +152,43 @@ func wlanBase(name string, deps probeDeps) map[string]any {
 		"ap_group_mode": "all",
 	}
 }
+
+// hotspotZoneID returns the site's built-in hotspot zone, or "" on a site
+// that has none (anything before Network 11 that was never migrated to the
+// zone-based firewall).
+//
+// It matters for guest networks. On 11.0.104 a network's purpose follows its
+// zone: a purpose=guest create that names no zone is stored as corporate in
+// the Internal zone, and one that names the hotspot zone stays a guest
+// network. A guest probe that does not name the zone measures a corporate
+// network.
+//
+// It reads the zone collection, so it must not run before a test's own first
+// zone POST on a pre-11 site; see seedFirewallZone.
+func hotspotZoneID(ctx context.Context, t *testing.T, s *controllertest.Session, site string) string {
+	t.Helper()
+	body, status, err := s.GetJSON(ctx, "/v2/api/site/"+site+"/firewall/zone")
+	if err != nil || status != 200 {
+		return ""
+	}
+	items, _ := body.([]any)
+	for _, it := range items {
+		if m, _ := it.(map[string]any); m["zone_key"] == "hotspot" {
+			id, _ := m["_id"].(string)
+			return id
+		}
+	}
+	return ""
+}
+
+// asGuest names the hotspot zone on a purpose=guest seed that names no zone,
+// so it stays a guest network on Network 11. It leaves every other seed, and
+// any site without a hotspot zone, untouched.
+func asGuest(seed map[string]any, hotspotZone string) {
+	if seed["purpose"] != PurposeGuest || hotspotZone == "" {
+		return
+	}
+	if _, named := seed["firewall_zone_id"]; !named {
+		seed["firewall_zone_id"] = hotspotZone
+	}
+}

@@ -86,6 +86,7 @@ func TestIntegrationNetworkFactoryDefaults(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.purpose, func(t *testing.T) {
+			asGuest(tc.doc, hotspotZoneID(ctx, t, s, site))
 			status, body := createRaw(ctx, s, site, "networkconf", tc.doc)
 			if status/100 != 2 {
 				t.Fatalf("smallest %s create was refused (HTTP %d, %s)", tc.purpose, status, v1ErrCode(body))

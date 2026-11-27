@@ -4283,7 +4283,9 @@ func TestIntegrationNetworkWriteContract(t *testing.T) {
 	sweep := &createSweep{s: s, path: path, prefix: "write-contract"}
 	byBranch := map[string][]string{}
 	var siteVPN createBranch
+	hotspot := hotspotZoneID(ctx, t, s, c.Site)
 	for _, branch := range networkCreateBranches(radiusProfile) {
+		asGuest(branch.seed, hotspot)
 		key := createBranchKey(branch.selector)
 		if branch.selector["purpose"] == PurposeSiteVPN {
 			siteVPN = branch

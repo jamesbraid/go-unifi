@@ -73,7 +73,9 @@ func TestIntegrationNetworkRoundTrip(t *testing.T) {
 	setSiteRadiusEnabled(ctx, t, s, c.Site, true)
 	radiusProfile := builtinRadiusProfileID(ctx, t, s, c.Site)
 
+	hotspot := hotspotZoneID(ctx, t, s, c.Site)
 	for _, tc := range roundTripSeeds() {
+		asGuest(tc.seed, hotspot)
 		// Named, not keyed by purpose: two seeds share PurposeCorporate --
 		// one per setting_preference mode -- so the purpose alone would
 		// give them the same subtest name.
