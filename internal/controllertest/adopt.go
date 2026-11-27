@@ -40,7 +40,7 @@ func (c *Controller) AdoptDevice(ctx context.Context, t *testing.T, s *Session, 
 			"mac": mac,
 		})
 		if err != nil {
-			t.Fatalf("adopt %s: %v", mac, err)
+			t.Fatalf("adopt %s: HTTP %d: %v", mac, status, err)
 		}
 		rc, msg := metaOf(body)
 		if rc == "ok" {

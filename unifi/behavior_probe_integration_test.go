@@ -132,7 +132,7 @@ func mergeBehaviorArtifact(t *testing.T, root, version string, mutate func(*beha
 	if err := behavior.Write(root, art); err != nil {
 		t.Fatalf("write %s: %v", behavior.Path, err)
 	}
-	t.Logf("recorded into %s (controller %s)", behavior.Path, version)
+	t.Logf("recorded into %s (controller %s)", behavior.Active(), version)
 }
 
 // TestIntegrationCoercionFloors measures the SettingUsg connection-tracking

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -351,7 +352,10 @@ func migrateZoneBasedFirewall(ctx context.Context, t *testing.T, c *controllerte
 	if status == 0 {
 		t.Fatalf("zone-based firewall migration: transport error: %v", err)
 	}
-	if status >= 300 {
+	// Network 11 creates every site zone-based and drops the migrate route,
+	// so 11.0.104 answers a plain 404. The zone read below still has to find
+	// the zones, so a 404 that leaves none fails there.
+	if status >= 300 && status != http.StatusNotFound {
 		t.Fatalf("zone-based firewall migration: POST returned HTTP %d (want 204)", status)
 	}
 	t.Logf("zone-based firewall migration: POST answered HTTP %d", status)
