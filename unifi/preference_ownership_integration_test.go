@@ -450,24 +450,43 @@ func descend(t *testing.T, obj map[string]any, path, label string) map[string]an
 func controllerVersion(ctx context.Context, t *testing.T, s *controllertest.Session) string {
 	t.Helper()
 
-	body, status, err := s.GetJSON(ctx, "/status")
-	if err != nil || status != 200 {
-		t.Logf("unable to read /status (HTTP %d, %v); recording an unknown build", status, err)
-		return "unknown"
+	// /status carries server_version on classic controllers only. Network
+	// 11.0.104 behind UniFi OS answers it without one, so fall back to
+	// sysinfo and then the Integration API, as the SDK itself does.
+	if body, status, err := s.GetJSON(ctx, "/status"); err == nil && status == 200 {
+		if v := stringAt(body, "meta", "server_version"); v != "" {
+			return v
+		}
 	}
-	envelope, ok := body.(map[string]any)
-	if !ok {
-		return "unknown"
+	if body, status, err := s.GetJSON(ctx, "/api/s/default/stat/sysinfo"); err == nil && status == 200 {
+		m, _ := body.(map[string]any)
+		if data, _ := m["data"].([]any); len(data) > 0 {
+			if v := stringAt(data[0], "version"); v != "" {
+				return v
+			}
+		}
 	}
-	meta, ok := envelope["meta"].(map[string]any)
-	if !ok {
-		return "unknown"
+	if body, status, err := s.GetJSON(ctx, "/integration/v1/info"); err == nil && status == 200 {
+		if v := stringAt(body, "applicationVersion"); v != "" {
+			return v
+		}
 	}
-	version, _ := meta["server_version"].(string)
-	if version == "" {
-		return "unknown"
+	t.Log("no endpoint reported the controller version; recording an unknown build")
+	return "unknown"
+}
+
+// stringAt walks nested JSON objects by key and returns the string at the
+// end, or "" when any step is missing.
+func stringAt(v any, keys ...string) string {
+	for _, k := range keys {
+		m, ok := v.(map[string]any)
+		if !ok {
+			return ""
+		}
+		v = m[k]
 	}
-	return version
+	str, _ := v.(string)
+	return str
 }
 
 // comparePreference renders the difference between the recorded and measured
