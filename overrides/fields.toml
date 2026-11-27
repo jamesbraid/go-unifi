@@ -823,3 +823,14 @@ type = "types.Number"
 pointer = false
 omitempty = false
 unmarshal_func = "identityTypesNumber"
+
+# options is a list in the definitions and on 10.6, but Network 11.0.104
+# stores a written list as the string Java's List.toString renders,
+# "[opt1=val1, opt2=val2]", and reads it back that way: measured on the
+# 6.0.21-rc-seeded console by writing ["opt1=val1","opt2=val2"]. A []string
+# could not decode any such entry, so the whole value is decoded tolerantly.
+# The client still sends a list, which 11.0.104 accepts.
+[DynamicDNS.field.options]
+unmarshal_type = "json.RawMessage"
+unmarshal_func = "dynamicDNSOptionsFromRaw"
+unmarshal_whole = true

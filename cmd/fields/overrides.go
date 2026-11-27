@@ -28,8 +28,12 @@ type fieldOverride struct {
 	Array         *bool  `toml:"array"`
 	UnmarshalType string `toml:"unmarshal_type"`
 	UnmarshalFunc string `toml:"unmarshal_func"`
-	Doc           string `toml:"doc"`
-	NilAsEmpty    bool   `toml:"nil_as_empty"`
+	// UnmarshalWhole decodes a list field's whole value into
+	// UnmarshalType, instead of each element, for a controller that sends
+	// something other than a list there.
+	UnmarshalWhole bool   `toml:"unmarshal_whole"`
+	Doc            string `toml:"doc"`
+	NilAsEmpty     bool   `toml:"nil_as_empty"`
 }
 
 // resourceOverride is one [Resource] table from overrides/fields.toml.
@@ -186,6 +190,9 @@ func (r *ResourceInfo) applyOverrideToType(typeName string, override resourceOve
 			}
 			if fo.UnmarshalFunc != "" {
 				f.CustomUnmarshalFunc = fo.UnmarshalFunc
+			}
+			if fo.UnmarshalWhole {
+				f.UnmarshalWhole = true
 			}
 			if fo.Doc != "" {
 				f.Doc = newlineRe.ReplaceAllString(fo.Doc, " ")

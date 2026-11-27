@@ -149,6 +149,9 @@ type FieldInfo struct {
 	Fields              map[string]*FieldInfo
 	CustomUnmarshalType string
 	CustomUnmarshalFunc string
+	// UnmarshalWhole decodes a list field as one CustomUnmarshalType value
+	// rather than a list of them; see FieldOverride.UnmarshalWhole.
+	UnmarshalWhole bool
 	// ReadOnly marks a field the controller sends but refuses on a write.
 	// It still unmarshals; the generated MarshalJSON drops it, so a value
 	// read from the controller can be edited and written straight back.

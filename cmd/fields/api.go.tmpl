@@ -6,7 +6,7 @@
 	{{ .FieldName }} {{ if .IsArray }}[]{{end}}{{ if and (.OmitEmpty) (.IsPointer) }}*{{ end }}{{ .FieldType }} `json:"{{ .JSONName }}{{ if .OmitEmpty }},omitempty{{ end }}"` {{ if .FieldValidation }}// {{ .FieldValidation }}{{ end }} {{- end }}
 {{ define "field-customUnmarshalType" }}
 	{{- if eq .CustomUnmarshalType "" }}{{else}}
-			{{ .FieldName }} {{ if .IsArray }}[]{{ else }}{{ if and .IsPointer (eq .CustomUnmarshalType "types.Number") }}*{{ end }}{{ end }}{{ .CustomUnmarshalType }} `json:"{{ .JSONName }}"`{{ end }} {{- end }}
+			{{ .FieldName }} {{ if and .IsArray (not .UnmarshalWhole) }}[]{{ else if not .IsArray }}{{ if and .IsPointer (eq .CustomUnmarshalType "types.Number") }}*{{ end }}{{ end }}{{ .CustomUnmarshalType }} `json:"{{ .JSONName }}"`{{ end }} {{- end }}
 {{ define "field-readonly-shadow" }}
 	{{- if .ReadOnly }}
 		{{ .FieldName }} *struct{} `json:"{{ .JSONName }},omitempty"`{{ end }}{{- end }}

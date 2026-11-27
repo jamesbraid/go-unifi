@@ -32,6 +32,8 @@ type DynamicDNS struct {
 func (dst *DynamicDNS) UnmarshalJSON(b []byte) error {
 	type Alias DynamicDNS
 	aux := &struct {
+		Options json.RawMessage `json:"options"`
+
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -41,6 +43,7 @@ func (dst *DynamicDNS) UnmarshalJSON(b []byte) error {
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
 	}
+	dst.Options = dynamicDNSOptionsFromRaw(aux.Options)
 
 	return nil
 }
