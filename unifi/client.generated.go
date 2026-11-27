@@ -72,7 +72,7 @@ func (c *ApiClient) GetClient(ctx context.Context, site string, id string) (*Cli
 }
 
 func (c *ApiClient) CreateClient(ctx context.Context, site string, d *Client) (*Client, error) {
-	return envelopeOne[Client](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/user", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/user", site), d, func(v *Client) string { return v.ID })
 }
 
 // UpdateClientFields writes only the named wire fields and leaves

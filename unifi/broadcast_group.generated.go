@@ -52,7 +52,7 @@ func (c *ApiClient) DeleteBroadcastGroup(ctx context.Context, site string, id st
 }
 
 func (c *ApiClient) CreateBroadcastGroup(ctx context.Context, site string, d *BroadcastGroup) (*BroadcastGroup, error) {
-	return envelopeOne[BroadcastGroup](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/broadcastgroup", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/broadcastgroup", site), d, func(v *BroadcastGroup) string { return v.ID })
 }
 
 // UpdateBroadcastGroupFields writes only the named wire fields and leaves

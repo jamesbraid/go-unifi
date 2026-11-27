@@ -78,7 +78,7 @@ func (c *ApiClient) DeleteDashboard(ctx context.Context, site string, id string)
 }
 
 func (c *ApiClient) CreateDashboard(ctx context.Context, site string, d *Dashboard) (*Dashboard, error) {
-	return envelopeOne[Dashboard](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dashboard", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dashboard", site), d, func(v *Dashboard) string { return v.ID })
 }
 
 // UpdateDashboardFields writes only the named wire fields and leaves

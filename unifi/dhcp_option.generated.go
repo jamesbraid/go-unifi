@@ -67,7 +67,7 @@ func (c *ApiClient) DeleteDHCPOption(ctx context.Context, site string, id string
 }
 
 func (c *ApiClient) CreateDHCPOption(ctx context.Context, site string, d *DHCPOption) (*DHCPOption, error) {
-	return envelopeOne[DHCPOption](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dhcpoption", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dhcpoption", site), d, func(v *DHCPOption) string { return v.ID })
 }
 
 // UpdateDHCPOptionFields writes only the named wire fields and leaves

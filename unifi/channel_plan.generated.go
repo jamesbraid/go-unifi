@@ -93,7 +93,7 @@ func (c *ApiClient) DeleteChannelPlan(ctx context.Context, site string, id strin
 }
 
 func (c *ApiClient) CreateChannelPlan(ctx context.Context, site string, d *ChannelPlan) (*ChannelPlan, error) {
-	return envelopeOne[ChannelPlan](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/channelplan", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/channelplan", site), d, func(v *ChannelPlan) string { return v.ID })
 }
 
 // UpdateChannelPlanFields writes only the named wire fields and leaves

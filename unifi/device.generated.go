@@ -1563,7 +1563,7 @@ func (c *ApiClient) DeleteDevice(ctx context.Context, site string, id string) er
 }
 
 func (c *ApiClient) CreateDevice(ctx context.Context, site string, d *Device) (*Device, error) {
-	return envelopeOne[Device](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/stat/device", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/stat/device", site), d, func(v *Device) string { return v.ID })
 }
 
 // UpdateDeviceFields writes only the named wire fields and leaves

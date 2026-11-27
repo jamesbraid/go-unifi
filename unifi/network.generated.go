@@ -804,7 +804,7 @@ func (c *ApiClient) GetNetwork(ctx context.Context, site string, id string) (*Ne
 }
 
 func (c *ApiClient) CreateNetwork(ctx context.Context, site string, d *Network) (*Network, error) {
-	return envelopeOne[Network](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/networkconf", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/networkconf", site), d, func(v *Network) string { return v.ID })
 }
 
 // UpdateNetworkFields writes only the named wire fields and leaves

@@ -96,7 +96,7 @@ func (c *ApiClient) DeleteFirewallRule(ctx context.Context, site string, id stri
 }
 
 func (c *ApiClient) CreateFirewallRule(ctx context.Context, site string, d *FirewallRule) (*FirewallRule, error) {
-	return envelopeOne[FirewallRule](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/firewallrule", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/firewallrule", site), d, func(v *FirewallRule) string { return v.ID })
 }
 
 // UpdateFirewallRuleFields writes only the named wire fields and leaves

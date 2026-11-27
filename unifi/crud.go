@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 )
@@ -53,6 +54,27 @@ func envelopeOne[T any](ctx context.Context, c *ApiClient, method, path string, 
 		return nil, err
 	}
 	return onlyElement(resp.Data)
+}
+
+// ErrCreateNotStored reports a create the controller acknowledged without
+// storing. Network 11.0.104 does this for collections it no longer serves,
+// among them dpiapp, dpigroup and the classic firewall rules: the POST
+// answers rc ok and echoes the body, carrying no _id, and the collection
+// stays empty.
+var ErrCreateNotStored = errors.New("controller acknowledged the create but stored nothing")
+
+// envelopeCreate issues a v1 create and insists on the id the controller
+// assigned. A reply without one is not an object a caller can address
+// again, so it is an error, not a success with an empty ID.
+func envelopeCreate[T any](ctx context.Context, c *ApiClient, method, path string, body any, idOf func(*T) string) (*T, error) {
+	created, err := envelopeOne[T](ctx, c, method, path, body)
+	if err != nil {
+		return nil, err
+	}
+	if idOf(created) == "" {
+		return nil, fmt.Errorf("%w: %s %s answered with no _id", ErrCreateNotStored, method, path)
+	}
+	return created, nil
 }
 
 // envelopeUpdate issues a v1 PUT.

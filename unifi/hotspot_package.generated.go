@@ -136,7 +136,7 @@ func (c *ApiClient) DeleteHotspotPackage(ctx context.Context, site string, id st
 }
 
 func (c *ApiClient) CreateHotspotPackage(ctx context.Context, site string, d *HotspotPackage) (*HotspotPackage, error) {
-	return envelopeOne[HotspotPackage](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/hotspotpackage", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/hotspotpackage", site), d, func(v *HotspotPackage) string { return v.ID })
 }
 
 // UpdateHotspotPackageFields writes only the named wire fields and leaves

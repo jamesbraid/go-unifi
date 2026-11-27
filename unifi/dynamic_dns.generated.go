@@ -58,7 +58,7 @@ func (c *ApiClient) DeleteDynamicDNS(ctx context.Context, site string, id string
 }
 
 func (c *ApiClient) CreateDynamicDNS(ctx context.Context, site string, d *DynamicDNS) (*DynamicDNS, error) {
-	return envelopeOne[DynamicDNS](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dynamicdns", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dynamicdns", site), d, func(v *DynamicDNS) string { return v.ID })
 }
 
 // UpdateDynamicDNSFields writes only the named wire fields and leaves

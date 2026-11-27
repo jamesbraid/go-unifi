@@ -57,7 +57,7 @@ func (c *ApiClient) DeleteFirewallGroup(ctx context.Context, site string, id str
 }
 
 func (c *ApiClient) CreateFirewallGroup(ctx context.Context, site string, d *FirewallGroup) (*FirewallGroup, error) {
-	return envelopeOne[FirewallGroup](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/firewallgroup", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/firewallgroup", site), d, func(v *FirewallGroup) string { return v.ID })
 }
 
 // UpdateFirewallGroupFields writes only the named wire fields and leaves

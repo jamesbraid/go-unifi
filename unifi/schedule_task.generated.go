@@ -75,7 +75,7 @@ func (c *ApiClient) DeleteScheduleTask(ctx context.Context, site string, id stri
 }
 
 func (c *ApiClient) CreateScheduleTask(ctx context.Context, site string, d *ScheduleTask) (*ScheduleTask, error) {
-	return envelopeOne[ScheduleTask](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/scheduletask", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/scheduletask", site), d, func(v *ScheduleTask) string { return v.ID })
 }
 
 // UpdateScheduleTaskFields writes only the named wire fields and leaves

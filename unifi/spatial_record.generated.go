@@ -95,7 +95,7 @@ func (c *ApiClient) DeleteSpatialRecord(ctx context.Context, site string, id str
 }
 
 func (c *ApiClient) CreateSpatialRecord(ctx context.Context, site string, d *SpatialRecord) (*SpatialRecord, error) {
-	return envelopeOne[SpatialRecord](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/spatialrecord", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/spatialrecord", site), d, func(v *SpatialRecord) string { return v.ID })
 }
 
 // UpdateSpatialRecordFields writes only the named wire fields and leaves

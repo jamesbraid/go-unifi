@@ -795,7 +795,7 @@ func (c *ApiClient) DeleteWLAN(ctx context.Context, site string, id string) erro
 }
 
 func (c *ApiClient) CreateWLAN(ctx context.Context, site string, d *WLAN) (*WLAN, error) {
-	return envelopeOne[WLAN](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/wlanconf", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/wlanconf", site), d, func(v *WLAN) string { return v.ID })
 }
 
 // UpdateWLANFields writes only the named wire fields and leaves

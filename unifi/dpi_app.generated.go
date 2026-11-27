@@ -93,7 +93,7 @@ func (c *ApiClient) DeleteDpiApp(ctx context.Context, site string, id string) er
 }
 
 func (c *ApiClient) CreateDpiApp(ctx context.Context, site string, d *DpiApp) (*DpiApp, error) {
-	return envelopeOne[DpiApp](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dpiapp", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dpiapp", site), d, func(v *DpiApp) string { return v.ID })
 }
 
 // UpdateDpiAppFields writes only the named wire fields and leaves

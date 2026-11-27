@@ -405,7 +405,7 @@ func (c *ApiClient) DeletePortProfile(ctx context.Context, site string, id strin
 }
 
 func (c *ApiClient) CreatePortProfile(ctx context.Context, site string, d *PortProfile) (*PortProfile, error) {
-	return envelopeOne[PortProfile](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/portconf", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/portconf", site), d, func(v *PortProfile) string { return v.ID })
 }
 
 // UpdatePortProfileFields writes only the named wire fields and leaves

@@ -632,7 +632,7 @@ func (c *ApiClient) DeleteHotspot2Conf(ctx context.Context, site string, id stri
 }
 
 func (c *ApiClient) CreateHotspot2Conf(ctx context.Context, site string, d *Hotspot2Conf) (*Hotspot2Conf, error) {
-	return envelopeOne[Hotspot2Conf](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/hotspot2conf", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/hotspot2conf", site), d, func(v *Hotspot2Conf) string { return v.ID })
 }
 
 // UpdateHotspot2ConfFields writes only the named wire fields and leaves

@@ -72,7 +72,7 @@ func (c *ApiClient) DeleteRouting(ctx context.Context, site string, id string) e
 }
 
 func (c *ApiClient) CreateRouting(ctx context.Context, site string, d *Routing) (*Routing, error) {
-	return envelopeOne[Routing](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/routing", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/routing", site), d, func(v *Routing) string { return v.ID })
 }
 
 // UpdateRoutingFields writes only the named wire fields and leaves

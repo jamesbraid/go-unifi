@@ -53,7 +53,7 @@ func (c *ApiClient) DeleteHotspotOp(ctx context.Context, site string, id string)
 }
 
 func (c *ApiClient) CreateHotspotOp(ctx context.Context, site string, d *HotspotOp) (*HotspotOp, error) {
-	return envelopeOne[HotspotOp](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/hotspotop", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/hotspotop", site), d, func(v *HotspotOp) string { return v.ID })
 }
 
 // UpdateHotspotOpFields writes only the named wire fields and leaves

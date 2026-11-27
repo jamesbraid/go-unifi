@@ -51,7 +51,7 @@ func (c *ApiClient) DeleteMediaFile(ctx context.Context, site string, id string)
 }
 
 func (c *ApiClient) CreateMediaFile(ctx context.Context, site string, d *MediaFile) (*MediaFile, error) {
-	return envelopeOne[MediaFile](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/mediafile", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/mediafile", site), d, func(v *MediaFile) string { return v.ID })
 }
 
 // UpdateMediaFileFields writes only the named wire fields and leaves

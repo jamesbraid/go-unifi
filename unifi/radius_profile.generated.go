@@ -164,7 +164,7 @@ func (c *ApiClient) DeleteRADIUSProfile(ctx context.Context, site string, id str
 }
 
 func (c *ApiClient) CreateRADIUSProfile(ctx context.Context, site string, d *RADIUSProfile) (*RADIUSProfile, error) {
-	return envelopeOne[RADIUSProfile](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/radiusprofile", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/radiusprofile", site), d, func(v *RADIUSProfile) string { return v.ID })
 }
 
 // UpdateRADIUSProfileFields writes only the named wire fields and leaves

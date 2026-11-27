@@ -53,7 +53,7 @@ func (c *ApiClient) DeleteDpiGroup(ctx context.Context, site string, id string) 
 }
 
 func (c *ApiClient) CreateDpiGroup(ctx context.Context, site string, d *DpiGroup) (*DpiGroup, error) {
-	return envelopeOne[DpiGroup](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dpigroup", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/dpigroup", site), d, func(v *DpiGroup) string { return v.ID })
 }
 
 // UpdateDpiGroupFields writes only the named wire fields and leaves

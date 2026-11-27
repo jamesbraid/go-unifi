@@ -51,7 +51,7 @@ func (c *ApiClient) DeleteWLANGroup(ctx context.Context, site string, id string)
 }
 
 func (c *ApiClient) CreateWLANGroup(ctx context.Context, site string, d *WLANGroup) (*WLANGroup, error) {
-	return envelopeOne[WLANGroup](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/wlangroup", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/wlangroup", site), d, func(v *WLANGroup) string { return v.ID })
 }
 
 // UpdateWLANGroupFields writes only the named wire fields and leaves

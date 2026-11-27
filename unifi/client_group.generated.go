@@ -74,7 +74,7 @@ func (c *ApiClient) DeleteClientGroup(ctx context.Context, site string, id strin
 }
 
 func (c *ApiClient) CreateClientGroup(ctx context.Context, site string, d *ClientGroup) (*ClientGroup, error) {
-	return envelopeOne[ClientGroup](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/usergroup", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/usergroup", site), d, func(v *ClientGroup) string { return v.ID })
 }
 
 // UpdateClientGroupFields writes only the named wire fields and leaves

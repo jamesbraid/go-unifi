@@ -85,7 +85,7 @@ func (c *ApiClient) DeletePortForward(ctx context.Context, site string, id strin
 }
 
 func (c *ApiClient) CreatePortForward(ctx context.Context, site string, d *PortForward) (*PortForward, error) {
-	return envelopeOne[PortForward](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/portforward", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/portforward", site), d, func(v *PortForward) string { return v.ID })
 }
 
 // UpdatePortForwardFields writes only the named wire fields and leaves

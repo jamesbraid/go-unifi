@@ -220,7 +220,11 @@ func (c *ApiClient) {{ .Method "Delete" }}(ctx context.Context, site string{{ if
 
 {{ if .Emits "Create" }}
 func (c *ApiClient) {{ .Method "Create" }}(ctx context.Context, site string, d *{{ .StructName }}) (*{{ .StructName }}, error) {
-	return {{ if .IsV2 }}bareOne{{ else }}envelopeOne{{ end }}[{{ .StructName }}](ctx, c, {{ if eq .CreateMethod "PUT" }}http.MethodPut{{ else }}http.MethodPost{{ end }}, fmt.Sprintf("{{ if .IsV2 }}v2/api/site{{ else }}api/s{{ end }}/%s/{{ if eq .StructName "Device" }}stat/{{ else if .IsV2 }}{{ else }}rest/{{ end }}{{ .CreateResourcePath }}", site), d)
+{{- if .IsV2 }}
+	return bareOne[{{ .StructName }}](ctx, c, {{ if eq .CreateMethod "PUT" }}http.MethodPut{{ else }}http.MethodPost{{ end }}, fmt.Sprintf("v2/api/site/%s/{{ .CreateResourcePath }}", site), d)
+{{- else }}
+	return envelopeCreate(ctx, c, {{ if eq .CreateMethod "PUT" }}http.MethodPut{{ else }}http.MethodPost{{ end }}, fmt.Sprintf("api/s/%s/{{ if eq .StructName "Device" }}stat/{{ else }}rest/{{ end }}{{ .CreateResourcePath }}", site), d, func(v *{{ .StructName }}) string { return v.ID })
+{{- end }}
 }
 {{- end }}
 

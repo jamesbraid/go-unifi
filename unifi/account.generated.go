@@ -90,7 +90,7 @@ func (c *ApiClient) DeleteAccount(ctx context.Context, site string, id string) e
 }
 
 func (c *ApiClient) CreateAccount(ctx context.Context, site string, d *Account) (*Account, error) {
-	return envelopeOne[Account](ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/account", site), d)
+	return envelopeCreate(ctx, c, http.MethodPost, fmt.Sprintf("api/s/%s/rest/account", site), d, func(v *Account) string { return v.ID })
 }
 
 // UpdateAccountFields writes only the named wire fields and leaves
