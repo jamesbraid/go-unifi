@@ -105,7 +105,7 @@ jobs:
       - name: Install unifi-emu-herder
         id: herder
         if: github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true'
-        uses: jamesbraid/unifi-emu/.github/actions/install-herder@1b46032f010b92e305d2aea969028a46b3d2abc5 # v0.5.5
+        uses: jamesbraid/unifi-emu/.github/actions/install-herder@7d944ad9f09b4633fe7ee0f8a30f15ec3f91fc96 # v0.6.0
 
       # The suite is identical; only the harness env differs. Standalone pins
       # the -sim tag from schemas/VERSION -- a missing tag fails the pull
