@@ -16,12 +16,19 @@ import (
 // request it is expected to make.
 func harnessClient(ctx context.Context, t *testing.T, c *controllertest.Controller) *ApiClient {
 	t.Helper()
-	client, err := New(ctx, &Config{
+	cfg := &Config{
 		BaseURL:       c.BaseURL,
 		Username:      c.Username,
 		Password:      c.Password,
 		AllowInsecure: true,
-	})
+	}
+	// A seeded console's key drives the production UniFi OS dialect. The
+	// client finds /proxy/network itself from the console root, so it is
+	// given the root, not the proxied base the raw session uses.
+	if c.APIKey != "" {
+		cfg = &Config{BaseURL: c.RootURL, APIKey: c.APIKey, AllowInsecure: true}
+	}
+	client, err := New(ctx, cfg)
 	if err != nil {
 		t.Fatalf("client against the harness controller: %v", err)
 	}

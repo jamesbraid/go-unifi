@@ -3,6 +3,7 @@ package controllertest
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"testing"
@@ -14,8 +15,11 @@ import (
 )
 
 // StartForHarness boots the controller selected by UNIFI_TEST_HARNESS: "uos"
-// boots UniFi OS Server (StartUOS), anything else — including unset — boots
-// the standalone Network app -sim (Start). It lets one integration suite run
+// boots the UniFi OS Server simulation image (StartUOS), "uos-seeded" boots
+// the seeded real-mode console (StartUOSSeeded), and anything else —
+// including unset — boots the standalone Network app -sim (Start).
+// Network 11 removed simulation mode, so an 11.x controller can only run as
+// "uos-seeded". It lets one integration suite run
 // against both harnesses by varying the env per CI job, so the encoder and
 // drift checks run against the full UOS stack as well as the standalone
 // controller. Tests that are inherently one-harness (the gateway feature
@@ -23,8 +27,11 @@ import (
 // the full console) call Start / StartUOSSeeded directly instead.
 func StartForHarness(ctx context.Context, t *testing.T) *Controller {
 	t.Helper()
-	if strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos") {
+	switch harness := os.Getenv("UNIFI_TEST_HARNESS"); {
+	case strings.EqualFold(harness, "uos"):
 		return StartUOS(ctx, t)
+	case strings.EqualFold(harness, "uos-seeded"):
+		return StartUOSSeeded(ctx, t)
 	}
 	return Start(ctx, t)
 }
@@ -175,14 +182,21 @@ func StartUOS(ctx context.Context, t *testing.T) *Controller {
 // jamesbraid/unifi-containers' unifi-os compose: a capability list (no
 // privileged mode), the host cgroup namespace with /sys/fs/cgroup mounted
 // rw, and a tmpfs set. Dropping to this is what lets ucore/systemd come up.
+//
+// UniFi OS Server 6 also needs SETPCAP and an unconfined AppArmor profile.
+// Measured on a 6.0.21 seeded image: with neither, or with SETPCAP alone,
+// the container exits 255 two seconds into boot; with only the AppArmor
+// change, dbus, logind and networkd-dispatcher fail and it never turns
+// healthy. 5.1.42 boots healthy with both, so they apply to every image.
 func uosHostConfig(hc *container.HostConfig) {
 	hc.CapDrop = []string{"ALL"}
 	hc.CapAdd = []string{
 		"SYS_ADMIN", "NET_ADMIN", "NET_RAW", "NET_BIND_SERVICE",
 		"DAC_OVERRIDE", "DAC_READ_SEARCH", "FOWNER", "CHOWN",
 		"SETUID", "SETGID", "KILL", "SYS_CHROOT", "SYS_PTRACE",
-		"SYS_RESOURCE", "AUDIT_WRITE", "MKNOD",
+		"SYS_RESOURCE", "AUDIT_WRITE", "MKNOD", "SETPCAP",
 	}
+	hc.SecurityOpt = append(hc.SecurityOpt, "apparmor=unconfined")
 	hc.CgroupnsMode = "host"
 	hc.Tmpfs = map[string]string{
 		"/run":               "exec",
@@ -239,6 +253,7 @@ func StartUOSSeeded(ctx context.Context, t *testing.T) *Controller {
 
 	root := fmt.Sprintf("https://%s:%s", host, port)
 	return &Controller{
+		APIKey:    readAPIKey(ctx, t, c),
 		BaseURL:   root + uosNetworkPrefix,
 		RootURL:   root,
 		Username:  uosSeededUsername,
@@ -247,4 +262,40 @@ func StartUOSSeeded(ctx context.Context, t *testing.T) *Controller {
 		Network:   net.Name,
 		InformURL: informURL,
 	}
+}
+
+// uosAPIKeyPath is where the seeded image publishes the X-API-KEY it mints
+// on first boot. The path is the image's contract; the value is random per
+// volume, which is why it is read back rather than configured.
+const uosAPIKeyPath = "/unifi/api-key"
+
+// readAPIKey returns the console's minted API key, or "" when the image
+// published none, in which case the session falls back to SSO login. The
+// healthcheck probes the key before the container reports healthy, so a
+// healthy seeded console that has the file has a working key.
+//
+// The uos-seeded harness gets no fallback. It is the only lane that can run
+// Network 11, and X-API-KEY is how the provider and ubitofu authenticate in
+// production, so a key bootstrap that broke silently would leave that path
+// untested behind a green run.
+func readAPIKey(ctx context.Context, t *testing.T, c testcontainers.Container) string {
+	t.Helper()
+	rc, err := c.CopyFileFromContainer(ctx, uosAPIKeyPath)
+	if err != nil {
+		if strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos-seeded") {
+			t.Fatalf("seeded console published no API key at %s: %v", uosAPIKeyPath, err)
+		}
+		t.Logf("no API key at %s (%v); using SSO login", uosAPIKeyPath, err)
+		return ""
+	}
+	defer rc.Close()
+	raw, err := io.ReadAll(rc)
+	if err != nil {
+		t.Fatalf("read %s: %v", uosAPIKeyPath, err)
+	}
+	key := strings.TrimSpace(string(raw))
+	if key == "" && strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos-seeded") {
+		t.Fatalf("seeded console's %s is empty", uosAPIKeyPath)
+	}
+	return key
 }

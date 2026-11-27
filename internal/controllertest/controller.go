@@ -57,6 +57,11 @@ type Controller struct {
 	// console's /proxy/network prefix. Empty for a classic controller, which
 	// authenticates on the same base as its API.
 	RootURL string
+	// APIKey is the X-API-KEY a seeded UniFi OS console minted at first boot,
+	// read from /unifi/api-key. It authenticates the production UniFi OS
+	// dialect (/proxy/network plus the header) with no login. Empty for a
+	// classic controller and for an image that minted no key.
+	APIKey string
 }
 
 // informURLFor builds the device inform endpoint for a controller reachable
@@ -349,14 +354,21 @@ func dumpLogs(ctx context.Context, t *testing.T, container testcontainers.Contai
 	t.Logf("controller log tail:\n%s", raw)
 }
 
-// NewSession returns a logged-in raw session against the controller, using
-// whichever auth dialect the target speaks: UniFi OS SSO when RootURL is set,
-// the classic /api/login otherwise.
+// NewSession returns an authenticated raw session against the controller,
+// using whichever dialect the target speaks: the console's API key when
+// APIKey is set, UniFi OS SSO when only RootURL is, the classic /api/login
+// otherwise.
 //
 // Call it once per controller and share the session. UniFi OS rate-limits
 // logins hard (see LoginUOS), so a per-request login locks the suite out.
 func (c *Controller) NewSession(ctx context.Context, t *testing.T) *Session {
 	t.Helper()
+	if c.APIKey != "" {
+		s := NewSession(c.BaseURL)
+		s.rootURL = c.RootURL
+		s.apiKey = c.APIKey
+		return s
+	}
 	if c.RootURL != "" {
 		s := NewSession(c.BaseURL)
 		s.rootURL = c.RootURL

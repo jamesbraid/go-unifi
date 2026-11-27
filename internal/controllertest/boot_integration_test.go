@@ -4,6 +4,7 @@ package controllertest
 
 import (
 	"context"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
@@ -23,6 +24,25 @@ func TestIntegrationControllerBoots(t *testing.T) {
 	c := StartForHarness(ctx, t)
 	s := c.NewSession(ctx, t)
 
+	// On the seeded lane every request below must ride on the API key alone.
+	// A session cookie in the jar would mean an SSO login happened and the
+	// key path went unexercised.
+	if strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos-seeded") {
+		if s.apiKey == "" {
+			t.Fatal("seeded lane session carries no X-API-KEY")
+		}
+		root, err := url.Parse(c.RootURL)
+		if err != nil {
+			t.Fatalf("console root %q: %v", c.RootURL, err)
+		}
+		defer func() {
+			if cookies := s.client.Jar.Cookies(root); len(cookies) != 0 {
+				t.Errorf("seeded lane session holds %d cookie(s) after its requests; it should authenticate "+
+					"with X-API-KEY alone", len(cookies))
+			}
+		}()
+	}
+
 	body, status, err := s.GetJSON(ctx, "/api/s/"+c.Site+"/stat/sysinfo")
 	if err != nil || status != 200 {
 		t.Fatalf("sysinfo: status=%d err=%v", status, err)
@@ -35,7 +55,25 @@ func TestIntegrationControllerBoots(t *testing.T) {
 	}
 
 	runningVersion := sysinfoVersion(wrapped)
+	if runningVersion == "" {
+		// The Integration API names the version without a site, the fallback
+		// the SDK takes too (measured on Network 11.0.104, where status
+		// carries no server_version).
+		if info, status, err := s.GetJSON(ctx, "/integration/v1/info"); err == nil && status == 200 {
+			if m, ok := info.(map[string]any); ok {
+				runningVersion, _ = m["applicationVersion"].(string)
+			}
+		}
+	}
 	t.Logf("controller version: %q", runningVersion)
+
+	// A seeded console is the only way to run Network 11, which has no
+	// simulation mode, so nothing else stands between this arm and a silent
+	// "" compared against a pin. An empty version there is a failure in its
+	// own right, not a mismatch to report later.
+	if strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos-seeded") && runningVersion == "" {
+		t.Fatalf("seeded UniFi OS reported no Network version from sysinfo or integration/v1/info: %#v", body)
+	}
 
 	// The UOS arm carries its expectation in code rather than from the
 	// environment, because CI sets UNIFI_TEST_EXPECT_VERSION on the standalone

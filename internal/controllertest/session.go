@@ -36,7 +36,11 @@ type Session struct {
 	rootURL string
 	// csrf is the UniFi OS CSRF token minted at login. Empty for classic
 	// sessions, which need no such header.
-	csrf   string
+	csrf string
+	// apiKey, when set, authenticates every request with the X-API-KEY header
+	// a UniFi OS console mints, in place of a login. It needs no CSRF token
+	// and is not rate-limited the way SSO login is.
+	apiKey string
 	client *http.Client
 }
 
@@ -198,6 +202,9 @@ func (s *Session) do(ctx context.Context, method, path string, payload []byte) (
 	req.Header.Set("Accept", "application/json")
 	if payload != nil {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	if s.apiKey != "" {
+		req.Header.Set("X-Api-Key", s.apiKey)
 	}
 	// UniFi OS rejects every write that does not echo the login's CSRF token.
 	if s.csrf != "" {
