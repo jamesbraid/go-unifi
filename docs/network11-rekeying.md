@@ -20,6 +20,8 @@ ubitofu cite one source.
   work. It had no firewall zones before the upgrade.
 - **Dev fresh**: a fresh 6.0.21 RC / 11.0.104 seeded image, API key only,
   measured 2026-11-26.
+- **Device upgrade**: the same in-place 10.6.109 to 11.0.104 upgrade with
+  emulated devices adopted before it, measured by the unifi-emu work.
 
 "?" means not measured.
 
@@ -40,7 +42,7 @@ still has a 24-hex one.
 | firewallgroup | no | ? | ? | UDM |
 | radiusprofile | no | ? | ? | UDM |
 | dynamicdns | no | ? | ? | UDM |
-| stat/device | no | ? | `mac` | UDM |
+| stat/device | present but null | no: `GET rest/device/<old id>` is 404 and `GET stat/device/<old id>` is 400 `UnknownDevice`; `GET stat/device/<mac>` and `POST stat/device {"macs":[...]}` resolve to the new UUID | `mac` | UDM, device upgrade |
 | v2 firewall/zone | no | no per-id GET (405); the old id appears in no field of any zone | `name` (10/10 unique); built-in zones also carry `zone_key` (internal, external, gateway, vpn, hotspot, dmz), custom zones have it null | UDM |
 | v2 firewall-policies | no | ? | not `name` (68 x "Block All Traffic"; custom names repeat across zones and even within the same zones) and not `index` alone; smallest working key on the UDM is (`name`, `source.zone_id`, `destination.zone_id`, `index`), which needs zones re-homed first | UDM |
 | v2 apgroups | no | ? | ? | UDM |
@@ -108,7 +110,18 @@ On the dev upgrade wlanconf `networkconf_id`, `usergroup_id` and
 `ap_group_ids`, and portconf `native_networkconf_id`, all point at the new
 UUIDs.
 
-Not yet checked: device `port_overrides`, and whether lists
+Adopted devices survive the upgrade without being adopted again: they keep
+their authkey and the controller pushes them a new `mgmt_cfg`. Device
+`port_overrides` that reference a networkconf UUID are rendered to VLAN
+numbers in the `system_cfg` the device receives, so no UUID reaches the
+device. PoE mode was not rendered for the emulated USW-Ultra, which may be
+the emulator rather than the controller. Source: device upgrade.
+
+On 11.0.104 `device.serial` is `varchar(12)` in the Postgres schema, so a
+device reporting a longer serial cannot be stored. Emulated devices must use
+serials of 12 characters or fewer.
+
+Not yet checked: whether lists
 such as zone `network_ids` keep their order across the upgrade (needs the
 fixture, which has a before).
 
