@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"net/http"
 	"slices"
 	"sort"
 	"testing"
@@ -53,7 +54,14 @@ func migrateToZoneBasedFirewall(ctx context.Context, t *testing.T, s *controller
 	if status == 0 {
 		t.Fatalf("zone-based firewall migration: transport error: %v", err)
 	}
-	if status >= 300 {
+	// Network 11 creates every site on the zone-based firewall and drops the
+	// migrate route: on 11.0.104 the POST is a plain 404 from the servlet
+	// container, not an API error, and a fresh site already lists all six
+	// zones. The zone check below still has to pass, so a 404 that also
+	// leaves no zones fails there.
+	if status == http.StatusNotFound {
+		t.Logf("zone-based firewall migration: no migrate route (HTTP 404); expecting a site that is already zone-based")
+	} else if status >= 300 {
 		t.Fatalf("zone-based firewall migration: POST returned HTTP %d (want 204)", status)
 	}
 
