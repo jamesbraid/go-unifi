@@ -360,8 +360,12 @@ func TestIntegrationWireGuardPeerWriteContract(t *testing.T) {
 	omittedDoc := clone(stored)
 	delete(omittedDoc, "name")
 	omittedDoc["_id"] = id
-	if _, st, err := s.PutJSON(ctx, batchPath, []any{omittedDoc}); st/100 != 2 {
-		t.Errorf("a full-array PUT omitting name was rejected (HTTP %d, %v)", st, err)
+	// 10.6 takes the peer without its name; 11.0.104 answers HTTP 500 with
+	// a body that is not JSON, so on 11 a batch PUT must carry name.
+	wantOmit := forRelease(ctx, t, s, c.Site, 200, 500)
+	if _, st, err := s.PutJSON(ctx, batchPath, []any{omittedDoc}); !statusAsMeasured(st, wantOmit) {
+		t.Errorf("a full-array PUT omitting name answered HTTP %d (%v), measured HTTP %d on this release",
+			st, err, wantOmit)
 	}
 	omittedName := read()["name"]
 

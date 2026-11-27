@@ -294,31 +294,31 @@
     "dynamicdns": {
       "host_name": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-REJECTED"
+        "omit": "OMIT-KEEPS"
       },
       "interface": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-REJECTED"
+        "omit": "OMIT-KEEPS"
       },
       "login": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-REJECTED"
+        "omit": "OMIT-KEEPS"
       },
       "options": {
         "empty": "EMPTY-REPLACED-[]",
-        "omit": "OMIT-REPLACED-[]"
+        "omit": "OMIT-REPLACED-[opt1=val1]"
       },
       "server": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-REJECTED"
+        "empty": "EMPTY-CLEARS",
+        "omit": "OMIT-KEEPS"
       },
       "service": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-REJECTED"
+        "omit": "OMIT-KEEPS"
       },
       "x_password": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-REJECTED"
+        "omit": "OMIT-KEEPS"
       }
     },
     "firewallgroup": {
@@ -795,8 +795,8 @@
     "DynamicDNS": {
       "create_verb": "POST",
       "create_path": "api/s/{site}/rest/dynamicdns",
-      "update_verb": "",
-      "update_path": "",
+      "update_verb": "PUT",
+      "update_path": "api/s/{site}/rest/dynamicdns/{id}",
       "required_on_create_when": {
         "service=custom": [
           "server"

@@ -107,6 +107,10 @@ type simpleV1Spec struct {
 	seed       func(unique string) map[string]any
 	rename     string // a field safe to flip to prove the update path; "" picks a bare round-trip PUT instead
 	empties    []simpleV1Field
+	// writable turns a stored document into the body the client writes
+	// back, for a collection whose read shape differs from what it accepts.
+	// Nil writes the stored document as read.
+	writable func(stored map[string]any) map[string]any
 }
 
 // measureSimpleV1Contract runs the create/re-read/round-trip/required/
@@ -181,9 +185,15 @@ func measureSimpleV1Contract(
 		t.Errorf("GET %s answered HTTP %d (%v); the generated list reads that path", path, listStatus, err)
 	}
 
+	// Writes start from what the client would send, not the read shape.
+	writeBase := clone(stored)
+	if spec.writable != nil {
+		writeBase = spec.writable(writeBase)
+	}
+
 	updateVerb, updatePath := "", ""
 	if spec.rename != "" {
-		renamed := clone(stored)
+		renamed := clone(writeBase)
 		renamed[spec.rename] = fmt.Sprintf("%v-renamed", stored[spec.rename])
 		after, putStatus, err := s.PutJSON(ctx, path+"/"+id, renamed)
 		switch {
@@ -196,9 +206,9 @@ func measureSimpleV1Contract(
 		default:
 			updateVerb, updatePath = "PUT", "api/s/{site}/rest/"+spec.collection+"/{id}"
 		}
-		s.PutJSON(ctx, path+"/"+id, clone(stored)) //nolint:errcheck // restore
+		s.PutJSON(ctx, path+"/"+id, clone(writeBase)) //nolint:errcheck // restore
 	} else {
-		after, putStatus, err := s.PutJSON(ctx, path+"/"+id, clone(stored))
+		after, putStatus, err := s.PutJSON(ctx, path+"/"+id, clone(writeBase))
 		if putStatus/100 == 2 {
 			updateVerb, updatePath = "PUT", "api/s/{site}/rest/"+spec.collection+"/{id}"
 		} else {
@@ -227,7 +237,7 @@ func measureSimpleV1Contract(
 	}
 	measured := map[string]behavior.EmptySemantics{}
 	for _, f := range spec.empties {
-		measured[f.wire] = storedEmptySemantics(t, f.wire, f.blank, nil, stored, put, read)
+		measured[f.wire] = storedEmptySemantics(t, f.wire, f.blank, nil, writeBase, put, read)
 	}
 
 	contract := behavior.WriteContract{

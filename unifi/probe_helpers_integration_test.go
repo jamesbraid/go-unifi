@@ -5,6 +5,9 @@ package unifi
 
 import (
 	"context"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
@@ -167,18 +170,7 @@ func wlanBase(name string, deps probeDeps) map[string]any {
 // zone POST on a pre-11 site; see seedFirewallZone.
 func hotspotZoneID(ctx context.Context, t *testing.T, s *controllertest.Session, site string) string {
 	t.Helper()
-	body, status, err := s.GetJSON(ctx, "/v2/api/site/"+site+"/firewall/zone")
-	if err != nil || status != 200 {
-		return ""
-	}
-	items, _ := body.([]any)
-	for _, it := range items {
-		if m, _ := it.(map[string]any); m["zone_key"] == "hotspot" {
-			id, _ := m["_id"].(string)
-			return id
-		}
-	}
-	return ""
+	return zoneIDByKey(ctx, t, s, site, "hotspot")
 }
 
 // asGuest names the hotspot zone on a purpose=guest seed that names no zone,
@@ -191,4 +183,56 @@ func asGuest(seed map[string]any, hotspotZone string) {
 	if _, named := seed["firewall_zone_id"]; !named {
 		seed["firewall_zone_id"] = hotspotZone
 	}
+}
+
+// forRelease returns floor on the floor release (schemas/FLOOR_VERSION) and
+// captured on the captured release (schemas/VERSION), for an assertion
+// whose measured answer differs between them. Any other release fails: an
+// expectation nobody measured is not one to assert.
+//
+// Each value stays strict. This picks which measured outcome to hold the
+// controller to; it never accepts either.
+func forRelease[T any](ctx context.Context, t *testing.T, s *controllertest.Session, site string, floor, captured T) T {
+	t.Helper()
+	root, capturedVersion := capturedBehaviorVersion(t)
+	running := runningControllerVersion(ctx, t, s, site)
+	if running == capturedVersion {
+		return captured
+	}
+	raw, _ := os.ReadFile(filepath.Join(root, "schemas", "FLOOR_VERSION"))
+	if running == strings.TrimSpace(string(raw)) {
+		return floor
+	}
+	t.Fatalf("no measured expectation for UniFi Network %s: the captured release is %s and the floor %q",
+		running, capturedVersion, strings.TrimSpace(string(raw)))
+	return captured
+}
+
+// statusAsMeasured reports whether an HTTP status is the measured outcome:
+// any 2xx when the measurement was a success (200), the exact status when it
+// was a failure.
+func statusAsMeasured(got, want int) bool {
+	if want/100 == 2 {
+		return got/100 == 2
+	}
+	return got == want
+}
+
+// zoneIDByKey returns the id of the site's built-in zone with zone_key key,
+// or "" on a site that has none. It reads the zone collection, so on a pre-11
+// site it must not run before a test's own first zone POST.
+func zoneIDByKey(ctx context.Context, t *testing.T, s *controllertest.Session, site, key string) string {
+	t.Helper()
+	body, status, err := s.GetJSON(ctx, "/v2/api/site/"+site+"/firewall/zone")
+	if err != nil || status != 200 {
+		return ""
+	}
+	items, _ := body.([]any)
+	for _, it := range items {
+		if m, _ := it.(map[string]any); m["zone_key"] == key {
+			id, _ := m["_id"].(string)
+			return id
+		}
+	}
+	return ""
 }

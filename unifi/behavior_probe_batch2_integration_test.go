@@ -4,6 +4,7 @@
 package unifi
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -158,6 +159,14 @@ func TestIntegrationDynamicDNSWriteContract(t *testing.T) {
 			{"x_password", ""},
 			{"server", ""},
 			{"options", []any{}},
+		},
+		// 11.0.104 reads options back as a string ("[a, b]") and refuses
+		// that string on a write; the client decodes it and sends the list.
+		writable: func(doc map[string]any) map[string]any {
+			if raw, err := json.Marshal(doc["options"]); err == nil {
+				doc["options"] = dynamicDNSOptionsFromRaw(raw)
+			}
+			return doc
 		},
 	}
 	contract, dropped, measured := measureSimpleV1Contract(ctx, t, s, c.Site, spec)

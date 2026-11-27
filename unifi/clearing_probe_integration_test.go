@@ -389,11 +389,11 @@ func clearingProbeResources(t *testing.T, ctx context.Context, s *controllertest
 				"name": "bare-net", "purpose": PurposeCorporate, "enabled": true,
 				"ip_subnet": "10.94.11.1/24", "vlan_enabled": true, "vlan": 941,
 			},
-			nonDefault: map[string]any{
+			nonDefault: withZone(map[string]any{
 				"setting_preference":      "auto",
 				"ipv6_setting_preference": "auto",
 				"networkgroup":            "LAN2",
-			},
+			}, zoneIDByKey(ctx, t, s, site, "dmz")),
 		},
 		{
 			path: "portconf",
@@ -511,4 +511,17 @@ func firstObjectID(ctx context.Context, t *testing.T, s *controllertest.Session,
 	}
 	t.Fatalf("no %s objects on this site", collection)
 	return ""
+}
+
+// withZone adds a firewall_zone_id other than the default to a network's
+// non-default values. From Network 11 every network carries a zone, and a
+// new one lands in Internal, so the seed's zone is the default and only a
+// move to another zone (DMZ here) tells a preserved value from a reset. A
+// site without zones, as before 11, gets nothing added: its networks carry
+// no zone to probe.
+func withZone(nonDefault map[string]any, zone string) map[string]any {
+	if zone != "" {
+		nonDefault["firewall_zone_id"] = zone
+	}
+	return nonDefault
 }

@@ -18,6 +18,11 @@ type rejectedCreateProbe struct {
 	path     string // absolute request path, built per site below
 	marker   string // wire field carrying the probe's identifying value
 	payload  func(name string, deps probeDeps) map[string]any
+	// acceptedOnCaptured marks a probe whose body the captured release
+	// takes. Its rejection was a pre-11 behaviour: Network 11 creates every
+	// site zone-based, hotspot zone included, so the zone create the floor
+	// refuses and stores anyway succeeds outright on 11.0.104.
+	acceptedOnCaptured bool
 }
 
 // One probe per rejection class the suite has met, because the classes
@@ -36,9 +41,10 @@ type rejectedCreateProbe struct {
 func rejectedCreateProbes(site string) []rejectedCreateProbe {
 	return []rejectedCreateProbe{
 		{
-			resource: "FirewallZone",
-			path:     "/v2/api/site/" + site + "/firewall/zone",
-			marker:   "name",
+			resource:           "FirewallZone",
+			path:               "/v2/api/site/" + site + "/firewall/zone",
+			marker:             "name",
+			acceptedOnCaptured: true,
 			payload: func(name string, deps probeDeps) map[string]any {
 				return map[string]any{"name": name, "network_ids": []string{}}
 			},
@@ -97,12 +103,22 @@ func TestIntegrationRejectedCreatePersistence(t *testing.T) {
 			// The response body names the rejection (api.err.*); a non-JSON
 			// body is itself half the 500-class finding.
 			t.Logf("POST %s -> HTTP %d: %v %v", probe.path, status, body, err)
+			wantAccepted := forRelease(ctx, t, s, c.Site, false, probe.acceptedOnCaptured)
 			if status/100 == 2 {
-				t.Errorf("the payload was accepted (HTTP %d); it no longer measures a rejected create, "+
-					"so this probe needs a body the controller still refuses", status)
 				if id := objectID(firstData(t, body)); id != "" {
 					s.DeleteJSON(ctx, probe.path+"/"+id) //nolint:errcheck
 				}
+				if !wantAccepted {
+					t.Errorf("the payload was accepted (HTTP %d); it no longer measures a rejected create, "+
+						"so this probe needs a body the controller still refuses", status)
+					return
+				}
+				t.Logf("accepted (HTTP %d), as measured on this release: there is no rejected create here to "+
+					"measure", status)
+				return
+			}
+			if wantAccepted {
+				t.Errorf("the payload was refused (HTTP %d), but this release was measured accepting it", status)
 				return
 			}
 

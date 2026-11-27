@@ -420,13 +420,16 @@ func TestIntegrationPortProfileWriteContract(t *testing.T) {
 		}
 	}
 
-	// A literally empty body creates fine -- the strongest form of "nothing
-	// is required", checked directly rather than only inferred from the
-	// field-by-field sweep below.
-	if status, body, _ := post(map[string]any{}); status/100 != 2 {
-		t.Errorf("a completely empty PortProfile body was rejected (HTTP %d): %v", status, body)
+	// A literally empty body: the strongest form of "nothing is required",
+	// checked directly rather than only inferred from the field-by-field
+	// sweep below. 10.6 creates it; 11.0.104 answers HTTP 500 with no body,
+	// although every field the sweep removes on its own is still optional.
+	wantEmpty := forRelease(ctx, t, s, c.Site, 200, 500)
+	if status, body, _ := post(map[string]any{}); !statusAsMeasured(status, wantEmpty) {
+		t.Errorf("a completely empty PortProfile body answered HTTP %d, measured HTTP %d on this release: %v",
+			status, wantEmpty, body)
 	} else {
-		t.Logf("an empty PortProfile body ({}) creates fine (HTTP %d) -- no field is required", status)
+		t.Logf("an empty PortProfile body ({}) answers HTTP %d, as measured for this release", status)
 	}
 
 	unknownKeyObserve(ctx, t, s, path, base("portprofile-unknown-key"))

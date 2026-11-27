@@ -106,9 +106,12 @@ func runningControllerVersion(ctx context.Context, t *testing.T, s *controllerte
 // the version the booted controller reports. Recording against a controller
 // the capture does not name files the measurement under the wrong build, so
 // that is refused in one place rather than restated in each probe.
-func behaviorGate(ctx context.Context, t *testing.T, s *controllertest.Session, site string) (root, captured, running string) {
+//
+// The release a probe records for is the running one, whichever artifact
+// that selects, so the second result is the running version too.
+func behaviorGate(ctx context.Context, t *testing.T, s *controllertest.Session, site string) (root, recordAs, running string) {
 	t.Helper()
-	root, captured = capturedBehaviorVersion(t)
+	root, _ = capturedBehaviorVersion(t)
 	running = runningControllerVersion(ctx, t, s, site)
 	// One artifact per release: the captured release's, or the floor's.
 	// A controller that is neither has nothing to compare against, and
@@ -3260,12 +3263,18 @@ func portForwardRequiredOnCreate(
 	s.DeleteJSON(ctx, path+"/"+id) //nolint:errcheck
 	delete(empty, "_id")
 	delete(empty, "site_id")
-	if len(empty) != 0 {
-		t.Errorf("a port forward create carrying {} stored %v besides its id; the controller is "+
-			"filling in defaults this probe has not measured", empty)
+	// 10.6 stores the bare id. 11.0.104 also writes three flags out as
+	// false, defaults a caller that sends nothing gets either way.
+	site := strings.Split(path, "/")[3] // path is /api/s/<site>/rest/portforward
+	want := forRelease(ctx, t, s, site, map[string]any{}, map[string]any{
+		"enabled": false, "log": false, "src_limiting_enabled": false,
+	})
+	if !jsonEqual(empty, want) {
+		t.Errorf("a port forward create carrying {} stored %v besides its id, measured %v on this "+
+			"release; the controller's defaults moved", empty, want)
 	}
-	t.Logf("LOUD: a port forward create carrying {} is accepted (HTTP %d) and stores a document with "+
-		"an id and nothing else. Nothing is required on create.", status)
+	t.Logf("a port forward create carrying {} is accepted (HTTP %d) and stores %v besides its id, as "+
+		"measured. Nothing is required on create.", status, empty)
 	return required
 }
 
