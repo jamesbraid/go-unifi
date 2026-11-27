@@ -35,60 +35,21 @@ var networkEncoderPresenceAllowlistTODOs = []string{
 	// which actually forwards multicast, might.
 	"igmp_proxy_downstream_networkconf_ids",
 
-	// probe 2026-08 (10.4.57 sim controller): PERSISTED, all three. Wiring
-	// them into marshalSiteVPN is a separate change; until then they stay
-	// here so the coverage test keeps passing, and this comment -- not the
-	// entry's presence -- is the record of what was measured.
-	//
-	// The earlier "REJECTED, api.err.UnrecognizedLocalIp" recorded against
-	// these was never a verdict about the fields. It described the probe's
-	// own ipsec_local_ip: a literal 198.51.100.5 the site did not own. The
-	// controller's rule is set membership, and the set is built from site
-	// configuration -- the addresses of enabled corporate/guest networks and
-	// the wan_ip of every enabled STATIC WAN. Giving the site a static WAN
-	// and using its stored wan_ip cleared it, and all three fields came back
-	// from a re-read of the stored document.
-	//
-	// Two things this rules out, both measured rather than assumed
-	// (TestIntegrationGatewayIPSecLocalIP):
-	//   - Hardware is not the gate. An adopted UXGENT reports no wan1..wan9
-	//     sub-document at all, so the device arm of the check contributes
-	//     nothing; the ungated probe clears the rule with no device present.
-	//   - A WAN network is not enough on its own. Adopting a gateway seeds a
-	//     DHCP "Internet 1" WAN, and a DHCP WAN has no wan_ip to contribute --
-	//     the rule wants a static one.
-	"ipsec_tunnel_ip",
-	"ipsec_tunnel_ip_enabled",
-	"remote_vpn_dynamic_subnets_enabled",
-
-	// probe 2026-08 (10.6.101 sim controller): STRIPPED, all twelve. Added
-	// by that release's regeneration and measured the same day: the
-	// controller accepts a create carrying each one and the field is absent
-	// from the stored document, so emitting them would write keys nothing
-	// reads back.
-	//
-	// Every one belongs to a gateway feature -- a WiFi-uplink WAN, PPPoE,
-	// SD-WAN underlay, the local subnets a site-to-site tunnel exposes,
-	// OpenVPN compression -- which puts them in the same class as
-	// igmp_proxy_downstream_networkconf_ids above: measured on a controller
-	// with no gateway to configure. Real hardware may persist them, and
-	// re-probing is how that would be found, not reasoning about it.
+	// probe 2026-11 (11.0.104 seeded UniFi OS, no gateway): REJECTED with
+	// api.err.WifiTetheringNotSupported. 10.6.101's simulator accepted the
+	// create and stored none of them. Both are verdicts about a controller
+	// with no WiFi-capable gateway; real hardware may take them.
 	"is_wifi_tethering",
-	"local_vpn_networkconf_ids",
-	"local_vpn_subnets",
-	"local_vpn_subnets_mode",
-	"openvpn_compression_disabled",
-	"sdwan_underlay",
 	"uplink_band",
 	"uplink_identity",
 	"uplink_security",
 	"uplink_ssid",
-	"wan_pppoe_rfc4638_enabled",
 	"x_uplink_password",
 
-	// Added by the 11.0.104 capture: the IPv4-over-IPv6 (IPIP) WAN. Not yet
-	// probed on 11.0.104; see the ipip candidates in
-	// network_field_candidates_test.go.
+	// Added by the 11.0.104 capture: the IPv4-over-IPv6 (IPIP) WAN. probe
+	// 2026-11 (11.0.104 seeded UniFi OS, no gateway): REJECTED with
+	// api.err.IpipNotSupportedByGateway, so only a gateway that supports the
+	// tunnel can say whether the fields persist.
 	"wan_ipip_ipv6_gateway",
 	"wan_ipip_ipv6_identifier",
 	"wan_ipip_username",

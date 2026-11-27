@@ -544,3 +544,55 @@ func logDeviceWANSlots(ctx context.Context, t *testing.T, s *controllertest.Sess
 			mac, device["model"], device["type"], device["state"], strings.Join(slots, " "))
 	}
 }
+
+// probeTunnelIP is the route-based site-vpn tunnel address the probe uses. It
+// has to miss every other subnet in play at once: the probe's own scratch
+// networks (10.99.x/24), the site LAN (192.168.x), remote_vpn_subnets
+// (192.0.2.0/24) and the seeded probe WAN (203.0.113.0/24). A /30 in the
+// RFC1918 172.16/12 block collides with none of them.
+const probeTunnelIP = "172.31.99.1/30"
+
+// siteVPNBasePrereq is the minimum realistic IPsec site-vpn payload the
+// simulated 10.x controller accepts; a bare vpn_type + one advanced field
+// gets api.err.Invalid with no further detail. Peer addressing, a
+// "customized" profile with explicit phase 1/2 parameters, a PSK, and a
+// remote subnet round out a config the controller will actually persist.
+// ipsec_local_ip / ipsec_dynamic_routing are deliberately not here; they are
+// route-based-only and mergeRouteBasedPrereq layers them (plus each
+// candidate's own gating fields) on top via extra.
+//
+// ipsec_interface is "@wanif" rather than a literal: the probe seeds its own
+// static WAN and substitutes the slot it landed in (see ensureStaticWAN in
+// network_field_probe_integration_test.go).
+var siteVPNBasePrereq = map[string]any{
+	"vpn_type":               "ipsec-vpn",
+	"ipsec_interface":        "@wanif",
+	"ipsec_peer_ip":          "203.0.113.9",
+	"ipsec_key_exchange":     "ikev2",
+	"x_ipsec_pre_shared_key": "s3cret-psk",
+	"ipsec_profile":          "customized",
+	"ipsec_encryption":       "aes256",
+	"ipsec_hash":             "sha256",
+	"ipsec_dh_group":         14,
+	"ipsec_esp_encryption":   "aes256",
+	"ipsec_esp_hash":         "sha256",
+	"ipsec_esp_dh_group":     14,
+	"remote_vpn_subnets":     []string{"192.0.2.0/24"},
+}
+
+// mergeRouteBasedPrereq is siteVPNBasePrereq in route-based / dynamic-routing
+// mode, which requires a real (non-"any") ipsec_local_ip. The controller
+// further requires that address be one it recognizes as local to the site
+// (api.err.UnrecognizedLocalIp). An earlier pass used a literal 198.51.100.5,
+// which is in no such set, and recorded the resulting rejection as the
+// candidates' verdict -- a non-result, not a measurement. "@wanlocalip" is
+// substituted by the probe with the wan_ip of a static WAN it seeds first
+// (ensureStaticWAN); ipsec_separate_ikev2_networks is pinned false because
+// dynamic routing and separate IKEv2 child SAs are mutually exclusive.
+func mergeRouteBasedPrereq(extra map[string]any) map[string]any {
+	return mergePrereq(siteVPNBasePrereq, mergePrereq(map[string]any{
+		"ipsec_local_ip":                "@wanlocalip",
+		"ipsec_dynamic_routing":         true,
+		"ipsec_separate_ikev2_networks": false,
+	}, extra))
+}

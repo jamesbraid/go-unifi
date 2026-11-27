@@ -223,6 +223,8 @@ var networkWANFields = slices.Concat(networkCommonFields, []string{
 	"mss_clamp", "mss_clamp_mss", "mss_clamp_ipv6", "mss_clamp_mss_ipv6",
 	"upnp_enabled", "upnp_wan_interface", "upnp_nat_pmp_enabled", "upnp_secure_mode",
 	"wan_load_balance_type", "wan_load_balance_weight", "wan_failover_priority",
+	// Measured PERSISTED on 11.0.104; the 10.6.101 simulator stripped both.
+	"wan_pppoe_rfc4638_enabled", "sdwan_underlay",
 	"igmp_proxy_for", "igmp_proxy_upstream",
 	"report_wan_event", "wan_ip_aliases", "wan_dhcp_options",
 	"wan_provider_capabilities",
@@ -249,6 +251,14 @@ var networkSiteVPNFields = slices.Concat(networkCommonFields, []string{
 
 	"ipsec_pfs", "ipsec_dynamic_routing",
 	"remote_vpn_subnets", "remote_site_subnets", "route_distance",
+
+	// Route-based tunnel addressing and the local side of the tunnel.
+	// Measured PERSISTED on 11.0.104 (seeded UniFi OS, no gateway); the
+	// three ipsec_tunnel/dynamic-subnet fields also on 10.4.57 with a static
+	// WAN. 10.6.101's simulator stripped the local_vpn ones, so on such a
+	// controller they are sent and dropped.
+	"ipsec_tunnel_ip", "ipsec_tunnel_ip_enabled", "remote_vpn_dynamic_subnets_enabled",
+	"local_vpn_subnets_mode", "local_vpn_subnets", "local_vpn_networkconf_ids",
 })
 
 // networkVPNClientFields is what a VPN client (WireGuard client) network
@@ -290,6 +300,8 @@ var networkUserVPNFields = slices.Concat(networkCommonFields, []string{
 	// OpenVPN server
 	"openvpn_interface", "openvpn_local_wan_ip", "openvpn_mode",
 	"openvpn_encryption_cipher", "vpn_protocol",
+	// Measured PERSISTED on 11.0.104; the 10.6.101 simulator stripped it.
+	"openvpn_compression_disabled",
 	"x_server_crt", "x_server_key", "x_dh_key",
 	"x_shared_client_key", "x_shared_client_crt",
 	"x_auth_key", "x_ca_crt", "x_ca_key",
