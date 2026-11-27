@@ -22,8 +22,8 @@ type Account struct {
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
 	FilterIDs        []string `json:"filter_ids,omitempty"`
-	IP               string   `json:"ip,omitempty"`   // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
-	Name             string   `json:"name,omitempty"` // ^[^"' ]+$
+	IP               string   `json:"ip,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
+	Name             string   `json:"name"`         // ^[^"' ]+$
 	NetworkID        string   `json:"networkconf_id,omitempty"`
 	Password         string   `json:"x_password,omitempty"`
 	TunnelConfigType string   `json:"tunnel_config_type,omitempty"` // vpn|802.1x|custom

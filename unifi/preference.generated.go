@@ -135,12 +135,7 @@ var PreferenceOwnedFields = map[string][]Preference{
 	},
 	"SettingSuperMgmt": {
 		{Mode: "data_retention_setting_preference", Owns: []string{
-			"data_retention_time_in_hours_for_5minutes_scale",
-			"data_retention_time_in_hours_for_hourly_scale",
 			"data_retention_time_in_hours_for_others",
-		}, UOSExcludes: []string{
-			"data_retention_time_in_hours_for_5minutes_scale",
-			"data_retention_time_in_hours_for_hourly_scale",
 		}},
 	},
 	"SettingUsg": {

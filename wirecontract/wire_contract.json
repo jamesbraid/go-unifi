@@ -4,7 +4,7 @@
     "controller_version": "11.0.104",
     "controller_build": "v11.0.104+atag-11.0.104-37279",
     "capture_sha256": "c9b1eaa07c66f7839d05dd7abd05e627edac6aa0a7a4bdb6dfbf59f96b58032e",
-    "behavior_controller_version": "10.6.101"
+    "behavior_controller_version": "11.0.104"
   },
   "types": {
     "unifi.APGroup": {
@@ -133,7 +133,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "networkconf_id",
@@ -1441,7 +1441,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "signed",
@@ -4990,7 +4990,7 @@
           "wire": "action",
           "go_name": "Action",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "dst_address",
@@ -5092,7 +5092,7 @@
           "wire": "ruleset",
           "go_name": "Ruleset",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "setting_preference",
@@ -5499,7 +5499,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "network_access_asra",
@@ -5665,7 +5665,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         }
       ]
     },
@@ -5719,7 +5719,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         }
       ]
     },
@@ -5763,7 +5763,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "size",
@@ -5813,7 +5813,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "status",
@@ -5935,7 +5935,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "oid",
@@ -5961,7 +5961,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "url",
@@ -6020,7 +6020,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "note",
@@ -6145,7 +6145,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "payment_fields_address_enabled",
@@ -8913,7 +8913,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "op_mode",
@@ -9433,7 +9433,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "tls_enabled",
@@ -25408,7 +25408,10 @@
         "create_verb": "POST",
         "create_path": "api/s/{site}/rest/account",
         "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/account/{id}"
+        "update_path": "api/s/{site}/rest/account/{id}",
+        "required_on_create": [
+          "name"
+        ]
       }
     },
     "unifi.BGPConfig": {
@@ -25430,18 +25433,12 @@
       }
     },
     "unifi.ChannelPlan": {
-      "discarded": [],
-      "empty": {
-        "date": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        }
-      },
       "writes": {
-        "create_verb": "POST",
-        "create_path": "api/s/{site}/rest/channelplan",
-        "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/channelplan/{id}"
+        "not_served": "known-good create refused: HTTP 500 no reason given",
+        "create_verb": "",
+        "create_path": "",
+        "update_verb": "",
+        "update_path": ""
       }
     },
     "unifi.Client": {
@@ -25540,6 +25537,7 @@
         "update_verb": "PUT",
         "update_path": "api/s/{site}/rest/dhcpoption/{id}",
         "required_on_create": [
+          "name",
           "type"
         ]
       }
@@ -25590,14 +25588,6 @@
           "record_type",
           "value"
         ]
-      }
-    },
-    "unifi.Dashboard": {
-      "empty": {
-        "layout_preference": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        }
       }
     },
     "unifi.Device": {
@@ -25682,7 +25672,7 @@
       }
     },
     "unifi.DeviceTag": {
-      "uos_writes": {
+      "writes": {
         "create_verb": "POST",
         "create_path": "v2/api/site/{site}/device-tags",
         "update_verb": "",
@@ -25693,65 +25683,21 @@
       }
     },
     "unifi.DpiApp": {
-      "discarded": [],
-      "empty": {
-        "apps": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "blocked": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "cats": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "log": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "name": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "qos_rate_max_down": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "qos_rate_max_up": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        }
-      },
       "writes": {
-        "create_verb": "POST",
-        "create_path": "api/s/{site}/rest/dpiapp",
-        "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/dpiapp/{id}"
+        "not_served": "known-good create answered HTTP 200 with no _id and stored nothing",
+        "create_verb": "",
+        "create_path": "",
+        "update_verb": "",
+        "update_path": ""
       }
     },
     "unifi.DpiGroup": {
-      "discarded": [],
-      "empty": {
-        "dpiapp_ids": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "enabled": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "name": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        }
-      },
       "writes": {
-        "create_verb": "POST",
-        "create_path": "api/s/{site}/rest/dpigroup",
-        "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/dpigroup/{id}"
+        "not_served": "known-good create refused: HTTP 400 api.err.InvalidValue",
+        "create_verb": "",
+        "create_path": "",
+        "update_verb": "",
+        "update_path": ""
       }
     },
     "unifi.DynamicDNS": {
@@ -25759,38 +25705,38 @@
       "empty": {
         "host_name": {
           "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
+          "omit": "OMIT-REJECTED"
         },
         "interface": {
           "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
+          "omit": "OMIT-REJECTED"
         },
         "login": {
           "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
+          "omit": "OMIT-REJECTED"
         },
         "options": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
+          "empty": "EMPTY-REPLACED-[]",
+          "omit": "OMIT-REPLACED-[]"
         },
         "server": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
+          "empty": "EMPTY-REJECTED",
+          "omit": "OMIT-REJECTED"
         },
         "service": {
           "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
+          "omit": "OMIT-REJECTED"
         },
         "x_password": {
           "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
+          "omit": "OMIT-REJECTED"
         }
       },
       "writes": {
         "create_verb": "POST",
         "create_path": "api/s/{site}/rest/dynamicdns",
-        "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/dynamicdns/{id}",
+        "update_verb": "",
+        "update_path": "",
         "required_on_create_when": {
           "service=custom": [
             "server"
@@ -27286,47 +27232,21 @@
       }
     },
     "unifi.FirewallRule": {
-      "discarded": [],
-      "empty": {
-        "dst_port": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "name": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "src_address": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        }
-      },
       "ownership": {
         "setting_preference": [
           "state_established",
           "state_related"
         ]
       },
-      "uos_pins": {
-        "setting_preference": []
-      },
       "writes": {
-        "create_verb": "POST",
-        "create_path": "api/s/{site}/rest/firewallrule",
-        "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/firewallrule/{id}",
-        "required_on_create": [
-          "action",
-          "rule_index",
-          "ruleset"
-        ]
+        "not_served": "known-good create answered HTTP 200 with no _id and stored nothing",
+        "create_verb": "",
+        "create_path": "",
+        "update_verb": "",
+        "update_path": ""
       }
     },
     "unifi.FirewallZone": {
-      "rejected_creates": {
-        "status": 404,
-        "stored": true
-      },
       "writes": {
         "create_verb": "POST",
         "create_path": "v2/api/site/{site}/firewall/zone",
@@ -27374,7 +27294,10 @@
         "create_verb": "POST",
         "create_path": "api/s/{site}/rest/hotspot2conf",
         "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/hotspot2conf/{id}"
+        "update_path": "api/s/{site}/rest/hotspot2conf/{id}",
+        "required_on_create": [
+          "name"
+        ]
       }
     },
     "unifi.HotspotOp": {
@@ -27397,32 +27320,27 @@
         "create_verb": "POST",
         "create_path": "api/s/{site}/rest/hotspotop",
         "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/hotspotop/{id}"
+        "update_path": "api/s/{site}/rest/hotspotop/{id}",
+        "required_on_create": [
+          "name"
+        ]
       }
     },
     "unifi.HotspotPackage": {
-      "coercions": {},
-      "discarded": [],
-      "empty": {
-        "charged_as": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "currency": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "name": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
+      "coercions": {
+        "trial_reset": {
+          "wrote": "24",
+          "stored": "24"
         }
       },
+      "discarded": [],
       "writes": {
         "create_verb": "POST",
         "create_path": "api/s/{site}/rest/hotspotpackage",
         "update_verb": "PUT",
         "update_path": "api/s/{site}/rest/hotspotpackage/{id}",
         "required_on_create": [
+          "name",
           "trial_duration_minutes"
         ]
       }
@@ -27468,9 +27386,6 @@
       "replays": {
         "create": "REJECTED-400"
       },
-      "uos_pins": {
-        "setting_preference": []
-      },
       "writes": {
         "create_verb": "POST",
         "create_path": "v2/api/site/{site}/nat",
@@ -27494,80 +27409,6 @@
         "igmp_snooping",
         "upnp_lan_enabled"
       ],
-      "empty": {
-        "dhcpd_boot_filename": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "dhcpd_boot_server": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "dhcpd_dns_1": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "dhcpd_dns_3": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "dhcpd_gateway": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "dhcpd_ip_1": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-REJECTED"
-        },
-        "dhcpd_mac_1": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-CLEARS"
-        },
-        "dhcpd_ntp_1": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "dhcpd_start": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "dhcpd_stop": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "domain_name": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "external_id": {
-          "empty": "EMPTY-IGNORED",
-          "omit": "OMIT-KEEPS"
-        },
-        "ip_subnet": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "ipv6_setting_preference": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "mac_override": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "name": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "networkgroup": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-REPLACED-default"
-        },
-        "setting_preference": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        }
-      },
       "ownership": {
         "ipv6_setting_preference": [
           "dhcpdv6_dns_auto",
@@ -27600,12 +27441,6 @@
       "replays": {
         "create": "REJECTED-400",
         "update": "IDEMPOTENT"
-      },
-      "uos_pins": {
-        "ipv6_setting_preference": [],
-        "setting_preference": [],
-        "wan_dns_preference": [],
-        "wan_ipv6_dns_preference": []
       },
       "writes": {
         "create_verb": "POST",
@@ -27645,7 +27480,9 @@
             "wireguard_client_peer_public_key",
             "x_wireguard_private_key"
           ],
-          "purpose=wan": []
+          "purpose=wan": [
+            "wan_load_balance_type"
+          ]
         }
       }
     },
@@ -27754,34 +27591,6 @@
         "dot1x_ctrl": {
           "empty": "EMPTY-REJECTED",
           "omit": "OMIT-KEEPS"
-        },
-        "forward": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "name": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "native_networkconf_id": {
-          "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-KEEPS"
-        },
-        "op_mode": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "poe_mode": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "setting_preference": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "stormctrl_type": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
         }
       },
       "ownership": {
@@ -27797,14 +27606,14 @@
           "stp_port_mode"
         ]
       },
-      "uos_pins": {
-        "setting_preference": []
-      },
       "writes": {
         "create_verb": "POST",
         "create_path": "api/s/{site}/rest/portconf",
         "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/portconf/{id}"
+        "update_path": "api/s/{site}/rest/portconf/{id}",
+        "required_on_create": [
+          "name"
+        ]
       }
     },
     "unifi.RADIUSProfile": {
@@ -27880,7 +27689,8 @@
           "acct_servers.ip",
           "acct_servers.x_secret",
           "auth_servers.ip",
-          "auth_servers.x_secret"
+          "auth_servers.x_secret",
+          "name"
         ]
       }
     },
@@ -28012,64 +27822,6 @@
       }
     },
     "unifi.WLAN": {
-      "empty": {
-        "ap_group_mode": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "external_id": {
-          "empty": "EMPTY-IGNORED",
-          "omit": "OMIT-KEEPS"
-        },
-        "minrate_setting_preference": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "name": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "networkconf_id": {
-          "empty": "EMPTY-REPLACED-default",
-          "omit": "OMIT-KEEPS"
-        },
-        "pmf_mode": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "security": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "setting_preference": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "usergroup_id": {
-          "empty": "EMPTY-REPLACED-default",
-          "omit": "OMIT-KEEPS"
-        },
-        "wlan_band": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "wpa_enc": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "wpa_mode": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "x_iapp_key": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        },
-        "x_passphrase": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        }
-      },
       "ownership": {
         "minrate_setting_preference": [
           "minrate_na_data_rate_kbps",
@@ -28091,10 +27843,6 @@
       },
       "replays": {
         "create": "DUPLICATES"
-      },
-      "uos_pins": {
-        "minrate_setting_preference": [],
-        "setting_preference": []
       },
       "writes": {
         "create_verb": "POST",
@@ -28129,32 +27877,30 @@
       }
     },
     "unifi.WLANGroup": {
-      "discarded": [],
-      "empty": {
-        "name": {
-          "empty": "EMPTY-REJECTED",
-          "omit": "OMIT-KEEPS"
-        }
-      },
       "writes": {
-        "create_verb": "POST",
-        "create_path": "api/s/{site}/rest/wlangroup",
-        "update_verb": "PUT",
-        "update_path": "api/s/{site}/rest/wlangroup/{id}"
+        "not_served": "known-good create refused: HTTP 400 api.err.InvalidObject",
+        "create_verb": "",
+        "create_path": "",
+        "update_verb": "",
+        "update_path": ""
       }
     },
     "unifi.WireGuardPeer": {
       "empty": {
         "name": {
           "empty": "EMPTY-CLEARS",
-          "omit": "OMIT-CLEARS"
+          "omit": "OMIT-KEEPS"
         }
       },
       "writes": {
         "create_verb": "POST",
         "create_path": "v2/api/site/{site}/wireguard/{network_id}/users/batch",
         "update_verb": "PUT",
-        "update_path": "v2/api/site/{site}/wireguard/{network_id}/users/batch"
+        "update_path": "v2/api/site/{site}/wireguard/{network_id}/users/batch",
+        "required_on_create": [
+          "name",
+          "public_key"
+        ]
       }
     },
     "unifi/settings.Dashboard": {
@@ -28168,9 +27914,6 @@
         "layout_preference": [
           "widgets"
         ]
-      },
-      "uos_pins": {
-        "layout_preference": []
       },
       "writes": {
         "create_verb": "",
@@ -28205,31 +27948,17 @@
           "ntp_server_3",
           "ntp_server_4"
         ]
-      },
-      "uos_pins": {
-        "setting_preference": []
       }
     },
     "unifi/settings.RadioAi": {
       "ownership": {
-        "setting_preference": []
-      },
-      "uos_pins": {
         "setting_preference": []
       }
     },
     "unifi/settings.SuperMgmt": {
       "ownership": {
         "data_retention_setting_preference": [
-          "data_retention_time_in_hours_for_5minutes_scale",
-          "data_retention_time_in_hours_for_hourly_scale",
           "data_retention_time_in_hours_for_others"
-        ]
-      },
-      "uos_pins": {
-        "data_retention_setting_preference": [
-          "data_retention_time_in_hours_for_5minutes_scale",
-          "data_retention_time_in_hours_for_hourly_scale"
         ]
       }
     },
@@ -28254,10 +27983,6 @@
           "udp_other_timeout",
           "udp_stream_timeout"
         ]
-      },
-      "uos_pins": {
-        "dns_verification.setting_preference": [],
-        "timeout_setting_preference": []
       }
     }
   }

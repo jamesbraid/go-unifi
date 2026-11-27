@@ -1,5 +1,5 @@
 {
-  "controller_version": "10.6.101",
+  "controller_version": "11.0.104",
   "ownership": {
     "Device": {
       "port_overrides.setting_preference": []
@@ -69,8 +69,6 @@
     },
     "SettingSuperMgmt": {
       "data_retention_setting_preference": [
-        "data_retention_time_in_hours_for_5minutes_scale",
-        "data_retention_time_in_hours_for_hourly_scale",
         "data_retention_time_in_hours_for_others"
       ]
     },
@@ -114,50 +112,9 @@
       ]
     }
   },
-  "uos_pins": {
-    "FirewallRule": {
-      "setting_preference": []
-    },
-    "Nat": {
-      "setting_preference": []
-    },
-    "Network": {
-      "ipv6_setting_preference": [],
-      "setting_preference": [],
-      "wan_dns_preference": [],
-      "wan_ipv6_dns_preference": []
-    },
-    "PortProfile": {
-      "setting_preference": []
-    },
-    "SettingDashboard": {
-      "layout_preference": []
-    },
-    "SettingNtp": {
-      "setting_preference": []
-    },
-    "SettingRadioAi": {
-      "setting_preference": []
-    },
-    "SettingSuperMgmt": {
-      "data_retention_setting_preference": [
-        "data_retention_time_in_hours_for_5minutes_scale",
-        "data_retention_time_in_hours_for_hourly_scale"
-      ]
-    },
-    "SettingUsg": {
-      "dns_verification.setting_preference": [],
-      "timeout_setting_preference": []
-    },
-    "WLAN": {
-      "minrate_setting_preference": [],
-      "setting_preference": []
-    }
-  },
   "discarded": {
     "APGroup": [],
     "Account": [],
-    "ChannelPlan": [],
     "ClientGroup": [],
     "DHCPOption": [],
     "DNSRecord": [],
@@ -170,11 +127,8 @@
     "DeviceRadioTable": [
       "dfs"
     ],
-    "DpiApp": [],
-    "DpiGroup": [],
     "DynamicDNS": [],
     "FirewallGroup": [],
-    "FirewallRule": [],
     "Hotspot2Conf": [],
     "HotspotOp": [],
     "HotspotPackage": [],
@@ -198,8 +152,7 @@
     "Routing": [],
     "ScheduleTask": [],
     "SpatialRecord": [],
-    "TrafficRoute": [],
-    "WLANGroup": []
+    "TrafficRoute": []
   },
   "empty": {
     "DevicePortOverrides": {
@@ -255,7 +208,7 @@
     "WireGuardPeer": {
       "name": {
         "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-CLEARS"
+        "omit": "OMIT-KEEPS"
       }
     },
     "account": {
@@ -304,18 +257,6 @@
         "omit": "OMIT-CLEARS"
       }
     },
-    "channelplan": {
-      "date": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      }
-    },
-    "dashboard": {
-      "layout_preference": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      }
-    },
     "device": {
       "led_override": {
         "empty": "EMPTY-REJECTED",
@@ -348,78 +289,34 @@
         "omit": "OMIT-KEEPS"
       }
     },
-    "dpiapp": {
-      "apps": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "blocked": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "cats": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "log": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "name": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "qos_rate_max_down": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "qos_rate_max_up": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      }
-    },
-    "dpigroup": {
-      "dpiapp_ids": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "enabled": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "name": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      }
-    },
     "dynamicdns": {
       "host_name": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
+        "omit": "OMIT-REJECTED"
       },
       "interface": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
+        "omit": "OMIT-REJECTED"
       },
       "login": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
+        "omit": "OMIT-REJECTED"
       },
       "options": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
+        "empty": "EMPTY-REPLACED-[]",
+        "omit": "OMIT-REPLACED-[]"
       },
       "server": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
+        "empty": "EMPTY-REJECTED",
+        "omit": "OMIT-REJECTED"
       },
       "service": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
+        "omit": "OMIT-REJECTED"
       },
       "x_password": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
+        "omit": "OMIT-REJECTED"
       }
     },
     "firewallgroup": {
@@ -441,20 +338,6 @@
       },
       "source": {
         "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      }
-    },
-    "firewallrule": {
-      "dst_port": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "name": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "src_address": {
-        "empty": "EMPTY-CLEARS",
         "omit": "OMIT-KEEPS"
       }
     },
@@ -506,20 +389,6 @@
         "omit": "OMIT-KEEPS"
       }
     },
-    "hotspotpackage": {
-      "charged_as": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "currency": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "name": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      }
-    },
     "nat": {
       "description": {
         "empty": "EMPTY-CLEARS",
@@ -540,110 +409,8 @@
         "omit": "OMIT-REJECTED"
       }
     },
-    "networkconf": {
-      "dhcpd_boot_filename": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "dhcpd_boot_server": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "dhcpd_dns_1": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "dhcpd_dns_3": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "dhcpd_gateway": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "dhcpd_ip_1": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-REJECTED"
-      },
-      "dhcpd_mac_1": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-CLEARS"
-      },
-      "dhcpd_ntp_1": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "dhcpd_start": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "dhcpd_stop": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "domain_name": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "external_id": {
-        "empty": "EMPTY-IGNORED",
-        "omit": "OMIT-KEEPS"
-      },
-      "ip_subnet": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "ipv6_setting_preference": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "mac_override": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "name": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "networkgroup": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-REPLACED-default"
-      },
-      "setting_preference": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      }
-    },
     "portconf": {
       "dot1x_ctrl": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "forward": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "name": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "native_networkconf_id": {
-        "empty": "EMPTY-CLEARS",
-        "omit": "OMIT-KEEPS"
-      },
-      "op_mode": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "poe_mode": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "setting_preference": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "stormctrl_type": {
         "empty": "EMPTY-REJECTED",
         "omit": "OMIT-KEEPS"
       }
@@ -857,70 +624,6 @@
         "empty": "EMPTY-REJECTED",
         "omit": "OMIT-KEEPS"
       }
-    },
-    "wlanconf": {
-      "ap_group_mode": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "external_id": {
-        "empty": "EMPTY-IGNORED",
-        "omit": "OMIT-KEEPS"
-      },
-      "minrate_setting_preference": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "name": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "networkconf_id": {
-        "empty": "EMPTY-REPLACED-default",
-        "omit": "OMIT-KEEPS"
-      },
-      "pmf_mode": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "security": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "setting_preference": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "usergroup_id": {
-        "empty": "EMPTY-REPLACED-default",
-        "omit": "OMIT-KEEPS"
-      },
-      "wlan_band": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "wpa_enc": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "wpa_mode": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "x_iapp_key": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      },
-      "x_passphrase": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      }
-    },
-    "wlangroup": {
-      "name": {
-        "empty": "EMPTY-REJECTED",
-        "omit": "OMIT-KEEPS"
-      }
     }
   },
   "empty_when": {
@@ -942,7 +645,12 @@
     }
   },
   "coercions": {
-    "HotspotPackage": {},
+    "HotspotPackage": {
+      "trial_reset": {
+        "wrote": "24",
+        "stored": "24"
+      }
+    },
     "SettingUsg": {}
   },
   "writes": {
@@ -960,7 +668,10 @@
       "create_verb": "POST",
       "create_path": "api/s/{site}/rest/account",
       "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/account/{id}"
+      "update_path": "api/s/{site}/rest/account/{id}",
+      "required_on_create": [
+        "name"
+      ]
     },
     "BGPConfig": {
       "create_verb": "POST",
@@ -973,10 +684,11 @@
       ]
     },
     "ChannelPlan": {
-      "create_verb": "POST",
-      "create_path": "api/s/{site}/rest/channelplan",
-      "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/channelplan/{id}"
+      "not_served": "known-good create refused: HTTP 500 no reason given",
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": ""
     },
     "Client": {
       "create_verb": "POST",
@@ -1019,6 +731,7 @@
       "update_verb": "PUT",
       "update_path": "api/s/{site}/rest/dhcpoption/{id}",
       "required_on_create": [
+        "name",
         "type"
       ]
     },
@@ -1054,23 +767,34 @@
         "name"
       ]
     },
-    "DpiApp": {
+    "DeviceTag": {
       "create_verb": "POST",
-      "create_path": "api/s/{site}/rest/dpiapp",
-      "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/dpiapp/{id}"
+      "create_path": "v2/api/site/{site}/device-tags",
+      "update_verb": "",
+      "update_path": "",
+      "required_on_create": [
+        "name"
+      ]
+    },
+    "DpiApp": {
+      "not_served": "known-good create answered HTTP 200 with no _id and stored nothing",
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": ""
     },
     "DpiGroup": {
-      "create_verb": "POST",
-      "create_path": "api/s/{site}/rest/dpigroup",
-      "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/dpigroup/{id}"
+      "not_served": "known-good create refused: HTTP 400 api.err.InvalidValue",
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": ""
     },
     "DynamicDNS": {
       "create_verb": "POST",
       "create_path": "api/s/{site}/rest/dynamicdns",
-      "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/dynamicdns/{id}",
+      "update_verb": "",
+      "update_path": "",
       "required_on_create_when": {
         "service=custom": [
           "server"
@@ -1098,15 +822,11 @@
       ]
     },
     "FirewallRule": {
-      "create_verb": "POST",
-      "create_path": "api/s/{site}/rest/firewallrule",
-      "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/firewallrule/{id}",
-      "required_on_create": [
-        "action",
-        "rule_index",
-        "ruleset"
-      ]
+      "not_served": "known-good create answered HTTP 200 with no _id and stored nothing",
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": ""
     },
     "FirewallZone": {
       "create_verb": "POST",
@@ -1118,13 +838,19 @@
       "create_verb": "POST",
       "create_path": "api/s/{site}/rest/hotspot2conf",
       "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/hotspot2conf/{id}"
+      "update_path": "api/s/{site}/rest/hotspot2conf/{id}",
+      "required_on_create": [
+        "name"
+      ]
     },
     "HotspotOp": {
       "create_verb": "POST",
       "create_path": "api/s/{site}/rest/hotspotop",
       "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/hotspotop/{id}"
+      "update_path": "api/s/{site}/rest/hotspotop/{id}",
+      "required_on_create": [
+        "name"
+      ]
     },
     "HotspotPackage": {
       "create_verb": "POST",
@@ -1132,6 +858,7 @@
       "update_verb": "PUT",
       "update_path": "api/s/{site}/rest/hotspotpackage/{id}",
       "required_on_create": [
+        "name",
         "trial_duration_minutes"
       ]
     },
@@ -1184,7 +911,9 @@
           "wireguard_client_peer_public_key",
           "x_wireguard_private_key"
         ],
-        "purpose=wan": []
+        "purpose=wan": [
+          "wan_load_balance_type"
+        ]
       }
     },
     "NetworkMembersGroup": {
@@ -1227,7 +956,10 @@
       "create_verb": "POST",
       "create_path": "api/s/{site}/rest/portconf",
       "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/portconf/{id}"
+      "update_path": "api/s/{site}/rest/portconf/{id}",
+      "required_on_create": [
+        "name"
+      ]
     },
     "RADIUSProfile": {
       "create_verb": "POST",
@@ -1238,7 +970,8 @@
         "acct_servers.ip",
         "acct_servers.x_secret",
         "auth_servers.ip",
-        "auth_servers.x_secret"
+        "auth_servers.x_secret",
+        "name"
       ]
     },
     "Routing": {
@@ -1352,34 +1085,24 @@
       }
     },
     "WLANGroup": {
-      "create_verb": "POST",
-      "create_path": "api/s/{site}/rest/wlangroup",
-      "update_verb": "PUT",
-      "update_path": "api/s/{site}/rest/wlangroup/{id}"
+      "not_served": "known-good create refused: HTTP 400 api.err.InvalidObject",
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": ""
     },
     "WireGuardPeer": {
       "create_verb": "POST",
       "create_path": "v2/api/site/{site}/wireguard/{network_id}/users/batch",
       "update_verb": "PUT",
-      "update_path": "v2/api/site/{site}/wireguard/{network_id}/users/batch"
-    }
-  },
-  "uos_writes": {
-    "DeviceTag": {
-      "create_verb": "POST",
-      "create_path": "v2/api/site/{site}/device-tags",
-      "update_verb": "",
-      "update_path": "",
+      "update_path": "v2/api/site/{site}/wireguard/{network_id}/users/batch",
       "required_on_create": [
-        "name"
+        "name",
+        "public_key"
       ]
     }
   },
   "rejected_creates": {
-    "FirewallZone": {
-      "status": 404,
-      "stored": true
-    },
     "Nat": {
       "status": 500,
       "stored": false
