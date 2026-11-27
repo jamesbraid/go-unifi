@@ -125,6 +125,24 @@ Other client state measured across the dev upgrade: `use_fixedip` and
 `use_fixedip: false`, a default the migration writes out. A disabled second
 WAN stays disabled.
 
+The unifi-containers upgrade fixture (6.0.21-rc-upgrade, seeded on 10.6.109
+with one object of each re-keyed type, then upgraded) confirms this across
+16 `id_mapping` types: networkconf, wlanconf, usergroup, portconf,
+firewallgroup, portforward, user, apgroup, static_dns, traffic_route,
+nat_rule, firewall_zone, firewall_policy, device, site and setting. Every
+seeded object maps to its new id, and every reference is rewritten except
+the client `network_id` above. Absent fields are written out on the way: a
+WAN with no `enabled` key becomes `enabled: true`, a gateway's own
+"Internet 1" included. Explicit values survive. Source: the fixture report
+in the `-rc-migrated` images.
+
+Dynamic DNS `options` changes shape. 10.6.109 stores it as the list it was
+given. 11.0.104 stores and returns it as the string Java's `List.toString`
+renders, `"[opt1=val1, opt2=val2]"`, and the upgrade rewrites existing lists
+into that string: measured in 4 of 4 fixture builds (unifi-containers PR
+#55). Fresh writes on 11.0.104 come back as the string too. go-unifi
+decodes both shapes, and writes a list, which 11.0.104 accepts.
+
 Adopted devices survive the upgrade without being adopted again: they keep
 their authkey and the controller pushes them a new `mgmt_cfg`. Device
 `port_overrides` that reference a networkconf UUID are rendered to VLAN
@@ -165,6 +183,30 @@ collection through its natural key.
 | firewall-policies | `origin_id` (and, per public reports, `origin_type`, `report_flow`, `report_flow_supported`) | no |
 | devices | `anon_id`, `hash_id`, `setup_id`, `device_id`, `connection_network_id` | no |
 | sites | `legacy_id`, `external_id`, `anonymous_id` | no |
+
+## Device credentials in stat/device
+
+`GET /proxy/network/api/s/<site>/stat/device` returned three message-bus
+credential fields on the device document: `rabbitmq_client_certificate`,
+`rabbitmq_client_private_key` and `rabbitmq_root_certificate`. The second is
+a private key.
+
+Where they were seen, exactly: UniFi OS Server 6.0.21 RC
+(`unifi-os-server:6.0.21-rc-seeded`, build -2,
+`sha256:67c45ed8023c286c62670d6e03b32785ca045a8218c532bdcc9f8bd2c0d2dc0c`)
+running Network 11.0.104. The request was authenticated with the console's
+X-API-KEY, and the device was an emulated UXGENT gateway (unifi-emu-herder
+v0.6.0) adopted fresh on that console. Measured 2026-11-27 by go-unifi's
+device drift probe.
+
+Where they were not: a saved `stat/device` read from the production UDM on
+11.0.104, also with API-key auth, carried none of them. So this is either
+specific to UniFi OS Server or to a freshly adopted emulated device; which
+one is not measured.
+
+go-unifi does not model these fields, so no SDK type carries the key. Raw
+device JSON from an affected console does, and a consumer that logs it
+records a device private key.
 
 ## Which writes lose fields the SDK does not model
 
