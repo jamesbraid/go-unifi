@@ -141,13 +141,14 @@ func TestIntegrationDevicePortOverridePreference(t *testing.T) {
 
 		const key = "port_overrides.setting_preference"
 		if behaviorWriteRequested() && !onUOSHarness() {
-			root, captured := capturedBehaviorVersion(t)
-			if live := controllerVersion(ctx, t, s); live != captured {
-				t.Fatalf("BEHAVIOR_WRITE=1 but the booted controller reports %s while schemas/VERSION "+
-					"says %s; recording would file the measurement against the wrong controller",
-					live, captured)
+			// Recorded into the artifact for the running release, the
+			// captured one's or the floor's.
+			root, _ := capturedBehaviorVersion(t)
+			live := controllerVersion(ctx, t, s)
+			if err := behavior.SelectFor(root, live); err != nil {
+				t.Fatal(err)
 			}
-			mergeBehaviorArtifact(t, root, captured, func(a *behavior.Artifact) {
+			mergeBehaviorArtifact(t, root, live, func(a *behavior.Artifact) {
 				if a.Ownership == nil {
 					a.Ownership = map[string]map[string][]string{}
 				}
