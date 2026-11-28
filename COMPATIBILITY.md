@@ -4,19 +4,36 @@ UniFi's internal APIs change fast, often, and without a backwards-
 compatibility contract — this SDK targets them anyway. This document is the
 contract *we* offer instead.
 
-## One supported controller train per release
+## A floor and a captured release
 
-Each SDK release is generated from exactly one UniFi Network version
-(`unifi.UnifiVersion`; named in every release's notes) and tested against
-it — unit and schema tests, plus a live-controller integration gate that
-runs on every schema change. "Supported" means "tested at that level" —
-other controller versions usually work for
-overlapping features, but that is best-effort, not a promise.
+Each SDK release is generated from two UniFi Network versions: the captured
+release (`unifi.UnifiVersion`) and the floor (`unifi.FloorVersion`), the
+oldest release it still serves. Both are named in every release's notes,
+and both are tested — unit and schema tests, plus a live-controller
+integration gate with a lane per release. "Supported" means "tested at that
+level". Releases between the two usually work, and releases outside them
+are best-effort, not a promise.
 
-**Running an older controller? Pin an older SDK tag.** The tag history is
-the multi-version story: every release names its controller train, and old
-tags keep working against old controllers. Maintenance backports are cut
-lazily, on demonstrated need, not proactively.
+One set of Go types serves both releases, so it carries every field either
+one has. Where they differ, the SDK publishes the difference rather than
+picking a winner:
+
+- `FieldLifecycle` names the fields and resources only one release defines.
+- `PreferencesFor(version)` returns the auto|manual ownership measured on
+  that release.
+- `BehaviorFor(version)` returns that release's required-on-create fields,
+  coercion floors and refused collections, with the path of its full
+  measurement in the module.
+- A field any release requires on create is always sent, so a zero value
+  reaches every controller rather than leaving the floor with a create it
+  refuses.
+
+Pass `ApiClient.Version()` to the two lookups.
+
+**Running a controller older than the floor? Pin an older SDK tag.** The
+tag history is the multi-version story: every release names its controller
+span, and old tags keep working against old controllers. Maintenance
+backports are cut lazily, on demonstrated need, not proactively.
 
 ## How upstream drift is absorbed
 
@@ -80,6 +97,14 @@ Four kinds of drift, four different answers:
   `geo_ip_filtering_block` is the milder case: it became `Action` while
   keeping its `block|allow` values — same values, new field name, new
   setting.
+
+  10.6.109 renamed the port's `ld_mode` bool to `ld_status`, also a bool.
+  `ld_status` is the only spelling the 10.6.109 and 11.0.104 schemas define:
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `PortProfile.LdMode` (`ld_mode`) | `PortProfile.LdStatus` (`ld_status`) |
+  | `DevicePortOverrides.LdMode` (`ld_mode`) | `DevicePortOverrides.LdStatus` (`ld_status`) |
 
 ## Removals we chose, not upstream
 
