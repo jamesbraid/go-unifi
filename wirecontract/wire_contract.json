@@ -4990,7 +4990,7 @@
           "wire": "action",
           "go_name": "Action",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "dst_address",
@@ -5092,7 +5092,7 @@
           "wire": "ruleset",
           "go_name": "Ruleset",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": false
         },
         {
           "wire": "setting_preference",

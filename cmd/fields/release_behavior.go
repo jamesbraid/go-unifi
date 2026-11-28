@@ -1,0 +1,180 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"go/format"
+	"maps"
+	"slices"
+
+	"github.com/ubiquiti-community/go-unifi/internal/behavior"
+)
+
+// releaseBehavior is one release's measured-behaviour artifact and where it
+// lives in the module.
+type releaseBehavior struct {
+	Release  string
+	Artifact string
+	Measured behavior.Artifact
+}
+
+// loadReleaseBehaviors reads the floor's artifact and the captured release's,
+// oldest first. A release whose artifact is missing is left out, so a module
+// without a floor serves only the captured release.
+func loadReleaseBehaviors(root, floorVersion, currentVersion string) ([]releaseBehavior, error) {
+	var out []releaseBehavior
+	for _, r := range []struct{ version, path string }{
+		{floorVersion, behavior.FloorPath},
+		{currentVersion, behavior.Path},
+	} {
+		if r.version == "" {
+			continue
+		}
+		a, ok, err := behavior.LoadAt(root, r.path)
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			out = append(out, releaseBehavior{Release: r.version, Artifact: r.path, Measured: a})
+		}
+	}
+	return out, nil
+}
+
+// unionWriteContracts is the write contract the generated types follow when
+// one set of types serves every release. A Go field carries one json tag, so
+// a field that any release requires on create keeps its zero value on the
+// wire for all of them: dropping it for the newest release would stop
+// sending, to every older controller, a field that release was measured to
+// need. FirewallRule's action and ruleset are the case in point: 10.6
+// requires them, and 11 no longer serves the collection at all.
+//
+// Everything else -- the create verb and path -- comes from the newest
+// release that measured the resource, since that is the endpoint shape the
+// template emits.
+func unionWriteContracts(releases []releaseBehavior) map[string]behavior.WriteContract {
+	out := map[string]behavior.WriteContract{}
+	required := map[string]map[string]bool{}
+	for _, r := range releases {
+		for name, w := range r.Measured.Writes {
+			out[name] = w
+			if required[name] == nil {
+				required[name] = map[string]bool{}
+			}
+			for _, f := range w.RequiredOnCreate {
+				required[name][f] = true
+			}
+		}
+	}
+	for name, w := range out {
+		w.RequiredOnCreate = slices.Sorted(maps.Keys(required[name]))
+		if len(w.RequiredOnCreate) == 0 {
+			w.RequiredOnCreate = nil
+		}
+		out[name] = w
+	}
+	return out
+}
+
+// generateReleaseBehaviorFile renders BehaviorByRelease and BehaviorFor: the
+// per-release answers the single union type set cannot carry. A consumer
+// that must know what one controller requires, rewrites or refuses picks
+// the release it is talking to instead of reading the newest release's
+// answer for every controller.
+func generateReleaseBehaviorFile(releases []releaseBehavior) ([]byte, error) {
+	var b bytes.Buffer
+	b.WriteString(`// Code generated from schemas/behavior.json and schemas/behavior.floor.json
+// DO NOT EDIT.
+
+package unifi
+
+// ReleaseBehavior is what one UniFi Network release was measured to do on a
+// write.
+type ReleaseBehavior struct {
+	// Release is the controller build the probes measured.
+	Release string
+
+	// Artifact is the module-relative path of the full measurement, for a
+	// consumer that needs more than the tables below.
+	Artifact string
+
+	// RequiredOnCreate lists, per generated type, the wire paths the
+	// controller refuses a create without. Nested fields are dotted, and an
+	// array element is marked "[]" ("areas[].network_ids").
+	RequiredOnCreate map[string][]string
+
+	// CoercionFloors is keyed as FieldCoercionFloors is: the value the
+	// controller stored when a below-range value was written.
+	CoercionFloors map[string]map[string]string
+
+	// NotServed lists the types this release no longer serves, with the
+	// reply a known-good create got.
+	NotServed map[string]string
+}
+
+// BehaviorByRelease is the measured behaviour of every release the SDK
+// serves, oldest first. The generated types follow the union of these --
+// a field any release requires on create is always sent -- so the
+// difference between releases lives here. Use BehaviorFor to pick by the
+// controller's reported version.
+var BehaviorByRelease = []ReleaseBehavior{
+`)
+	for _, r := range releases {
+		fmt.Fprintf(&b, "\t{\n\t\tRelease: %q,\n\t\tArtifact: %q,\n", r.Release, r.Artifact)
+
+		b.WriteString("\t\tRequiredOnCreate: map[string][]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			req := r.Measured.Writes[name].RequiredOnCreate
+			if len(req) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {", name)
+			for i, f := range slices.Sorted(slices.Values(req)) {
+				if i > 0 {
+					b.WriteString(", ")
+				}
+				fmt.Fprintf(&b, "%q", f)
+			}
+			b.WriteString("},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tCoercionFloors: map[string]map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Coercions)) {
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, f := range slices.Sorted(maps.Keys(r.Measured.Coercions[name])) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: %q,\n", f, r.Measured.Coercions[name][f].Stored)
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tNotServed: map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			if ns := r.Measured.Writes[name].NotServed; ns != "" {
+				fmt.Fprintf(&b, "\t\t\t%q: %q,\n", name, ns)
+			}
+		}
+		b.WriteString("\t\t},\n\t},\n")
+	}
+	b.WriteString(`}
+
+// BehaviorFor returns the behaviour measured on the newest release at or
+// below version, or on the oldest release when version is older than all of
+// them or cannot be read -- the same rule as PreferencesFor. Pass
+// ApiClient.Version().
+func BehaviorFor(version string) ReleaseBehavior {
+	if len(BehaviorByRelease) == 0 {
+		return ReleaseBehavior{}
+	}
+	pick := BehaviorByRelease[0]
+	for _, r := range BehaviorByRelease {
+		if compareReleases(r.Release, version) <= 0 {
+			pick = r
+		}
+	}
+	return pick
+}
+`)
+	return format.Source(b.Bytes())
+}

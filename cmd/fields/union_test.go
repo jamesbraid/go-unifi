@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 )
 
 func TestMergeDefinitionsKeepsBothReleasesFields(t *testing.T) {
@@ -99,5 +102,40 @@ func TestMergeFieldDirsKeepsAResourceOnlyTheFloorHas(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(root, "out", f)); err != nil {
 			t.Errorf("%s not written to the union: %v", f, err)
 		}
+	}
+}
+
+// A field the floor requires on create stays required in the union even
+// when the current release no longer serves the resource, and the create
+// endpoint follows the newest release that measured it.
+func TestUnionWriteContractsKeepsTheFloorRequirement(t *testing.T) {
+	floor := behavior.Artifact{Writes: map[string]behavior.WriteContract{
+		"FirewallRule": {
+			CreateVerb: "POST", CreatePath: "api/s/{site}/rest/firewallrule",
+			RequiredOnCreate: []string{"action", "rule_index", "ruleset"},
+		},
+		"PortProfile": {CreateVerb: "POST", CreatePath: "api/s/{site}/rest/portconf"},
+	}}
+	current := behavior.Artifact{Writes: map[string]behavior.WriteContract{
+		"FirewallRule": {NotServed: "known-good create answered HTTP 200 with no _id and stored nothing"},
+		"PortProfile":  {CreateVerb: "POST", CreatePath: "api/s/{site}/rest/portconf", RequiredOnCreate: []string{"name"}},
+		"DeviceTag":    {CreateVerb: "POST", CreatePath: "v2/api/site/{site}/device-tags", RequiredOnCreate: []string{"name"}},
+	}}
+	got := unionWriteContracts([]releaseBehavior{
+		{Release: "10.6.109", Measured: floor},
+		{Release: "11.0.104", Measured: current},
+	})
+
+	if r := got["FirewallRule"].RequiredOnCreate; !slices.Equal(r, []string{"action", "rule_index", "ruleset"}) {
+		t.Errorf("FirewallRule requires %v, want the floor's action, rule_index, ruleset", r)
+	}
+	if got["FirewallRule"].CreatePath != "" {
+		t.Errorf("FirewallRule create path %q, want the current release's (none)", got["FirewallRule"].CreatePath)
+	}
+	if r := got["PortProfile"].RequiredOnCreate; !slices.Equal(r, []string{"name"}) {
+		t.Errorf("PortProfile requires %v, want name", r)
+	}
+	if got["DeviceTag"].CreatePath != "v2/api/site/{site}/device-tags" {
+		t.Errorf("a resource only the current release has lost its create path: %+v", got["DeviceTag"])
 	}
 }

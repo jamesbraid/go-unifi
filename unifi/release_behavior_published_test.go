@@ -1,0 +1,94 @@
+package unifi
+
+import (
+	"encoding/json"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// TestVersionSpanMatchesTheLocks pins the span a consumer reads to choose
+// its test lanes: the captured release and the floor, as the locks record
+// them, not a copy someone has to keep in step.
+func TestVersionSpanMatchesTheLocks(t *testing.T) {
+	for name, got := range map[string]string{"VERSION": UnifiVersion, "FLOOR_VERSION": FloorVersion} {
+		raw, err := os.ReadFile("../schemas/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := strings.TrimSpace(string(raw)); got != want {
+			t.Errorf("schemas/%s is %s, the generated constant is %s", name, want, got)
+		}
+	}
+	if FloorVersion != "10.6.109" || UnifiVersion != "11.0.104" {
+		t.Errorf("span is %s..%s, want 10.6.109..11.0.104", FloorVersion, UnifiVersion)
+	}
+}
+
+// TestPublishedBehaviorIsPerRelease pins the 10.6 answers that Network 11
+// does not share. 10.6.109 serves firewallrule and refuses a create without
+// action, rule_index and ruleset; 11.0.104 acknowledges the same create and
+// stores nothing. A consumer reading only the captured release would treat
+// 10.6 as if it had no firewall rules.
+func TestPublishedBehaviorIsPerRelease(t *testing.T) {
+	for _, tc := range []struct{ version, release string }{
+		{"10.6.109", "10.6.109"},
+		{"10.6.200", "10.6.109"},
+		{"", "10.6.109"}, // an unreadable version falls back to the oldest
+		{"11.0.104", "11.0.104"},
+		{"11.1.58", "11.0.104"},
+	} {
+		if got := BehaviorFor(tc.version).Release; got != tc.release {
+			t.Errorf("BehaviorFor(%q) = %s, want %s", tc.version, got, tc.release)
+		}
+	}
+
+	floor := BehaviorFor("10.6.109")
+	if floor.Artifact != "schemas/behavior.floor.json" {
+		t.Errorf("10.6.109 artifact = %q", floor.Artifact)
+	}
+	if got, want := floor.RequiredOnCreate["FirewallRule"], []string{"action", "rule_index", "ruleset"}; !slices.Equal(got, want) {
+		t.Errorf("10.6.109 FirewallRule requires %v on create, want %v", got, want)
+	}
+	if _, ok := floor.NotServed["FirewallRule"]; ok {
+		t.Error("10.6.109 is published as not serving FirewallRule")
+	}
+
+	current := BehaviorFor("11.0.104")
+	if _, ok := current.NotServed["FirewallRule"]; !ok {
+		t.Error("11.0.104 is not published as dropping FirewallRule creates")
+	}
+	if _, ok := current.RequiredOnCreate["FirewallRule"]; ok {
+		t.Error("11.0.104 publishes a FirewallRule create contract it never measured")
+	}
+	// Network 11 added name to several create contracts; 10.6 does not
+	// require it, and the floor must not inherit the stricter answer.
+	if slices.Contains(floor.RequiredOnCreate["PortProfile"], "name") {
+		t.Error("10.6.109 PortProfile requires name, which only 11.0.104 measured")
+	}
+	if !slices.Contains(current.RequiredOnCreate["PortProfile"], "name") {
+		t.Error("11.0.104 PortProfile does not require name")
+	}
+}
+
+// TestFirewallRuleKeepsTheFloorContractOnTheWire pins the struct tags to the
+// union of the releases. FirewallRule's action and ruleset are required by
+// 10.6.109 and by no 11.x measurement, and one json tag serves both, so the
+// field keeps its zero value on the wire rather than leaving 10.6 callers
+// with a create the controller refuses.
+func TestFirewallRuleKeepsTheFloorContractOnTheWire(t *testing.T) {
+	raw, err := json.Marshal(FirewallRule{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"action", "ruleset"} {
+		if _, ok := got[key]; !ok {
+			t.Errorf("an empty FirewallRule leaves %s off the wire: %s", key, raw)
+		}
+	}
+}

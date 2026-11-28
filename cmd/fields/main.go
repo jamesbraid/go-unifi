@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	_ "embed"
 	"encoding/json"
 	"flag"
@@ -706,6 +707,7 @@ func main() {
 	// spans; see mergeFieldDirs.
 	genFieldsDir := fieldsDir
 	var lifecycles map[string]map[string]lifecycle
+	var floorVersion string
 	floorLockPath := filepath.Join(schemasDir, floorLockName)
 	if fileExists(floorLockPath) {
 		floorLock, err := capturelock.LoadFile(floorLockPath)
@@ -716,6 +718,7 @@ func main() {
 		if err != nil {
 			panic(fmt.Errorf("floor artifact: %w", err))
 		}
+		floorVersion = floorLock.Controller.NetworkVersion
 		floorDir := filepath.Join(schemasDir, "floor")
 		floorFields := filepath.Join(floorDir, "fields")
 		if _, _, err := buildLockedSchemas(schemasDir, floorFields, filepath.Join(floorDir, "metadata"), customDir,
@@ -778,6 +781,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	releaseBehaviors, err := loadReleaseBehaviors(moduleRoot, floorVersion, lock.Controller.NetworkVersion)
+	if err != nil {
+		panic(err)
+	}
+	unionWrites := unionWriteContracts(releaseBehaviors)
 
 	// Per Go type, which releases carry each field the floor and current
 	// captures do not share; written out as FieldLifecycle once the loop
@@ -982,7 +990,9 @@ func main() {
 		// The measured write contract wraps last of all, because unlike the
 		// rules above it outranks a hand-written decision: what the probes
 		// recorded the controller doing is not a guess to be overridden.
-		applyWriteContract(resource, measured.Writes[resource.StructName])
+		// The union across releases, because one struct tag serves every
+		// controller; see unionWriteContracts.
+		applyWriteContract(resource, unionWrites[resource.StructName])
 
 		err = resource.processJSON(b)
 		if err != nil {
@@ -1048,8 +1058,15 @@ func main() {
 
 package unifi
 
-const UnifiVersion = %q
-`, unifiVersion)
+// UnifiVersion is the newest UniFi Network release the SDK was generated
+// from, and FloorVersion the oldest it still serves. Together they are the
+// span the generated types cover; behaviour that differs between them is in
+// BehaviorByRelease and PreferenceOwnedFieldsByRelease.
+const (
+	UnifiVersion = %q
+	FloorVersion = %q
+)
+`, unifiVersion, cmp.Or(floorVersion, unifiVersion))
 
 	versionGo, err = format.Source(versionGo)
 	if err != nil {
@@ -1063,6 +1080,12 @@ const UnifiVersion = %q
 		panic(err)
 	}
 	writeGenerated(filepath.Join(outDir, "not_served.generated.go"), notServedGo)
+
+	releaseBehaviorGo, err := generateReleaseBehaviorFile(releaseBehaviors)
+	if err != nil {
+		panic(err)
+	}
+	writeGenerated(filepath.Join(outDir, "release_behavior.generated.go"), releaseBehaviorGo)
 
 	lifecycleGo, err := generateLifecycleFile(lifecycleTable)
 	if err != nil {
