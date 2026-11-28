@@ -125,6 +125,16 @@ type ReleaseBehavior struct {
 	// refused without them; RequiredOnCreate holds what every branch needs.
 	RequiredOnCreateWhen map[string]map[string][]string
 
+	// FieldRanges gives, per generated type and wire field, the measured
+	// span of an integer field: the smallest and largest value a create
+	// stores as written, each with its outside neighbour refused.
+	FieldRanges map[string]map[string]IntRange
+
+	// NeverAssigned lists, per generated type, fields the controller leaves
+	// unset for good when a create omits them, so a caller that needs a
+	// value has to choose one.
+	NeverAssigned map[string][]string
+
 	// CoercionFloors is keyed as FieldCoercionFloors is: the value the
 	// controller stored when a below-range value was written.
 	CoercionFloors map[string]map[string]string
@@ -132,6 +142,12 @@ type ReleaseBehavior struct {
 	// NotServed lists the types this release no longer serves, with the
 	// reply a known-good create got.
 	NotServed map[string]string
+}
+
+// IntRange is the smallest and largest value an integer field accepts.
+type IntRange struct {
+	Min int64
+	Max int64
 }
 
 // BehaviorByRelease is the measured behaviour of every release the SDK
@@ -179,6 +195,37 @@ var BehaviorByRelease = []ReleaseBehavior{
 				b.WriteString("},\n")
 			}
 			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tFieldRanges: map[string]map[string]IntRange{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			ranges := r.Measured.Writes[name].Ranges
+			if len(ranges) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, f := range slices.Sorted(maps.Keys(ranges)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {Min: %d, Max: %d},\n", f, ranges[f].Min, ranges[f].Max)
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tNeverAssigned: map[string][]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			never := r.Measured.Writes[name].NeverAssigned
+			if len(never) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {", name)
+			for i, f := range slices.Sorted(slices.Values(never)) {
+				if i > 0 {
+					b.WriteString(", ")
+				}
+				fmt.Fprintf(&b, "%q", f)
+			}
+			b.WriteString("},\n")
 		}
 		b.WriteString("\t\t},\n")
 

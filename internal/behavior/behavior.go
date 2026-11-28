@@ -228,6 +228,23 @@ type WriteContract struct {
 	// may carry. Distinct from RequiredOnCreate, which says whether the key
 	// may be omitted at all.
 	MinItems map[string]int `json:"min_items,omitempty"`
+
+	// Ranges: per integer field, the measured span a create stores as
+	// written. Each end was stored and its neighbour outside refused, so
+	// both are edges, not just values that happened to work.
+	Ranges map[string]IntRange `json:"ranges,omitempty"`
+
+	// NeverAssigned lists fields a create may omit that the controller then
+	// leaves unset for good, so a consumer that needs a value must choose
+	// one (NAT rule_index: a rule created without one never gets one, and a
+	// second such rule is refused as a duplicate).
+	NeverAssigned []string `json:"never_assigned,omitempty"`
+}
+
+// IntRange is the smallest and largest value an integer field accepts.
+type IntRange struct {
+	Min int64 `json:"min"`
+	Max int64 `json:"max"`
 }
 
 // Path is the artifact for the captured release, the one generation reads.
@@ -314,6 +331,7 @@ func Write(root string, a Artifact) error {
 		sort.Strings(a.Discarded[k])
 	}
 	for _, w := range a.Writes {
+		sort.Strings(w.NeverAssigned)
 		sort.Strings(w.RequiredOnCreate)
 		sort.Strings(w.RequiredOnUpdate)
 		for k := range w.RequiredOnCreateWhen {

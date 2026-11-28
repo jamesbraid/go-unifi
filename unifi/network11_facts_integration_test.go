@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
 )
 
@@ -481,6 +482,7 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 		return map[string]any{"filter_type": "NONE", "firewall_group_ids": []string{}, "invert_address": false, "invert_port": false}
 	}
 	got := map[string]string{}
+	accepted := map[int64]bool{} // measured index -> stored as written
 	for _, index := range []int64{
 		-1, 0, 1, 999, 1000, 9999, 10000, 19999, 20000, 29999, 30000, 39999, 40000, 99999,
 		1_000_000, 1_000_000_000, 1<<31 - 1, 1 << 31,
@@ -510,6 +512,7 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 			s.DeleteJSON(ctx, path+"/"+id) //nolint:errcheck
 		}
 		got[fmt.Sprintf("rule_index %d", index)] = v
+		accepted[index] = v == fmt.Sprintf("stored rule_index=%d", index)
 	}
 
 	// A rule created with no index: does a later read ever fill one in?
@@ -575,6 +578,10 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 	// rule created without an index never gets one; deleting a rule leaves
 	// the others' indexes alone. The upper edge is being narrowed between
 	// 99999 and 2^31.
+	if behaviorWriteRequested() {
+		recordNatRuleIndex(t, ctx, s, c.Site, running, accepted, got["unindexed, read after 30s"] == "<nil>")
+	}
+
 	checkFacts(t, "NatRuleIndexRange", running, got, map[string]map[string]string{
 		"network": {
 			"rule_index -1":         "rejected 400",
@@ -640,4 +647,46 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 			"after deleting the middle of 31001-31003": "first=31001 last=31003",
 		},
 	})
+}
+
+// recordNatRuleIndex files the measured rule_index span and the fact that an
+// omitted index is never assigned into the running release's artifact. An
+// edge is recorded only when it was stored as written and its neighbour
+// outside was measured and refused; anything less is not an edge.
+func recordNatRuleIndex(t *testing.T, ctx context.Context, s *controllertest.Session, site, running string,
+	accepted map[int64]bool, neverAssigned bool,
+) {
+	t.Helper()
+	var lo, hi *int64
+	for idx, ok := range accepted {
+		if !ok {
+			continue
+		}
+		if below, measured := accepted[idx-1]; measured && !below && (lo == nil || idx < *lo) {
+			v := idx
+			lo = &v
+		}
+		if above, measured := accepted[idx+1]; measured && !above && (hi == nil || idx > *hi) {
+			v := idx
+			hi = &v
+		}
+	}
+	if lo == nil || hi == nil {
+		t.Errorf("cannot record the rule_index range: an edge is not bracketed by a refused neighbour (%v)", accepted)
+		return
+	}
+	root, _, _ := behaviorGate(ctx, t, s, site)
+	mergeBehaviorArtifact(t, root, running, func(a *behavior.Artifact) {
+		if a.Writes == nil {
+			a.Writes = map[string]behavior.WriteContract{}
+		}
+		w := a.Writes["Nat"]
+		w.Ranges = map[string]behavior.IntRange{"rule_index": {Min: *lo, Max: *hi}}
+		w.NeverAssigned = nil
+		if neverAssigned {
+			w.NeverAssigned = []string{"rule_index"}
+		}
+		a.Writes["Nat"] = w
+	})
+	t.Logf("recorded Nat.rule_index range %d..%d, never assigned: %v", *lo, *hi, neverAssigned)
 }
