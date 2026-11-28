@@ -126,7 +126,7 @@ const (
 	// the verdicts this image produces are recorded as facts about a named
 	// build, and two runs of the same commit have to measure the same one.
 	// Renovate keeps it moving instead.
-	uosSeededImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:67c45ed8023c286c62670d6e03b32785ca045a8218c532bdcc9f8bd2c0d2dc0c" // renovate: datasource=docker
+	uosSeededImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:34ba50f3516b229c84900a707e59eac6df4415f893317b78eeddf18383e51170" // renovate: datasource=docker
 
 	// uosConsolePort is the console's HTTPS port, which fronts both SSO and
 	// the proxied Network API on the seeded image.

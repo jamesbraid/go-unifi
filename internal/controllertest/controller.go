@@ -19,11 +19,11 @@ import (
 
 const (
 	// defaultImage is the published multi-arch simulation image of the
-	// exact build the schemas came from (built by
-	// github.com/jamesbraid/unifi-containers). Bump the tag when
-	// schemas/VERSION bumps. CI derives its tag from the marker so only
-	// bare local runs depend on this constant.
-	defaultImage = "ghcr.io/jamesbraid/unifi-network:10.6.109-sim"
+	// floor release (built by github.com/jamesbraid/unifi-containers),
+	// pinned by digest so two runs of one commit boot the same build: the
+	// tag is rebuilt in place when unifi-containers fixes the image. Bump
+	// it when schemas/FLOOR_VERSION bumps.
+	defaultImage = "ghcr.io/jamesbraid/unifi-network:10.6.109-sim@sha256:d80a24228de03f9d301dfbb845ebec9d641cff7b9a52645b2c6abd4540cd50a6" // renovate: datasource=docker
 	// Simulation mode seeds this account.
 	demoUsername = "admin"
 	demoPassword = "admin"

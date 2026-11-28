@@ -22,8 +22,8 @@ import (
 func TestDefaultImageMatchesTheCapturedVersion(t *testing.T) {
 	version := classicVersion(t)
 
-	want := "ghcr.io/jamesbraid/unifi-network:" + version + "-sim"
-	if defaultImage != want {
+	want := "ghcr.io/jamesbraid/unifi-network:" + version + "-sim@sha256:"
+	if !strings.HasPrefix(defaultImage, want) {
 		t.Errorf("defaultImage = %q, want %q\n\n"+
 			"schemas/VERSION is %s, so a bare local run must start that controller. "+
 			"CI derives its tag from the marker and will not notice the difference; "+
