@@ -547,6 +547,21 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 	got["unindexed, read at once"] = indexOf(unindexed)
 	time.Sleep(30 * time.Second)
 	got["unindexed, read after 30s"] = indexOf(unindexed)
+
+	// Does an index-less rule hold index 0? An allocator starting from 0
+	// collides on a site that already has one if it does.
+	zero := map[string]any{
+		"enabled": true, "type": "MASQUERADE", "ip_version": "IPV4", "protocol": "all",
+		"out_interface": wanID, "description": "nat-zero-beside-unindexed", "rule_index": 0,
+		"source_filter": filter(), "destination_filter": filter(),
+	}
+	zbody, zstatus, _ := s.PostJSON(ctx, path, zero)
+	got["rule_index 0 beside an unindexed rule"] = verdict(zstatus, zbody)
+	if zstatus/100 == 2 {
+		s.DeleteJSON(ctx, path+"/"+objectID(firstData(t, zbody))) //nolint:errcheck
+	} else {
+		t.Logf("rule_index 0 beside an unindexed rule refused: %s", jsonText(zbody))
+	}
 	s.DeleteJSON(ctx, path+"/"+unindexed) //nolint:errcheck
 
 	// Deleting the middle of three: are the others renumbered?
