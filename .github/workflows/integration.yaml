@@ -160,8 +160,13 @@ jobs:
           echo "passed: ${passed}"
           [ "${passed}" -gt 0 ] || { echo "no integration test passed on ${HARNESS}"; exit 1; }
 
+      # GitHub only: the forge refuses upload-artifact v4 and later ("not
+      # currently supported on GHES"), which failed every forge leg whose
+      # tests had passed. There the job log carries the same output.
       - name: Upload the suite log
-        if: always() && (github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true')
+        if: >-
+          always() && github.server_url == 'https://github.com' &&
+          (github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: integration-${{ matrix.harness }}
