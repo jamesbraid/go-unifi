@@ -33,17 +33,21 @@ import (
 var v2Probes = []struct {
 	schemaFile string
 	path       string
+	// envelope names the key a true-v2 object carries its id under when
+	// overrides/fields.toml renames the generated _id to it. The generator
+	// adds that field itself, so the schema file does not carry it.
+	envelope string
 }{
-	{"FirewallZone.json", "/v2/api/site/%s/firewall/zone"},
-	{"FirewallPolicy.json", "/v2/api/site/%s/firewall-policies"},
-	{"TrafficRoute.json", "/v2/api/site/%s/trafficroutes"},
-	{"Nat.json", "/v2/api/site/%s/nat"},
-	{"DnsRecord.json", "/v2/api/site/%s/static-dns"},
-	{"OSPFRouter.json", "/v2/api/site/%s/ospf/router"},
-	{"BgpConfig.json", "/v2/api/site/%s/bgp/config"},
-	{"ApGroups.json", "/v2/api/site/%s/apgroups"},
-	{"NetworkMembersGroup.json", "/v2/api/site/%s/network-members-groups"},
-	{"DeviceTag.json", "/v2/api/site/%s/device-tags"},
+	{"FirewallZone.json", "/v2/api/site/%s/firewall/zone", ""},
+	{"FirewallPolicy.json", "/v2/api/site/%s/firewall-policies", ""},
+	{"TrafficRoute.json", "/v2/api/site/%s/trafficroutes", ""},
+	{"Nat.json", "/v2/api/site/%s/nat", ""},
+	{"DnsRecord.json", "/v2/api/site/%s/static-dns", ""},
+	{"OSPFRouter.json", "/v2/api/site/%s/ospf/router", ""},
+	{"BgpConfig.json", "/v2/api/site/%s/bgp/config", ""},
+	{"ApGroups.json", "/v2/api/site/%s/apgroups", ""},
+	{"NetworkMembersGroup.json", "/v2/api/site/%s/network-members-groups", "id"},
+	{"DeviceTag.json", "/v2/api/site/%s/device-tags", ""},
 }
 
 // TestIntegrationV2Drift compares the hand-written v2 schemas against what a
@@ -157,6 +161,11 @@ func TestIntegrationV2Drift(t *testing.T) {
 				t.Fatalf("collection is empty after seeding; the seed above should have landed an object")
 			}
 
+			if probe.envelope != "" {
+				for _, o := range observed {
+					delete(o, probe.envelope)
+				}
+			}
 			r := driftCompare(observed, schema)
 			if len(r.SchemaOnly) > 0 {
 				t.Logf("schema-only fields (unset live, informational): %v", r.SchemaOnly)
