@@ -3,6 +3,7 @@ package controllertest
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"os"
 	"strings"
 	"sync"
@@ -138,10 +139,26 @@ const siteAccessTimeout = time.Minute
 func awaitSiteAccess(ctx context.Context, t *testing.T, s *Session, site string) {
 	t.Helper()
 	deadline := time.Now().Add(siteAccessTimeout)
+	refreshed := false
 	for {
 		_, status, err := s.GetJSON(ctx, "/api/s/"+site+"/stat/sysinfo")
 		if err == nil && status == 200 {
+			if refreshed {
+				t.Logf("new site %s answered only after the UniFi OS session logged in again", site)
+			}
 			return
+		}
+		// On the UniFi OS 5.1.42 harness, which logs in with SSO, a new site
+		// refused the session with 401 for the whole minute on a forge run.
+		// The likeliest reason is that the console grants the session only
+		// the sites that existed at login, so log in once more, half way
+		// through, and say whether that is what opened it.
+		if !refreshed && status == http.StatusUnauthorized && time.Until(deadline) < siteAccessTimeout/2 {
+			refreshed = true
+			if ok, rerr := s.RefreshUOS(ctx); ok {
+				t.Logf("new site %s still answers 401 after %s; logging the UniFi OS session in again (%v)",
+					site, siteAccessTimeout/2, rerr)
+			}
 		}
 		if time.Now().After(deadline) {
 			t.Fatalf("new site %s still refuses the session after %s: HTTP %d: %v", site, siteAccessTimeout, status, err)
