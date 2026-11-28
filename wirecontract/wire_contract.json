@@ -8792,8 +8792,8 @@
         {
           "wire": "autoneg",
           "go_name": "Autoneg",
-          "go_type": "bool",
-          "omit_empty": false
+          "go_type": "*bool",
+          "omit_empty": true
         },
         {
           "wire": "dot1x_ctrl",

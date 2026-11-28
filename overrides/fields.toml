@@ -324,6 +324,14 @@ unmarshal_func = "querierAddressesFromRaw"
 omitempty = true
 pointer = true
 
+# A plain bool cannot tell an absent autoneg from false, and the field had no
+# omitempty, so every write that did not set it sent autoneg false and turned
+# autonegotiation off on the port. The pointer keeps "not set" off the wire
+# and lets a read say whether the controller reported the key at all.
+[PortProfile.field.autoneg]
+omitempty = true
+pointer = true
+
 # connection_states gained its element vocabulary (measured 10.6.101: the
 # controller lists NEW|INVALID|ESTABLISHED|RELATED), and an array with a
 # declared element defaults to omitempty where the bare [] it replaced did
