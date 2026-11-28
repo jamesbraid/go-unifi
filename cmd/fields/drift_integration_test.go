@@ -443,7 +443,10 @@ func seedV2Policies(ctx context.Context, t *testing.T, c *controllertest.Control
 		"connection_state_type": "ALL", "connection_states": []string{},
 		"source":      map[string]any{"zone_id": byKey["internal"], "matching_target": "ANY"},
 		"destination": map[string]any{"zone_id": byKey["external"], "matching_target": "ANY"},
-		"logging":     false, "create_allow_respond": true,
+		// An internal-to-external policy may not create its own respond
+		// rule: the controller refuses it with
+		// api.err.FirewallPolicyCreateRespondTrafficPolicyNotAllowed.
+		"logging": false, "create_allow_respond": false,
 		"schedule": map[string]any{"mode": "ALWAYS", "time_all_day": true, "repeat_on_days": []string{}},
 	}
 	if body, status, err := s.PostJSON(ctx, fmt.Sprintf("/v2/api/site/%s/firewall-policies", c.Site), policy); err != nil || status >= 300 {

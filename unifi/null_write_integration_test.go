@@ -131,8 +131,11 @@ func nullWriteCases(zones map[string]string) []nullWriteCase {
 			field: "FirewallPolicy.connection_states", wire: "connection_states",
 			prepare: func(ctx context.Context, t *testing.T, s *controllertest.Session, site string) (string, map[string]any) {
 				base := "/v2/api/site/" + site + "/firewall-policies"
-				body, status, err := s.PostJSON(ctx, base,
-					firewallPolicyProbeBase("null-write", 25000, zones["internal"], zones["external"]))
+				// Internal to external may not create its own respond rule
+				// (api.err.FirewallPolicyCreateRespondTrafficPolicyNotAllowed).
+				doc := firewallPolicyProbeBase("null-write", 25000, zones["internal"], zones["external"])
+				doc["create_allow_respond"] = false
+				body, status, err := s.PostJSON(ctx, base, doc)
 				if err != nil || (status != 200 && status != 201) {
 					t.Fatalf("cannot create a firewall policy on a migrated site (HTTP %d): %v", status, errCode(body))
 				}
