@@ -43,7 +43,13 @@ type nullWriteCase struct {
 func TestIntegrationNullWrites(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
 
-	for _, tc := range nullWriteCases() {
+	// A 10.6 site has no zones until it is migrated to the zone-based
+	// firewall, and without them the zone and policy cases had nothing to
+	// write and skipped as unmeasured. 11.0.104 sites are zone-based from
+	// creation, and the helper accepts that.
+	zones := migrateToZoneBasedFirewall(ctx, t, s, c.Site)
+
+	for _, tc := range nullWriteCases(zones) {
 		t.Run(tc.field, func(t *testing.T) {
 			path, stored := tc.prepare(ctx, t, s, c.Site)
 			if path == "" {
@@ -82,7 +88,7 @@ func TestIntegrationNullWrites(t *testing.T) {
 	}
 }
 
-func nullWriteCases() []nullWriteCase {
+func nullWriteCases(zones map[string]string) []nullWriteCase {
 	return []nullWriteCase{
 		{
 			// A group of our own, not the site default: writing the default
@@ -111,9 +117,8 @@ func nullWriteCases() []nullWriteCase {
 			},
 		},
 		{
-			// Measured on 11.0.104, where every site has zones: null is
-			// rejected, which is why the SDK sends [] for an unset list.
-			// A pre-11 simulator site has no zone to exercise.
+			// Measured on 11.0.104: null is rejected, which is why the SDK
+			// sends [] for an unset list.
 			field: "FirewallZone.network_ids", wire: "network_ids", want: "rejected",
 			// The zone write DTO refuses the server-assigned keys a read
 			// carries ("Unrecognized field attr_no_edit"), so the control
@@ -121,8 +126,26 @@ func nullWriteCases() []nullWriteCase {
 			prepare: withoutStoredKeys(existingV2Object("firewall/zone"), FirewallZone{}.readOnlyWire()),
 		},
 		{
+			// A migrated site with no gateway converts no rules, so the
+			// collection starts empty and the probe seeds its own policy.
 			field: "FirewallPolicy.connection_states", wire: "connection_states",
-			prepare: existingV2Object("firewall-policies"),
+			prepare: func(ctx context.Context, t *testing.T, s *controllertest.Session, site string) (string, map[string]any) {
+				base := "/v2/api/site/" + site + "/firewall-policies"
+				body, status, err := s.PostJSON(ctx, base,
+					firewallPolicyProbeBase("null-write", 25000, zones["internal"], zones["external"]))
+				if err != nil || (status != 200 && status != 201) {
+					t.Fatalf("cannot create a firewall policy on a migrated site (HTTP %d): %v", status, errCode(body))
+				}
+				stored := firstData(t, body)
+				id := objectID(stored)
+				if id == "" {
+					t.Fatalf("firewall policy create answered no id: %v", body)
+				}
+				t.Cleanup(func() {
+					s.DeleteJSON(context.WithoutCancel(ctx), base+"/"+id) //nolint:errcheck
+				})
+				return base + "/" + id, stored
+			},
 		},
 		{
 			// The singular path, which is the one that serves every verb but
