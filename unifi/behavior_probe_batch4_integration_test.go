@@ -189,8 +189,25 @@ func TestIntegrationDevicePortOverridesWriteContract(t *testing.T) {
 		}
 		return status
 	}
+	// A read right after a port-override write can still show the value
+	// from before it for a couple of seconds (see the port_idx=2 reads
+	// below), and the empty-vs-omit checks read once per write: a stale
+	// read of the seeded isolation=true filed EMPTY-IGNORED on a forge run
+	// where the controller clears it. So a read waits until three reads two
+	// seconds apart agree.
 	readOverride := func() map[string]any {
-		return storedPortOverride(ctx, t, s, c.Site, adopted.MAC, 1)
+		got := storedPortOverride(ctx, t, s, c.Site, adopted.MAC, 1)
+		for agreed, tries := 1, 0; agreed < 3 && tries < 10; tries++ {
+			time.Sleep(2 * time.Second)
+			next := storedPortOverride(ctx, t, s, c.Site, adopted.MAC, 1)
+			if jsonEqual(next, got) {
+				agreed++
+			} else {
+				agreed = 1
+			}
+			got = next
+		}
+		return got
 	}
 
 	seed := map[string]any{
