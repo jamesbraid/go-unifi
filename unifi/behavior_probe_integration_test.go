@@ -4007,8 +4007,10 @@ func (c *createSweep) attempt(ctx context.Context, t *testing.T, doc map[string]
 	if status/100 != 2 {
 		return sweepVerdict{refused: true, why: fmt.Sprintf("HTTP %d %s", status, reason)}
 	}
+	// fmt.Sprint, so a selector on a bool field ("ipsec_dynamic_routing=true")
+	// matches the stored true as well as a string selector matches its value.
 	for _, wire := range sortedWireNames(selector) {
-		if got, _ := stored[wire].(string); got != selector[wire] {
+		if got := fmt.Sprint(stored[wire]); got != selector[wire] {
 			return sweepVerdict{why: fmt.Sprintf("accepted (HTTP %d) and stored %s=%v", status, wire, stored[wire])}
 		}
 	}
