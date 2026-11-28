@@ -34,7 +34,22 @@ on:
     types: [opened, synchronize, reopened]
   schedule:
     - cron: 30 1 * * *
-  workflow_dispatch: {}
+  # A dispatch can re-measure instead of compare: record=true runs the
+  # probes with BEHAVIOR_WRITE=1, which writes what each lane measured into
+  # the behaviour artifact for its release, for a maintainer to review and
+  # commit. `run` narrows the suite to the probes
+  # being re-measured, and the measured change is printed to the job log as
+  # a patch. Measurements are only ever taken on these runners.
+  workflow_dispatch:
+    inputs:
+      record:
+        description: Re-measure into the behaviour artifacts (BEHAVIOR_WRITE=1)
+        type: boolean
+        default: false
+      run:
+        description: go test -run pattern
+        type: string
+        default: TestIntegration
 
 permissions:
   contents: read
@@ -130,6 +145,8 @@ jobs:
         if: github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true'
         env:
           HARNESS: ${{ matrix.harness }}
+          RECORD: ${{ inputs.record || 'false' }}
+          RUN_PATTERN: ${{ inputs.run || 'TestIntegration' }}
           UNIFI_TEST_HERDER_BIN: ${{ steps.herder.outputs.path }}
         run: |
           set -euo pipefail
@@ -152,9 +169,12 @@ jobs:
           # for the measurements. 90m restores roughly the margin 40m had
           # when it was set; 150m does the same for the forge's UniFi OS
           # legs, which ran out of time at 90m.
+          if [ "${RECORD}" = true ]; then
+            export BEHAVIOR_WRITE=1
+          fi
           UNIFI_TEST_REQUIRE=1 \
             go test -count=1 -tags integration -p 1 -timeout 150m -v \
-            ./internal/controllertest/ ./cmd/fields/ ./unifi/ -run 'TestIntegration' \
+            ./internal/controllertest/ ./cmd/fields/ ./unifi/ -run "${RUN_PATTERN}" \
             2>&1 | tee "integration-${HARNESS}.log"
           # A leg where nothing ran proves nothing. Skips are allowed only
           # beside tests that passed.
@@ -174,6 +194,13 @@ jobs:
           name: integration-${{ matrix.harness }}
           path: integration-${{ matrix.harness }}.log
           if-no-files-found: ignore
+
+      # Printed rather than uploaded: the forge refuses upload-artifact v4
+      # and later ("not currently supported on GHES"), and a job log is
+      # readable wherever the run is. Apply it with `git apply`.
+      - name: Print the re-measured artifacts as a patch
+        if: always() && inputs.record
+        run: git diff -- schemas/behavior.json schemas/behavior.floor.json
 
   # Aggregate the matrix into one required check. GitHub creates a check per
   # matrix leg (UniFi Network, UniFi OS Server) but no parent, so branch
