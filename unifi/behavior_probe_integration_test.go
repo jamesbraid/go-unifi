@@ -4289,14 +4289,21 @@ func TestIntegrationNetworkWriteContract(t *testing.T) {
 	setSiteRadiusEnabled(ctx, t, s, c.Site, true)
 	radiusProfile := builtinRadiusProfileID(ctx, t, s, c.Site)
 
+	// A dynamic-routing tunnel's local address must be one the site owns,
+	// and only a static WAN's stored wan_ip is.
+	wan, err := ensureStaticWAN(ctx, t, s, c.Site)
+	if err != nil {
+		t.Fatalf("seed a static WAN for the dynamic-routing branch: %v", err)
+	}
+
 	sweep := &createSweep{s: s, path: path, prefix: "write-contract"}
 	byBranch := map[string][]string{}
 	var siteVPN createBranch
 	hotspot := hotspotZoneID(ctx, t, s, c.Site)
-	for _, branch := range networkCreateBranches(radiusProfile) {
+	for _, branch := range networkCreateBranches(radiusProfile, wan) {
 		asGuest(branch.seed, hotspot)
 		key := createBranchKey(branch.selector)
-		if branch.selector["purpose"] == PurposeSiteVPN {
+		if branch.selector["purpose"] == PurposeSiteVPN && branch.selector["ipsec_dynamic_routing"] == "" {
 			siteVPN = branch
 		}
 		_, required := sweep.reduce(ctx, t, branch.seed, branch.selector)
@@ -4363,7 +4370,7 @@ func TestIntegrationNetworkWriteContract(t *testing.T) {
 // are lean rather than the full per-purpose payloads
 // TestIntegrationNetworkRoundTrip seeds -- the extra hundred fields there
 // buy nothing here and cost an attempt each.
-func networkCreateBranches(radiusProfile string) []createBranch {
+func networkCreateBranches(radiusProfile string, wan staticWANInfo) []createBranch {
 	return []createBranch{
 		{
 			selector: map[string]string{"purpose": PurposeCorporate},
@@ -4415,6 +4422,23 @@ func networkCreateBranches(radiusProfile string) []createBranch {
 				"ipsec_peer_ip": "203.0.113.9", "ipsec_key_exchange": "ikev2",
 				"x_ipsec_pre_shared_key": "s3cret-psk",
 				"remote_vpn_subnets":     []string{"192.0.2.0/24"},
+			},
+		},
+		// Dynamic routing is its own branch: from 11.0.104 it needs a local
+		// address the site owns (api.err.IpsecDynamicRoutingRequiresLocalIPAddress),
+		// which 10.6.109 does not ask for. With no remote subnets, as dynamic
+		// routing allows.
+		{
+			selector: map[string]string{
+				"ipsec_dynamic_routing": "true", "purpose": PurposeSiteVPN, "vpn_type": "ipsec-vpn",
+			},
+			seed: map[string]any{
+				"name": "x", "purpose": PurposeSiteVPN, "enabled": true,
+				"vpn_type": "ipsec-vpn", "ipsec_interface": wan.Interface,
+				"ipsec_peer_ip": "203.0.113.19", "ipsec_key_exchange": "ikev2",
+				"x_ipsec_pre_shared_key": "s3cret-psk",
+				"ipsec_dynamic_routing":  true, "ipsec_local_ip": wan.IP,
+				"remote_vpn_subnets": []string{},
 			},
 		},
 		{
