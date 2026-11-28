@@ -465,3 +465,45 @@ func firstCorporateNetworkID(ctx context.Context, t *testing.T, s *controllertes
 	t.Fatalf("site %s has no corporate network", site)
 	return ""
 }
+
+// TestIntegrationNatRuleIndexRange measures which rule_index values a user
+// NAT rule accepts, and what happens to one outside the range: refused,
+// stored as written, or stored as something else. The SDK's validator,
+// [0-9]+, was written by hand, so a consumer that allocates indexes needs
+// the measured range instead.
+func TestIntegrationNatRuleIndexRange(t *testing.T) {
+	ctx, c, s := controllertest.MutatingHarness(t, 15*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
+	path := "/v2/api/site/" + c.Site + "/nat"
+	wanID := ensureWANNetwork(ctx, t, s, c.Site)
+
+	filter := func() map[string]any {
+		return map[string]any{"filter_type": "NONE", "firewall_group_ids": []string{}, "invert_address": false, "invert_port": false}
+	}
+	got := map[string]string{}
+	for _, index := range []int64{-1, 0, 1, 999, 1000, 9999, 10000, 19999, 20000, 29999, 30000, 39999, 40000, 99999, 1 << 31} {
+		doc := map[string]any{
+			"enabled": true, "type": "MASQUERADE", "ip_version": "IPV4", "protocol": "all",
+			"out_interface": wanID, "description": fmt.Sprintf("nat-range-%d", index), "rule_index": index,
+			"source_filter": filter(), "destination_filter": filter(),
+		}
+		body, status, err := s.PostJSON(ctx, path, doc)
+		if status == 0 {
+			t.Fatalf("transport: %v", err)
+		}
+		v := verdict(status, body)
+		if status/100 == 2 {
+			created := firstData(t, body)
+			id := objectID(created)
+			stored, _, _ := s.GetJSON(ctx, path)
+			for _, item := range asSlice(stored) {
+				if m, _ := item.(map[string]any); m != nil && objectID(m) == id {
+					v = fmt.Sprintf("stored rule_index=%v", m["rule_index"])
+				}
+			}
+			s.DeleteJSON(ctx, path+"/"+id) //nolint:errcheck
+		}
+		got[fmt.Sprintf("rule_index %d", index)] = v
+	}
+	checkFacts(t, "NatRuleIndexRange", running, got, map[string]map[string]string{})
+}
