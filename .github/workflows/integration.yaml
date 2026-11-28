@@ -18,10 +18,11 @@ name: Integration
 #   Integration       the aggregate parent -- require THIS in branch
 #                     protection, not the per-leg checks (see the job below).
 #
-# The forge runs every leg nightly and on dispatch, on the builders that
-# carry the `large` label: they hand each job the guest's Docker socket, which
-# testcontainers and the herder reach through the API, so the default job
-# image needs no docker CLI. Forge pull requests do not boot controllers;
+# The forge runs every leg nightly and on dispatch on `ubuntu-24.04`, which
+# only the four general Docker builders carry (the `large` ones are left to
+# heavier jobs): they hand each job the guest's Docker socket, which
+# testcontainers and the herder reach through the API. Forge pull requests
+# do not boot controllers;
 # four builder slots serve every repository, and a nightly run plus a
 # dispatch before a release is the gate.
 #
@@ -49,7 +50,7 @@ jobs:
     # On the forge: scheduled and dispatched runs only (see the header).
     if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
     name: ${{ matrix.name }}
-    runs-on: ${{ github.server_url == 'https://github.com' && matrix.runner || 'large' }}
+    runs-on: ${{ github.server_url == 'https://github.com' && matrix.runner || 'ubuntu-24.04' }}
     # 49 TestIntegration* functions landed in the five days to 2026-09-18
     # (41 -> 90), and the suite's own -timeout below now measures its
     # ceiling nightly instead of clearing it with room to spare: the
