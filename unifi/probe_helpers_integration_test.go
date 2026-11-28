@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
+	"github.com/ubiquiti-community/go-unifi/internal/fields"
 	"github.com/ubiquiti-community/go-unifi/internal/probe"
 )
 
@@ -235,4 +236,24 @@ func zoneIDByKey(ctx context.Context, t *testing.T, s *controllertest.Session, s
 		}
 	}
 	return ""
+}
+
+// recordedOwnership returns the auto|manual ownership recorded for the
+// running release: the floor's on 10.6.109, the captured release's on
+// 11.0.104. Reading only the captured release's record made every ownership
+// probe on the floor skip as "recorded on 11.0.104", so the floor's record
+// was never checked.
+func recordedOwnership(t *testing.T, live string) map[string]map[string]fields.Preference {
+	t.Helper()
+	releases, err := fields.LoadReleasePreferences()
+	if err != nil {
+		t.Fatalf("load the recorded ownership: %v", err)
+	}
+	for _, r := range releases {
+		if r.Release == live {
+			return r.Tables
+		}
+	}
+	t.Fatalf("no ownership recorded for UniFi Network %s", live)
+	return nil
 }

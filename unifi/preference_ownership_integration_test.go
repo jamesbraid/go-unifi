@@ -15,7 +15,6 @@ import (
 
 	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
-	"github.com/ubiquiti-community/go-unifi/internal/fields"
 )
 
 // preferenceProbe is one auto|manual mode field and a payload rich enough to
@@ -201,11 +200,6 @@ var networkPreferenceProbes = []preferenceProbe{
 func TestIntegrationPreferenceOwnership(t *testing.T) {
 	ctx, c, s := controllertest.PrivateMutatingHarness(t, 20*time.Minute)
 
-	recorded, err := fields.LoadPreferences()
-	if err != nil {
-		t.Fatalf("load the recorded ownership: %v", err)
-	}
-
 	// BEHAVIOR_WRITE=1 re-measures the artifact. The standalone harness
 	// records each mode's owns; the UOS harness records uos_pins -- the
 	// subset of those owns the console holds under BOTH modes. Both run the
@@ -228,6 +222,8 @@ func TestIntegrationPreferenceOwnership(t *testing.T) {
 		t.Fatal(err)
 	}
 	captured = live
+
+	recorded := recordedOwnership(t, live)
 
 	deps := probeDeps{
 		apGroupID:    firstAPGroupID(ctx, t, s, c.Site),

@@ -11,7 +11,6 @@ import (
 
 	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
-	"github.com/ubiquiti-community/go-unifi/internal/fields"
 )
 
 // TestIntegrationDevicePortOverridePreference measures the last of the
@@ -160,10 +159,8 @@ func TestIntegrationDevicePortOverridePreference(t *testing.T) {
 			return
 		}
 
-		recorded, err := fields.LoadPreferences()
-		if err != nil {
-			t.Fatalf("load the recorded ownership: %v", err)
-		}
+		live := controllerVersion(ctx, t, s)
+		recorded := recordedOwnership(t, live)
 		entry, ok := recorded["Device"][key]
 		if !ok {
 			t.Fatalf("no ownership recorded for Device.%s; measured %v. Re-run with BEHAVIOR_WRITE=1 "+
@@ -171,7 +168,7 @@ func TestIntegrationDevicePortOverridePreference(t *testing.T) {
 		}
 		// Same live gate as the sweep: the record holds one build's answer,
 		// and the UOS harness bundles an older Network app than the lock.
-		if live := controllerVersion(ctx, t, s); entry.Measured != "" && entry.Measured != live {
+		if entry.Measured != "" && entry.Measured != live {
 			t.Skipf("recorded on %s, controller is %s; nothing to compare", entry.Measured, live)
 		}
 		if diff := comparePreference(entry.OwnsOn(onUOSHarness()), owned, manual); diff != "" {
