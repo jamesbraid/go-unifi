@@ -1,0 +1,332 @@
+//go:build integration
+
+package unifi
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
+)
+
+// These probes measure the write rules a Terraform provider hit on Network
+// 11 and needs per release: what a WAN create needs for its load-balance
+// type, how IGMP snooping's querier mode constrains a write, whether the
+// locale setting is writable, what a dynamic-routing site-to-site tunnel
+// needs as its local address, whether bgp/config is served, and what makes
+// two NAT creates collide.
+//
+// Each probe logs every observation as a FACT line and compares it with the
+// answer recorded for the lane it runs on. A lane with no recorded answer
+// fails with UNPINNED, listing what it saw, so a new release or harness is
+// measured once and then held.
+
+// lane names the harness a run is on, which is what decides the answers:
+// the same Network release can behave differently inside UniFi OS.
+func lane() string {
+	if h := os.Getenv("UNIFI_TEST_HARNESS"); h != "" {
+		return h
+	}
+	return "network"
+}
+
+// verdict reduces a write's reply to what the facts below record: stored,
+// or rejected with the controller's reason.
+func verdict(status int, body any) string {
+	if status/100 == 2 {
+		return "stored"
+	}
+	if code := v1ErrCode(body); code != "" {
+		return fmt.Sprintf("rejected %d %s", status, code)
+	}
+	return fmt.Sprintf("rejected %d", status)
+}
+
+// checkFacts compares what a probe saw with the answers recorded for this
+// lane. A case missing from the recording fails as UNPINNED.
+func checkFacts(t *testing.T, probe string, running string, got map[string]string, recorded map[string]map[string]string) {
+	t.Helper()
+	for _, k := range sortedKeys(got) {
+		t.Logf("FACT %s [%s, Network %s] %s: %s", probe, lane(), running, k, got[k])
+	}
+	want, ok := recorded[lane()]
+	if !ok {
+		t.Errorf("UNPINNED %s on lane %s (Network %s): record %v", probe, lane(), running, got)
+		return
+	}
+	for _, k := range sortedKeys(got) {
+		if w, ok := want[k]; !ok {
+			t.Errorf("UNPINNED %s on lane %s: %s = %q", probe, lane(), k, got[k])
+		} else if !strings.HasPrefix(got[k], w) {
+			t.Errorf("%s on lane %s: %s = %q, recorded %q", probe, lane(), k, got[k], w)
+		}
+	}
+}
+
+func sortedKeys(m map[string]string) []string {
+	return slices.Sorted(maps.Keys(m))
+}
+
+// TestIntegrationWANLoadBalanceOnCreate measures what a new purpose=wan
+// network needs for wan_load_balance_type: the field omitted, empty, and
+// each allowed value, with weighted also tried with and without a weight.
+// It records what each create stores, so a consumer can fill the field only
+// where the running release needs it.
+func TestIntegrationWANLoadBalanceOnCreate(t *testing.T) {
+	ctx, c, s := controllertest.MutatingHarness(t, 15*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
+
+	cases := []struct {
+		name  string
+		extra map[string]any
+		omit  bool
+	}{
+		{name: "omitted", omit: true},
+		{name: "empty", extra: map[string]any{"wan_load_balance_type": ""}},
+		{name: "failover-only", extra: map[string]any{"wan_load_balance_type": "failover-only"}},
+		{name: "weighted", extra: map[string]any{"wan_load_balance_type": "weighted"}},
+		{name: "weighted+weight", extra: map[string]any{"wan_load_balance_type": "weighted", "wan_load_balance_weight": 50}},
+	}
+	got := map[string]string{}
+	for i, tc := range cases {
+		octet := 140 + i
+		doc := map[string]any{
+			"name": "lb-probe-" + tc.name, "purpose": PurposeWAN, "enabled": true,
+			"wan_networkgroup": wanNetworkGroups[1+i%8], "wan_type": "static", "wan_type_v6": "disabled",
+			"wan_ip": fmt.Sprintf("203.0.%d.2", octet), "wan_netmask": "255.255.255.0",
+			"wan_gateway": fmt.Sprintf("203.0.%d.1", octet), "wan_dns1": fmt.Sprintf("203.0.%d.53", octet),
+			"report_wan_event": false,
+		}
+		for k, v := range tc.extra {
+			doc[k] = v
+		}
+		body, status, err := s.PostJSON(ctx, "/api/s/"+c.Site+"/rest/networkconf", doc)
+		if status == 0 {
+			t.Fatalf("transport: %v", err)
+		}
+		v := verdict(status, body)
+		if status/100 == 2 {
+			id := objectID(firstData(t, body))
+			stored := fetchNetwork(ctx, t, s, c.Site, id)
+			v = fmt.Sprintf("stored type=%v weight=%v", stored["wan_load_balance_type"], stored["wan_load_balance_weight"])
+			deleteNetwork(ctx, t, s, c.Site, id)
+		}
+		got[tc.name] = v
+	}
+
+	checkFacts(t, "WANLoadBalanceOnCreate", running, got, map[string]map[string]string{})
+}
+
+// TestIntegrationIgmpSnoopingQuerier measures the querier fields' factory
+// defaults and which writes the querier mode refuses: the masked write a
+// provider sends (enabled and network_ids only), one naming querier_mode
+// OFF, and PRIMARY_AND_FAILOVER without a primary querier.
+func TestIntegrationIgmpSnoopingQuerier(t *testing.T) {
+	ctx, c, s := controllertest.MutatingHarness(t, 15*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
+	getPath := "/api/s/" + c.Site + "/get/setting/igmp_snooping"
+	putPath := "/api/s/" + c.Site + "/set/setting/igmp_snooping"
+
+	read := func() map[string]any {
+		body, status, err := s.GetJSON(ctx, getPath)
+		if err != nil || status != 200 {
+			t.Fatalf("GET %s: HTTP %d: %v", getPath, status, err)
+		}
+		return firstData(t, body)
+	}
+	original := read()
+	t.Cleanup(func() {
+		s.PutJSON(context.WithoutCancel(ctx), putPath, original) //nolint:errcheck
+	})
+
+	lan := firstCorporateNetworkID(ctx, t, s, c.Site)
+	got := map[string]string{
+		"default querier_mode":     fmt.Sprint(original["querier_mode"]),
+		"default primary_querier":  fmt.Sprint(original["primary_querier"]),
+		"default failover_querier": fmt.Sprint(original["failover_querier"]),
+	}
+	writes := []struct {
+		name string
+		doc  map[string]any
+	}{
+		{"masked enabled+network_ids", map[string]any{"key": "igmp_snooping", "enabled": true, "network_ids": []string{lan}}},
+		{"querier_mode OFF", map[string]any{"key": "igmp_snooping", "enabled": true, "network_ids": []string{lan}, "querier_mode": "OFF"}},
+		{"PRIMARY_AND_FAILOVER without primary", map[string]any{"key": "igmp_snooping", "enabled": true, "network_ids": []string{lan}, "querier_mode": "PRIMARY_AND_FAILOVER"}},
+	}
+	for _, w := range writes {
+		body, status, err := s.PutJSON(ctx, putPath, w.doc)
+		if status == 0 {
+			t.Fatalf("transport: %v", err)
+		}
+		v := verdict(status, body)
+		if status/100 == 2 {
+			v += fmt.Sprintf(" querier_mode=%v", read()["querier_mode"])
+		}
+		got[w.name] = v
+		s.PutJSON(ctx, putPath, original) //nolint:errcheck // reset between writes
+	}
+
+	checkFacts(t, "IgmpSnoopingQuerier", running, got, map[string]map[string]string{})
+}
+
+// TestIntegrationLocaleWrite measures whether the locale setting accepts a
+// timezone write, and whether its read carries attr_no_edit.
+func TestIntegrationLocaleWrite(t *testing.T) {
+	ctx, c, s := controllertest.MutatingHarness(t, 10*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
+	getPath := "/api/s/" + c.Site + "/get/setting/locale"
+	putPath := "/api/s/" + c.Site + "/set/setting/locale"
+
+	body, status, err := s.GetJSON(ctx, getPath)
+	if err != nil || status != 200 {
+		t.Fatalf("GET %s: HTTP %d: %v", getPath, status, err)
+	}
+	original := firstData(t, body)
+	t.Cleanup(func() {
+		s.PutJSON(context.WithoutCancel(ctx), putPath, original) //nolint:errcheck
+	})
+
+	zone := "Europe/Berlin"
+	if original["timezone"] == zone {
+		zone = "America/Denver"
+	}
+	reply, st, err := s.PutJSON(ctx, putPath, map[string]any{"key": "locale", "timezone": zone})
+	if st == 0 {
+		t.Fatalf("transport: %v", err)
+	}
+	got := map[string]string{
+		"attr_no_edit":   fmt.Sprint(original["attr_no_edit"]),
+		"timezone write": verdict(st, reply),
+	}
+	checkFacts(t, "LocaleWrite", running, got, map[string]map[string]string{})
+}
+
+// TestIntegrationSiteVPNDynamicRoutingLocalIP measures what a dynamic-routing
+// IPsec site-to-site create needs as its local address: none, "any", an
+// address the site does not own, and the site's own static WAN address.
+func TestIntegrationSiteVPNDynamicRoutingLocalIP(t *testing.T) {
+	ctx, c, s := controllertest.MutatingHarness(t, 15*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
+
+	wan, err := ensureStaticWAN(ctx, t, s, c.Site)
+	if err != nil {
+		t.Fatalf("seed a static WAN for the tunnel's local address: %v", err)
+	}
+
+	base := func(name, peer string) map[string]any {
+		return map[string]any{
+			"name": name, "purpose": PurposeSiteVPN, "enabled": true,
+			"vpn_type": "ipsec-vpn", "ipsec_interface": wan.Interface, "ipsec_peer_ip": peer,
+			"ipsec_key_exchange": "ikev2", "x_ipsec_pre_shared_key": "s3cret-psk", "ipsec_profile": "customized",
+			"ipsec_encryption": "aes256", "ipsec_hash": "sha256", "ipsec_dh_group": 14,
+			"ipsec_esp_encryption": "aes256", "ipsec_esp_hash": "sha256", "ipsec_esp_dh_group": 14,
+			"ipsec_dynamic_routing": true, "remote_vpn_subnets": []string{},
+		}
+	}
+	cases := []struct {
+		name    string
+		localIP any
+	}{
+		{"local ip omitted", nil},
+		{"local ip any", "any"},
+		{"local ip not owned", "198.51.100.7"},
+		{"local ip is the static WAN", wan.IP},
+	}
+	got := map[string]string{}
+	for i, tc := range cases {
+		doc := base("dynroute-"+fmt.Sprint(i), fmt.Sprintf("203.0.113.%d", 70+i))
+		if tc.localIP != nil {
+			doc["ipsec_local_ip"] = tc.localIP
+		}
+		body, status, err := s.PostJSON(ctx, "/api/s/"+c.Site+"/rest/networkconf", doc)
+		if status == 0 {
+			t.Fatalf("transport: %v", err)
+		}
+		got[tc.name] = verdict(status, body)
+		if status/100 == 2 {
+			deleteNetwork(ctx, t, s, c.Site, objectID(firstData(t, body)))
+		}
+	}
+	checkFacts(t, "SiteVPNDynamicRoutingLocalIP", running, got, map[string]map[string]string{})
+}
+
+// TestIntegrationBGPConfigServed measures whether bgp/config answers at all
+// on a site with no gateway, which decides whether a consumer can expect an
+// error or a document.
+func TestIntegrationBGPConfigServed(t *testing.T) {
+	ctx, c, s := controllertest.MutatingHarness(t, 10*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
+	path := "/v2/api/site/" + c.Site + "/bgp/config"
+
+	body, status, _ := s.GetJSON(ctx, path)
+	got := map[string]string{"GET with no gateway": fmt.Sprintf("HTTP %d %s", status, v1ErrCode(body))}
+	reply, st, _ := s.PostJSON(ctx, path, map[string]any{"frr_bgpd_config": "router bgp 65001\n", "uploaded_file_name": "probe.conf"})
+	got["POST with no gateway"] = verdict(st, reply)
+	checkFacts(t, "BGPConfigServed", running, got, map[string]map[string]string{})
+}
+
+// TestIntegrationNatCreateCollision measures what makes two NAT creates
+// collide: the same MASQUERADE rule twice with no rule_index, and the site's
+// rules before either, to see whether the site starts with any.
+func TestIntegrationNatCreateCollision(t *testing.T) {
+	ctx, c, s := controllertest.MutatingHarness(t, 10*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
+	path := "/v2/api/site/" + c.Site + "/nat"
+	wanID := ensureWANNetwork(ctx, t, s, c.Site)
+
+	existing, _, _ := s.GetJSON(ctx, path)
+	t.Logf("NAT rules on the site before the probe: %s", jsonText(existing))
+
+	filter := func() map[string]any {
+		return map[string]any{"filter_type": "NONE", "firewall_group_ids": []string{}, "invert_address": false, "invert_port": false}
+	}
+	rule := func(desc string) map[string]any {
+		return map[string]any{
+			"enabled": true, "type": "MASQUERADE", "ip_version": "IPV4", "protocol": "all",
+			"out_interface": wanID, "description": desc,
+			"source_filter": filter(), "destination_filter": filter(),
+		}
+	}
+	got := map[string]string{"rules before": fmt.Sprint(len(asSlice(existing)))}
+	for _, name := range []string{"first", "second"} {
+		body, status, err := s.PostJSON(ctx, path, rule("nat-collide-"+name))
+		if status == 0 {
+			t.Fatalf("transport: %v", err)
+		}
+		v := verdict(status, body)
+		if status/100 == 2 {
+			created := firstData(t, body)
+			v = fmt.Sprintf("stored rule_index=%v", created["rule_index"])
+			id := objectID(created)
+			t.Cleanup(func() { s.DeleteJSON(context.WithoutCancel(ctx), path+"/"+id) }) //nolint:errcheck
+		} else {
+			t.Logf("%s create refused: %s", name, jsonText(body))
+		}
+		got[name+" create"] = v
+	}
+	checkFacts(t, "NatCreateCollision", running, got, map[string]map[string]string{})
+}
+
+// firstCorporateNetworkID returns the site's first corporate network.
+func firstCorporateNetworkID(ctx context.Context, t *testing.T, s *controllertest.Session, site string) string {
+	t.Helper()
+	nets, err := listNetworks(ctx, s, site)
+	if err != nil {
+		t.Fatalf("list networkconf: %v", err)
+	}
+	for _, n := range nets {
+		if p, _ := n["purpose"].(string); p == PurposeCorporate {
+			if id := objectID(n); id != "" {
+				return id
+			}
+		}
+	}
+	t.Fatalf("site %s has no corporate network", site)
+	return ""
+}
