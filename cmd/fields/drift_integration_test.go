@@ -65,19 +65,12 @@ func TestIntegrationV2Drift(t *testing.T) {
 	// a pass and is exactly how the zone write below stayed hidden for so
 	// long.
 	//
-	// Three schemas stay unseeded, all for reasons that are not about the
-	// payload. TestIntegrationGatewayFeatureGate re-probed the set once with
-	// an emulated UXGENT gateway adopted and once with no gateway at all:
-	//   BgpConfig            needs an adopted gateway that claims the BGP
-	//                        capability bit, which no bare harness has --
-	//                        covered by TestIntegrationSeededUOSBgpConfig
-	//   FirewallPolicy       needs source/destination zone ids. Running the
-	//                        zone migration below is NOT enough on its own:
-	//                        measured 2026-08-01, firewall-policies is still
-	//                        [] afterwards, because the rule-conversion step
-	//                        has no firewall or traffic rules to convert on a
-	//                        fresh site.
-	//   NetworkMembersGroup  405 -- the v2 collection is not POST-writable here
+	// FirewallPolicy and NetworkMembersGroup are seeded by seedV2Policies
+	// below: a migrated site converts no rules into policies when it has none,
+	// so the probe writes one against the migrated zones, and the members
+	// group is written through its singular path, the one that serves every
+	// verb but the list. Two stay unseedable, each with the reason in
+	// unseedable below, and skip only when their collection is empty.
 	//
 	// Nat, TrafficRoute and OSPFRouter used to sit in that list too. What
 	// blocked them was never gateway hardware — the gateway-adopted and
@@ -100,6 +93,7 @@ func TestIntegrationV2Drift(t *testing.T) {
 		migrateZoneBasedFirewall(ctx, t, c, s)
 		seedFirewallZone(ctx, t, c, s)
 		seedGatewayV2Collections(ctx, t, c, s)
+		seedV2Policies(ctx, t, c, s)
 
 		seed := map[string]any{
 			"enabled":     true,
@@ -154,7 +148,13 @@ func TestIntegrationV2Drift(t *testing.T) {
 
 			observed := observedObjects(body)
 			if len(observed) == 0 {
-				t.Skipf("no live objects to compare (empty collection)")
+				if reason, ok := unseedable[probe.schemaFile]; ok {
+					t.Skipf("empty collection: %s", reason)
+				}
+				if !seedable(t) {
+					t.Skipf("no live objects to compare (empty collection)")
+				}
+				t.Fatalf("collection is empty after seeding; the seed above should have landed an object")
 			}
 
 			r := driftCompare(observed, schema)
@@ -399,6 +399,66 @@ func migrateZoneBasedFirewall(ctx context.Context, t *testing.T, c *controllerte
 			"Collection: %v", status, missing, zones)
 	}
 	t.Logf("zone-based firewall migration: site has all six default zones")
+}
+
+// unseedable names the v2 schemas no harness can populate, with the
+// measured reason. They skip only when their collection is empty, so a
+// controller that starts storing them is compared rather than skipped.
+var unseedable = map[string]string{
+	// TestIntegrationGatewayFeatureGate: bgp/config refuses every write
+	// unless an adopted gateway claims the BGP capability bit, and no
+	// harness lane adopts one that does.
+	"BgpConfig.json": "bgp/config needs an adopted gateway that claims the BGP capability, which no harness lane has",
+	// TestIntegrationDeviceTagWriteContract: the standalone controller
+	// acknowledges a device-tag create and stores nothing. UniFi OS
+	// stores it, so seedV2Policies' tag is compared there.
+	"DeviceTag.json": "the standalone controller acknowledges a device-tag create and stores nothing",
+}
+
+// seedV2Policies lands one firewall policy, one network members group and
+// one device tag. It runs after the zone migration, since a policy names a
+// source and destination zone. The device tag is best effort: only UniFi OS
+// stores it (see unseedable).
+func seedV2Policies(ctx context.Context, t *testing.T, c *controllertest.Controller, s *controllertest.Session) {
+	t.Helper()
+
+	zones, status, err := s.GetJSON(ctx, fmt.Sprintf("/v2/api/site/%s/firewall/zone", c.Site))
+	if err != nil || status != 200 {
+		t.Fatalf("seed firewall policy: list zones: status=%d err=%v", status, err)
+	}
+	byKey := map[string]string{}
+	list, _ := zones.([]any)
+	for _, item := range list {
+		z, _ := item.(map[string]any)
+		key, _ := z["zone_key"].(string)
+		id, _ := z["_id"].(string)
+		if key != "" && id != "" {
+			byKey[key] = id
+		}
+	}
+	policy := map[string]any{
+		"name": "drift-probe-policy", "enabled": true,
+		"action": "ALLOW", "predefined": false, "index": 26000,
+		"protocol": "all", "ip_version": "BOTH",
+		"connection_state_type": "ALL", "connection_states": []string{},
+		"source":      map[string]any{"zone_id": byKey["internal"], "matching_target": "ANY"},
+		"destination": map[string]any{"zone_id": byKey["external"], "matching_target": "ANY"},
+		"logging":     false, "create_allow_respond": true,
+		"schedule": map[string]any{"mode": "ALWAYS", "time_all_day": true, "repeat_on_days": []string{}},
+	}
+	if body, status, err := s.PostJSON(ctx, fmt.Sprintf("/v2/api/site/%s/firewall-policies", c.Site), policy); err != nil || status >= 300 {
+		t.Fatalf("seed firewall policy: HTTP %d: %v %v", status, body, err)
+	}
+
+	group := map[string]any{"name": "drift-probe-group", "type": "CLIENTS", "members": []string{}}
+	if body, status, err := s.PostJSON(ctx, fmt.Sprintf("/v2/api/site/%s/network-members-group", c.Site), group); err != nil || status >= 300 {
+		t.Fatalf("seed network members group: HTTP %d: %v %v", status, body, err)
+	}
+
+	tag := map[string]any{"name": "drift-probe-tag", "member_device_macs": []string{}}
+	if _, status, err := s.PostJSON(ctx, fmt.Sprintf("/v2/api/site/%s/device-tags", c.Site), tag); status >= 300 {
+		t.Logf("seed device tag: HTTP %d (%v); compared only where the controller stores it", status, err)
+	}
 }
 
 // seedFirewallZone lands one non-default firewall zone so the FirewallZone
