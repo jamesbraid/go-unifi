@@ -12,8 +12,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/http/cookiejar"
+	"sync"
 	"time"
 )
 
@@ -42,6 +44,14 @@ type Session struct {
 	// and is not rate-limited the way SSO login is.
 	apiKey string
 	client *http.Client
+
+	// username and password are the classic credentials Login last
+	// succeeded with, kept so a session the controller stops honouring can
+	// log in again; see do. Empty for API-key and UniFi OS sessions.
+	username, password string
+	// relogin serialises re-logins, so tests sharing one session that all
+	// see the expired cookie at once log in once rather than each in turn.
+	relogin sync.Mutex
 }
 
 func NewSession(baseURL string) *Session {
@@ -150,6 +160,7 @@ func (s *Session) Login(ctx context.Context, username, password string) error {
 	if body.Meta.RC != "ok" {
 		return fmt.Errorf("login returned meta.rc %q", body.Meta.RC)
 	}
+	s.username, s.password = username, password
 	return nil
 }
 
@@ -190,7 +201,50 @@ func (s *Session) PutJSON(ctx context.Context, path string, body any) (any, int,
 	return s.do(ctx, http.MethodPut, path, payload)
 }
 
+// do sends one request. On a classic session, a 401 api.err.LoginRequired
+// means the controller stopped honouring the cookie -- seen mid-suite on
+// 10.6.109 with one session shared across a whole test binary -- so do logs
+// in again with the same credentials and retries once. A second
+// LoginRequired is returned as is.
 func (s *Session) do(ctx context.Context, method, path string, payload []byte) (any, int, error) {
+	decoded, status, err := s.send(ctx, method, path, payload)
+	if status != http.StatusUnauthorized || s.username == "" || !loginRequired(decoded) {
+		return decoded, status, err
+	}
+	if lerr := s.loginAgain(ctx); lerr != nil {
+		return decoded, status, err
+	}
+	return s.send(ctx, method, path, payload)
+}
+
+// loginAgain logs the classic session in again, once for every caller that
+// saw the cookie expire together.
+func (s *Session) loginAgain(ctx context.Context) error {
+	s.relogin.Lock()
+	defer s.relogin.Unlock()
+	// Another caller may have logged in while this one waited; a cheap
+	// authenticated read says whether the cookie works again.
+	if _, status, _ := s.send(ctx, http.MethodGet, "/api/self", nil); status == http.StatusOK {
+		return nil
+	}
+	log.Printf("controllertest: %s stopped honouring the session (api.err.LoginRequired); logging in again", s.baseURL)
+	if err := s.Login(ctx, s.username, s.password); err != nil {
+		log.Printf("controllertest: logging in again to %s: %v", s.baseURL, err)
+		return err
+	}
+	return nil
+}
+
+// loginRequired reports whether a decoded body is the classic controller's
+// expired-session envelope.
+func loginRequired(decoded any) bool {
+	m, _ := decoded.(map[string]any)
+	meta, _ := m["meta"].(map[string]any)
+	msg, _ := meta["msg"].(string)
+	return msg == "api.err.LoginRequired"
+}
+
+func (s *Session) send(ctx context.Context, method, path string, payload []byte) (any, int, error) {
 	var reader io.Reader
 	if payload != nil {
 		reader = bytes.NewReader(payload)

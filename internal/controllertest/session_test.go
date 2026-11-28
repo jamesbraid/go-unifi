@@ -6,7 +6,9 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -265,5 +267,99 @@ func TestSessionDeleteJSON(t *testing.T) {
 	_, status, err := s.DeleteJSON(ctx, "/api/s/default/rest/networkconf/new-id")
 	if err != nil || status != 200 {
 		t.Fatalf("delete: status=%d err=%v", status, err)
+	}
+}
+
+// expiringController hands out a session cookie that expire() invalidates,
+// answering 401 api.err.LoginRequired to any request carrying a stale one,
+// as the classic controller does. logins counts successful logins.
+type expiringController struct {
+	mu         sync.Mutex
+	generation int
+	logins     int
+	alwaysDeny bool
+}
+
+func (e *expiringController) expire() {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.generation++
+}
+
+func (e *expiringController) server(t *testing.T) *httptest.Server {
+	t.Helper()
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
+		e.mu.Lock()
+		defer e.mu.Unlock()
+		e.logins++
+		http.SetCookie(w, &http.Cookie{Name: "unifises", Value: strconv.Itoa(e.generation), Path: "/"})
+		w.Write([]byte(`{"meta":{"rc":"ok"},"data":[]}`))
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		e.mu.Lock()
+		defer e.mu.Unlock()
+		c, err := r.Cookie("unifises")
+		if e.alwaysDeny || err != nil || c.Value != strconv.Itoa(e.generation) {
+			w.WriteHeader(http.StatusUnauthorized)
+			w.Write([]byte(`{"meta":{"rc":"error","msg":"api.err.LoginRequired"},"data":[]}`))
+			return
+		}
+		w.Write([]byte(`{"meta":{"rc":"ok"},"data":[{"name":"default"}]}`))
+	})
+	srv := httptest.NewTLSServer(mux)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// A shared session whose cookie the controller stops honouring logs in
+// again and the request goes through, instead of every later test failing
+// with LoginRequired.
+func TestSessionLogsInAgainWhenTheCookieExpires(t *testing.T) {
+	e := &expiringController{}
+	s := NewSession(e.server(t).URL)
+	ctx := context.Background()
+	if err := s.Login(ctx, "admin", "admin"); err != nil {
+		t.Fatal(err)
+	}
+	e.expire()
+
+	_, status, err := s.PostJSON(ctx, "/api/s/default/cmd/sitemgr", map[string]any{"cmd": "add-site"})
+	if err != nil || status != http.StatusOK {
+		t.Fatalf("after the cookie expired: HTTP %d, %v; want a re-login and 200", status, err)
+	}
+	if e.logins != 2 {
+		t.Errorf("logins = %d, want 2 (the first and one re-login)", e.logins)
+	}
+}
+
+// A controller that refuses the session even after a fresh login gets one
+// retry, not a loop, and the caller sees the 401.
+func TestSessionLogsInAgainOnlyOnce(t *testing.T) {
+	e := &expiringController{}
+	s := NewSession(e.server(t).URL)
+	ctx := context.Background()
+	if err := s.Login(ctx, "admin", "admin"); err != nil {
+		t.Fatal(err)
+	}
+	e.alwaysDeny = true
+
+	_, status, _ := s.GetJSON(ctx, "/api/s/default/stat/sysinfo")
+	if status != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want the controller's 401", status)
+	}
+	if e.logins != 2 {
+		t.Errorf("logins = %d, want 2", e.logins)
+	}
+}
+
+// A session that never logged in has no credentials to retry with, so a
+// 401 is returned as the controller sent it.
+func TestSessionWithoutLoginDoesNotRetry(t *testing.T) {
+	e := &expiringController{}
+	s := NewSession(e.server(t).URL)
+	_, status, _ := s.GetJSON(context.Background(), "/api/s/default/stat/sysinfo")
+	if status != http.StatusUnauthorized || e.logins != 0 {
+		t.Fatalf("status %d after %d logins; want 401 and none", status, e.logins)
 	}
 }
