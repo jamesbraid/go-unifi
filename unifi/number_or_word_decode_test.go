@@ -82,6 +82,17 @@ func TestNumberOrWordFieldsDecodeBothWireForms(t *testing.T) {
 			},
 		},
 		{
+			// Numbers only, but its validator's lookahead hid that from the
+			// integer inference. 11.0.104 echoes it as a JSON number, the
+			// SDK writes it as a string, and both have to decode.
+			name: "DHCPOption.Code", number: `{"code":100}`, word: `{"code":"100"}`,
+			decode: func(t *testing.T, body string) string {
+				var v DHCPOption
+				mustUnmarshal(t, body, &v)
+				return v.Code
+			},
+		},
+		{
 			name: "settings.GuestAccess.Expire", number: `{"expire":480}`, word: `{"expire":"custom"}`,
 			decode: func(t *testing.T, body string) string {
 				var v settings.GuestAccess

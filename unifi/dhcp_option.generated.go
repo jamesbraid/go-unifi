@@ -31,6 +31,7 @@ type DHCPOption struct {
 func (dst *DHCPOption) UnmarshalJSON(b []byte) error {
 	type Alias DHCPOption
 	aux := &struct {
+		Code  types.Number  `json:"code"`
 		Width *types.Number `json:"width"`
 
 		*Alias
@@ -42,6 +43,7 @@ func (dst *DHCPOption) UnmarshalJSON(b []byte) error {
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
 	}
+	dst.Code = aux.Code.String()
 	if aux.Width != nil {
 		if val, err := aux.Width.Int64(); err == nil {
 			dst.Width = &val

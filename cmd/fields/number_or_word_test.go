@@ -196,3 +196,27 @@ func TestWithNumberOrWordDecodingRunsAfterTheResourceProcessor(t *testing.T) {
 }
 
 var errRefused = errors.New("refused")
+
+// A numeric validator Go's regexp cannot compile, because of a lookahead,
+// still decodes through types.Number: DHCPOption.code arrives as a JSON
+// number from 11.0.104 and the integer inference gives up on its pattern.
+func TestAdmitsOnlyNumbersBehindLookaround(t *testing.T) {
+	cases := []struct {
+		pattern string
+		want    bool
+	}{
+		{`^(?!(?:15|42|43|44|51|66|67|252)$)([7-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-4])$`, true},
+		{`^(?!foo)[a-z]+$`, false},        // words behind a lookahead are not numbers
+		{`^(?=.*[0-9])[a-z0-9]+$`, false}, // accepts words too
+		{`^([7-9]|[1-9][0-9])$`, false},   // compiles, so the ordinary rules decide
+		{``, false},
+	}
+	for _, c := range cases {
+		if got := admitsOnlyNumbersBehindLookaround(c.pattern); got != c.want {
+			t.Errorf("admitsOnlyNumbersBehindLookaround(%q) = %v, want %v", c.pattern, got, c.want)
+		}
+	}
+	if got := stripLookaround(`^(?!(?:1|2)$)(3|4)$`); got != `^(3|4)$` {
+		t.Errorf("stripLookaround = %q", got)
+	}
+}

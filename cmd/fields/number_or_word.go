@@ -109,6 +109,68 @@ func admitsNumberOrWord(pattern string) bool {
 	return number && word
 }
 
+// stripLookaround removes every lookahead and lookbehind group, which Go's
+// regexp cannot compile. What is left accepts a superset of what the
+// validator does, which is enough to ask whether it accepts words at all.
+func stripLookaround(pattern string) string {
+	var out strings.Builder
+	for i := 0; i < len(pattern); i++ {
+		if pattern[i] == '\\' && i+1 < len(pattern) {
+			out.WriteString(pattern[i : i+2])
+			i++
+			continue
+		}
+		rest := pattern[i:]
+		if !strings.HasPrefix(rest, "(?=") && !strings.HasPrefix(rest, "(?!") &&
+			!strings.HasPrefix(rest, "(?<=") && !strings.HasPrefix(rest, "(?<!") {
+			out.WriteByte(pattern[i])
+			continue
+		}
+		// Skip to the group's closing parenthesis.
+		depth := 0
+		for j := i; j < len(pattern); j++ {
+			switch pattern[j] {
+			case '\\':
+				j++
+			case '(':
+				depth++
+			case ')':
+				depth--
+			}
+			if depth == 0 {
+				i = j
+				break
+			}
+		}
+	}
+	return out.String()
+}
+
+// admitsOnlyNumbersBehindLookaround reports whether a validator that Go's
+// regexp cannot compile, because of a lookaround, accepts numbers and no
+// words once the lookaround is removed. The integer inference reads the
+// pattern's text and gives up on one like DHCPOption.code's
+// "^(?!(?:15|42|...)$)([7-9]|[1-9][0-9]|...)$", so the field stays a string
+// while the controller sends the value as a JSON number (measured on
+// 11.0.104), and the read fails.
+func admitsOnlyNumbersBehindLookaround(pattern string) bool {
+	if pattern == "" {
+		return false
+	}
+	if _, err := regexp.Compile(pattern); err == nil {
+		return false // compiles, so the ordinary rules already saw it
+	}
+	stripped := stripLookaround(pattern)
+	if stripped == pattern {
+		return false
+	}
+	re := branchMatcher(stripped)
+	if re == nil {
+		return false
+	}
+	return acceptsAny(re, numericProbes) && !acceptsAny(re, wordProbes)
+}
+
 // withNumberOrWordDecoding applies the rule after the resource's own
 // processor has had its say, so a hand-written decision still wins.
 //
@@ -124,7 +186,8 @@ func withNumberOrWordDecoding(next func(string, *FieldInfo) error) func(string, 
 			}
 		}
 		if f.FieldType == fields.String && !f.IsPointer &&
-			f.CustomUnmarshalType == "" && admitsNumberOrWord(f.FieldValidation) {
+			f.CustomUnmarshalType == "" &&
+			(admitsNumberOrWord(f.FieldValidation) || admitsOnlyNumbersBehindLookaround(f.FieldValidation)) {
 			f.CustomUnmarshalType = fields.Number
 		}
 		return nil
