@@ -86,9 +86,8 @@ Retires: the manual jar-reading step, and the heuristic's probe corpus.
 The GitHub fork carried a Dependabot config that never ran once — forks do
 not get Dependabot, so every action and module pin was manually maintained
 while appearing covered. Renovate took the job: `renovate.json` holds the
-config, `.github/workflows/renovate.yml` runs it nightly against the
-canonical forge, and it fails loudly without a token rather than quietly
-skipping the way its predecessor did. `.github/dependabot.yml` is gone.
+config, and one Renovate job on the canonical forge runs it for every
+repository there. `.github/dependabot.yml` is gone.
 
 ## 6. Gate tagging in CI
 

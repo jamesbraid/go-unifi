@@ -94,11 +94,9 @@ controller images (`ghcr.io/jamesbraid/unifi-network`, built from
 and the device emulator
 ([jamesbraid/unifi-emu](https://github.com/jamesbraid/unifi-emu)). The sim
 image's `admin`/`admin` credentials are part of the image contract, not
-secrets, so any fork can run the gates. Two workflows do need a
+secrets, so any fork can run the gates. One workflow does need a
 credential: `capture`, whose PR-opening plumbing is GitHub-specific and
-wants a schema-bot app or PAT so its PRs trigger CI, and `renovate`,
-which fails loudly rather than quietly skipping when `RENOVATE_TOKEN` is
-missing.
+wants a schema-bot app or PAT so its PRs trigger CI.
 
 | Workflow | Trigger | Job |
 | --- | --- | --- |
@@ -108,7 +106,6 @@ missing.
 | `auto-release` | merge touching schemas/{VERSION,SOURCE,ARTIFACT} | apidiff, then tag the next minor |
 | `release` | tag push | goreleaser release notes naming the controller train |
 | `rebuild` | generator input or output changes, dispatch | from-scratch regenerate-and-diff on a stock runner |
-| `renovate` | nightly, dispatch | Renovate against the canonical forge; forge-only |
 
 ## Releasing for a new controller version
 
