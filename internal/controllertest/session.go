@@ -124,15 +124,21 @@ func (s *Session) LoginUOS(ctx context.Context, username, password string) error
 	return nil
 }
 
-// RefreshUOS logs a UniFi OS SSO session in again with the credentials
-// LoginUOS last succeeded with. It reports false for any other kind of
-// session. Mind the console's login rate limit: this is for a session that
-// has stopped working, never for routine use.
-func (s *Session) RefreshUOS(ctx context.Context) (bool, error) {
-	if s.uosUsername == "" || s.apiKey != "" {
+// Refresh logs a session in again with the credentials it last logged in
+// with: UniFi OS SSO or the classic /api/login. It reports false for an
+// API-key session, which has nothing to refresh. Mind the console's login
+// rate limit: this is for a session that has stopped working, never for
+// routine use.
+func (s *Session) Refresh(ctx context.Context) (bool, error) {
+	switch {
+	case s.apiKey != "":
 		return false, nil
+	case s.uosUsername != "":
+		return true, s.LoginUOS(ctx, s.uosUsername, s.uosPassword)
+	case s.username != "":
+		return true, s.Login(ctx, s.username, s.password)
 	}
-	return true, s.LoginUOS(ctx, s.uosUsername, s.uosPassword)
+	return false, nil
 }
 
 // Login authenticates against the classic /api/login endpoint; the session
