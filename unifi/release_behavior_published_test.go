@@ -121,3 +121,26 @@ func TestEmptyNameStaysOffTheWire(t *testing.T) {
 		}
 	}
 }
+
+// TestPublishedBranchRequirementsArePerRelease pins the purpose-conditional
+// requirements a consumer reads at runtime. Network 11 refuses a WAN create
+// without wan_load_balance_type (api.err.WanLoadBalanceTypeMissing), and
+// 10.6.109 accepts one with nothing beyond the purpose; one struct tag cannot
+// say "on 11 only", so the rule lives here.
+func TestPublishedBranchRequirementsArePerRelease(t *testing.T) {
+	const wan = "purpose=wan"
+	floor := BehaviorFor(FloorVersion).RequiredOnCreateWhen["Network"]
+	current := BehaviorFor(UnifiVersion).RequiredOnCreateWhen["Network"]
+	if got, ok := floor[wan]; !ok || len(got) != 0 {
+		t.Errorf("10.6.109 %s requires %v (recorded: %v); want a measured empty set", wan, got, ok)
+	}
+	if got := current[wan]; !slices.Equal(got, []string{"wan_load_balance_type"}) {
+		t.Errorf("11.0.104 %s requires %v, want [wan_load_balance_type]", wan, got)
+	}
+	const sitevpn = "purpose=site-vpn,vpn_type=ipsec-vpn"
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		if !slices.Contains(BehaviorFor(r).RequiredOnCreateWhen["Network"][sitevpn], "ipsec_peer_ip") {
+			t.Errorf("%s %s does not require ipsec_peer_ip", r, sitevpn)
+		}
+	}
+}

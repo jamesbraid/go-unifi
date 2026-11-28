@@ -18,6 +18,13 @@ type ReleaseBehavior struct {
 	// array element is marked "[]" ("areas[].network_ids").
 	RequiredOnCreate map[string][]string
 
+	// RequiredOnCreateWhen lists, per generated type, the fields a create
+	// needs only on some branch of the resource, keyed by that branch: the
+	// wire fields and values that select it, sorted and comma-separated
+	// ("purpose=site-vpn,vpn_type=ipsec-vpn"). A create on that branch is
+	// refused without them; RequiredOnCreate holds what every branch needs.
+	RequiredOnCreateWhen map[string]map[string][]string
+
 	// CoercionFloors is keyed as FieldCoercionFloors is: the value the
 	// controller stored when a below-range value was written.
 	CoercionFloors map[string]map[string]string
@@ -57,6 +64,36 @@ var BehaviorByRelease = []ReleaseBehavior{
 			"TrafficRoute":        {"matching_target", "network_id", "target_devices"},
 			"WLAN":                {"ap_group_ids"},
 		},
+		RequiredOnCreateWhen: map[string]map[string][]string{
+			"Client": {
+				"local_dns_record_enabled=true": {"local_dns_record", "use_fixedip"},
+				"use_fixedip=true":              {"fixed_ip"},
+			},
+			"DynamicDNS": {
+				"service=custom": {"server"},
+			},
+			"Network": {
+				"purpose=corporate": {"vlan", "vlan_enabled"},
+				"purpose=guest":     {"vlan", "vlan_enabled"},
+				"purpose=remote-user-vpn,vpn_type=openvpn-server": {"local_port", "radiusprofile_id", "vpn_type"},
+				"purpose=site-vpn,vpn_type=ipsec-vpn":             {"ipsec_interface", "ipsec_peer_ip", "remote_vpn_subnets", "vpn_type", "x_ipsec_pre_shared_key"},
+				"purpose=vlan-only":                               {"vlan", "vlan_enabled"},
+				"purpose=vpn-client,vpn_type=wireguard-client":    {"dhcpd_dns_1", "ip_subnet", "wireguard_client_peer_ip", "wireguard_client_peer_port", "wireguard_client_peer_public_key", "x_wireguard_private_key"},
+				"purpose=wan": {},
+			},
+			"Routing": {
+				"static-route_type=blackhole":       {},
+				"static-route_type=interface-route": {"static-route_interface"},
+				"static-route_type=nexthop-route":   {"static-route_nexthop"},
+			},
+			"WLAN": {
+				"security=open":   {"ap_group_ids"},
+				"security=osen":   {"ap_group_ids", "radiusprofile_id"},
+				"security=wep":    {"ap_group_ids"},
+				"security=wpaeap": {"ap_group_ids", "radiusprofile_id"},
+				"security=wpapsk": {"ap_group_ids"},
+			},
+		},
 		CoercionFloors: map[string]map[string]string{
 			"HotspotPackage": {},
 			"SettingUsg":     {},
@@ -91,6 +128,36 @@ var BehaviorByRelease = []ReleaseBehavior{
 			"TrafficRoute":        {"matching_target", "network_id", "target_devices"},
 			"WLAN":                {"ap_group_ids"},
 			"WireGuardPeer":       {"name", "public_key"},
+		},
+		RequiredOnCreateWhen: map[string]map[string][]string{
+			"Client": {
+				"local_dns_record_enabled=true": {"local_dns_record", "use_fixedip"},
+				"use_fixedip=true":              {"fixed_ip"},
+			},
+			"DynamicDNS": {
+				"service=custom": {"server"},
+			},
+			"Network": {
+				"purpose=corporate": {"vlan", "vlan_enabled"},
+				"purpose=guest":     {"vlan", "vlan_enabled"},
+				"purpose=remote-user-vpn,vpn_type=openvpn-server": {"local_port", "radiusprofile_id", "vpn_type"},
+				"purpose=site-vpn,vpn_type=ipsec-vpn":             {"ipsec_interface", "ipsec_peer_ip", "remote_vpn_subnets", "vpn_type", "x_ipsec_pre_shared_key"},
+				"purpose=vlan-only":                               {"vlan", "vlan_enabled"},
+				"purpose=vpn-client,vpn_type=wireguard-client":    {"dhcpd_dns_1", "ip_subnet", "wireguard_client_peer_ip", "wireguard_client_peer_port", "wireguard_client_peer_public_key", "x_wireguard_private_key"},
+				"purpose=wan": {"wan_load_balance_type"},
+			},
+			"Routing": {
+				"static-route_type=blackhole":       {},
+				"static-route_type=interface-route": {"static-route_interface"},
+				"static-route_type=nexthop-route":   {"static-route_nexthop"},
+			},
+			"WLAN": {
+				"security=open":   {"ap_group_ids"},
+				"security=osen":   {"ap_group_ids", "radiusprofile_id"},
+				"security=wep":    {"ap_group_ids"},
+				"security=wpaeap": {"ap_group_ids", "radiusprofile_id"},
+				"security=wpapsk": {"ap_group_ids"},
+			},
 		},
 		CoercionFloors: map[string]map[string]string{
 			"HotspotPackage": {

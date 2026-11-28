@@ -118,6 +118,13 @@ type ReleaseBehavior struct {
 	// array element is marked "[]" ("areas[].network_ids").
 	RequiredOnCreate map[string][]string
 
+	// RequiredOnCreateWhen lists, per generated type, the fields a create
+	// needs only on some branch of the resource, keyed by that branch: the
+	// wire fields and values that select it, sorted and comma-separated
+	// ("purpose=site-vpn,vpn_type=ipsec-vpn"). A create on that branch is
+	// refused without them; RequiredOnCreate holds what every branch needs.
+	RequiredOnCreateWhen map[string]map[string][]string
+
 	// CoercionFloors is keyed as FieldCoercionFloors is: the value the
 	// controller stored when a below-range value was written.
 	CoercionFloors map[string]map[string]string
@@ -151,6 +158,27 @@ var BehaviorByRelease = []ReleaseBehavior{
 				fmt.Fprintf(&b, "%q", f)
 			}
 			b.WriteString("},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tRequiredOnCreateWhen: map[string]map[string][]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			when := r.Measured.Writes[name].RequiredOnCreateWhen
+			if len(when) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, branch := range slices.Sorted(maps.Keys(when)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {", branch)
+				for i, f := range slices.Sorted(slices.Values(when[branch])) {
+					if i > 0 {
+						b.WriteString(", ")
+					}
+					fmt.Fprintf(&b, "%q", f)
+				}
+				b.WriteString("},\n")
+			}
+			b.WriteString("\t\t\t},\n")
 		}
 		b.WriteString("\t\t},\n")
 
