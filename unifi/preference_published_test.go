@@ -60,6 +60,12 @@ func TestPublishedOwnershipIsPerRelease(t *testing.T) {
 	if got := retention(PreferencesFor("11.0.104")).OwnsOn(false); !slices.Equal(got, others) {
 		t.Errorf("11.0.104 owns %v, want only the others window", got)
 	}
+	// Measured on the forge 2026-11-28, UniFi OS 5.1.42 build 5.1.42-4: the
+	// console pins the 5-minute and hourly windows, so inside UniFi OS auto
+	// owns only the others window on 10.6.109 too.
+	if got := retention(PreferencesFor("10.6.109")).OwnsOn(true); !slices.Equal(got, others) {
+		t.Errorf("10.6.109 inside UniFi OS owns %v, want only the others window", got)
+	}
 
 	// PreferenceOwnedFields stays the captured release's table.
 	for _, p := range PreferenceOwnedFields["SettingSuperMgmt"] {

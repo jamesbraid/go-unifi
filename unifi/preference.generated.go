@@ -284,6 +284,9 @@ var PreferenceOwnedFieldsByRelease = []ReleaseOwnership{
 				"data_retention_time_in_hours_for_5minutes_scale",
 				"data_retention_time_in_hours_for_hourly_scale",
 				"data_retention_time_in_hours_for_others",
+			}, UOSExcludes: []string{
+				"data_retention_time_in_hours_for_5minutes_scale",
+				"data_retention_time_in_hours_for_hourly_scale",
 			}},
 		},
 		"SettingUsg": {
