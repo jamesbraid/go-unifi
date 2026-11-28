@@ -481,7 +481,10 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 		return map[string]any{"filter_type": "NONE", "firewall_group_ids": []string{}, "invert_address": false, "invert_port": false}
 	}
 	got := map[string]string{}
-	for _, index := range []int64{-1, 0, 1, 999, 1000, 9999, 10000, 19999, 20000, 29999, 30000, 39999, 40000, 99999, 1 << 31} {
+	for _, index := range []int64{
+		-1, 0, 1, 999, 1000, 9999, 10000, 19999, 20000, 29999, 30000, 39999, 40000, 99999,
+		1_000_000, 1_000_000_000, 1<<31 - 1, 1 << 31,
+	} {
 		doc := map[string]any{
 			"enabled": true, "type": "MASQUERADE", "ip_version": "IPV4", "protocol": "all",
 			"out_interface": wanID, "description": fmt.Sprintf("nat-range-%d", index), "rule_index": index,
@@ -492,6 +495,9 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 			t.Fatalf("transport: %v", err)
 		}
 		v := verdict(status, body)
+		if status/100 != 2 {
+			t.Logf("rule_index %d refused: %s", index, jsonText(body))
+		}
 		if status/100 == 2 {
 			created := firstData(t, body)
 			id := objectID(created)
@@ -549,5 +555,74 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 	time.Sleep(5 * time.Second)
 	got["after deleting the middle of 31001-31003"] = fmt.Sprintf("first=%s last=%s", indexOf(first), indexOf(last))
 
-	checkFacts(t, "NatRuleIndexRange", running, got, map[string]map[string]string{})
+	// Measured 2026-11-28 (forge run 2750), the same on every lane: 0 up
+	// to at least 99999 is stored as written, -1 and 2^31 are refused; a
+	// rule created without an index never gets one; deleting a rule leaves
+	// the others' indexes alone. The upper edge is being narrowed between
+	// 99999 and 2^31.
+	checkFacts(t, "NatRuleIndexRange", running, got, map[string]map[string]string{
+		"network": {
+			"rule_index -1":         "rejected 400",
+			"rule_index 0":          "stored rule_index=0",
+			"rule_index 1":          "stored rule_index=1",
+			"rule_index 999":        "stored rule_index=999",
+			"rule_index 1000":       "stored rule_index=1000",
+			"rule_index 9999":       "stored rule_index=9999",
+			"rule_index 10000":      "stored rule_index=10000",
+			"rule_index 19999":      "stored rule_index=19999",
+			"rule_index 20000":      "stored rule_index=20000",
+			"rule_index 29999":      "stored rule_index=29999",
+			"rule_index 30000":      "stored rule_index=30000",
+			"rule_index 39999":      "stored rule_index=39999",
+			"rule_index 40000":      "stored rule_index=40000",
+			"rule_index 99999":      "stored rule_index=99999",
+			"rule_index 2147483648": "rejected 400",
+
+			"unindexed, read at once":                  "<nil>",
+			"unindexed, read after 30s":                "<nil>",
+			"after deleting the middle of 31001-31003": "first=31001 last=31003",
+		},
+		"uos": {
+			"rule_index -1":         "rejected 400",
+			"rule_index 0":          "stored rule_index=0",
+			"rule_index 1":          "stored rule_index=1",
+			"rule_index 999":        "stored rule_index=999",
+			"rule_index 1000":       "stored rule_index=1000",
+			"rule_index 9999":       "stored rule_index=9999",
+			"rule_index 10000":      "stored rule_index=10000",
+			"rule_index 19999":      "stored rule_index=19999",
+			"rule_index 20000":      "stored rule_index=20000",
+			"rule_index 29999":      "stored rule_index=29999",
+			"rule_index 30000":      "stored rule_index=30000",
+			"rule_index 39999":      "stored rule_index=39999",
+			"rule_index 40000":      "stored rule_index=40000",
+			"rule_index 99999":      "stored rule_index=99999",
+			"rule_index 2147483648": "rejected 400",
+
+			"unindexed, read at once":                  "<nil>",
+			"unindexed, read after 30s":                "<nil>",
+			"after deleting the middle of 31001-31003": "first=31001 last=31003",
+		},
+		"uos-seeded": {
+			"rule_index -1":         "rejected 400",
+			"rule_index 0":          "stored rule_index=0",
+			"rule_index 1":          "stored rule_index=1",
+			"rule_index 999":        "stored rule_index=999",
+			"rule_index 1000":       "stored rule_index=1000",
+			"rule_index 9999":       "stored rule_index=9999",
+			"rule_index 10000":      "stored rule_index=10000",
+			"rule_index 19999":      "stored rule_index=19999",
+			"rule_index 20000":      "stored rule_index=20000",
+			"rule_index 29999":      "stored rule_index=29999",
+			"rule_index 30000":      "stored rule_index=30000",
+			"rule_index 39999":      "stored rule_index=39999",
+			"rule_index 40000":      "stored rule_index=40000",
+			"rule_index 99999":      "stored rule_index=99999",
+			"rule_index 2147483648": "rejected 400",
+
+			"unindexed, read at once":                  "<nil>",
+			"unindexed, read after 30s":                "<nil>",
+			"after deleting the middle of 31001-31003": "first=31001 last=31003",
+		},
+	})
 }
