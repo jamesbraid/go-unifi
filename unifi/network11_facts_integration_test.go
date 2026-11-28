@@ -505,5 +505,49 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 		}
 		got[fmt.Sprintf("rule_index %d", index)] = v
 	}
+
+	// A rule created with no index: does a later read ever fill one in?
+	create := func(desc string, index any) string {
+		t.Helper()
+		doc := map[string]any{
+			"enabled": true, "type": "MASQUERADE", "ip_version": "IPV4", "protocol": "all",
+			"out_interface": wanID, "description": desc,
+			"source_filter": filter(), "destination_filter": filter(),
+		}
+		if index != nil {
+			doc["rule_index"] = index
+		}
+		body, status, err := s.PostJSON(ctx, path, doc)
+		if err != nil && status == 0 {
+			t.Fatalf("transport: %v", err)
+		}
+		if status/100 != 2 {
+			t.Fatalf("create %s: %s", desc, verdict(status, body))
+		}
+		id := objectID(firstData(t, body))
+		t.Cleanup(func() { s.DeleteJSON(context.WithoutCancel(ctx), path+"/"+id) }) //nolint:errcheck
+		return id
+	}
+	indexOf := func(id string) string {
+		stored, _, _ := s.GetJSON(ctx, path)
+		for _, item := range asSlice(stored) {
+			if m, _ := item.(map[string]any); m != nil && objectID(m) == id {
+				return fmt.Sprint(m["rule_index"])
+			}
+		}
+		return "absent"
+	}
+	unindexed := create("nat-unindexed", nil)
+	got["unindexed, read at once"] = indexOf(unindexed)
+	time.Sleep(30 * time.Second)
+	got["unindexed, read after 30s"] = indexOf(unindexed)
+	s.DeleteJSON(ctx, path+"/"+unindexed) //nolint:errcheck
+
+	// Deleting the middle of three: are the others renumbered?
+	first, middle, last := create("nat-seq-1", 31001), create("nat-seq-2", 31002), create("nat-seq-3", 31003)
+	s.DeleteJSON(ctx, path+"/"+middle) //nolint:errcheck
+	time.Sleep(5 * time.Second)
+	got["after deleting the middle of 31001-31003"] = fmt.Sprintf("first=%s last=%s", indexOf(first), indexOf(last))
+
 	checkFacts(t, "NatRuleIndexRange", running, got, map[string]map[string]string{})
 }
