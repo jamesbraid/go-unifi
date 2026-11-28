@@ -36,6 +36,12 @@ jobs:
   # The override is a workflow_dispatch input, not an environment secret
   # or a magic tag name: forcing a release over a red suite should be a
   # deliberate act with a paper trail.
+  #
+  # The suite now runs on the forge (integration.yaml, nightly and on
+  # dispatch), and GitHub's copy no longer runs, so this check finds no
+  # current verdict. Until it reads the forge's, the gate is a green forge
+  # integration run on the tagged commit: confirm it, then dispatch this
+  # workflow with force=true and name that run in the release notes.
   preflight:
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest

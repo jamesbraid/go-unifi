@@ -4,15 +4,26 @@ name: Integration
 # One integration suite, run against two harnesses as a matrix, aggregated
 # into a single required check.
 #
-#   UniFi Network     the suite against the standalone -sim image on amd64
+#   UniFi Network     the suite against the standalone -sim image of the
+#                     floor release (10.6.109)
 #   UniFi OS Server   the suite against the full UOS -sim on arm64
 #                     (UNIFI_TEST_HARNESS=uos) plus the UOS-only gateway probe.
 #                     UOS boots the full stack that hosts the gateway features
 #                     (BGP, firewall zones, route-based IPsec) the standalone
 #                     rejects; ubuntu-24.04-arm is the native runner
 #                     unifi-containers health-gates UOS on.
+#   UniFi OS Server (seeded)
+#                     the suite against the seeded console that carries the
+#                     captured release (Network 11.0.104 in UniFi OS 6.0.21)
 #   Integration       the aggregate parent -- require THIS in branch
 #                     protection, not the per-leg checks (see the job below).
+#
+# The forge runs every leg nightly and on dispatch, on the builders that
+# carry the `large` label: they hand each job the guest's Docker socket, which
+# testcontainers and the herder reach through the API, so the default job
+# image needs no docker CLI. Forge pull requests do not boot controllers;
+# four builder slots serve every repository, and a nightly run plus a
+# dispatch before a release is the gate.
 #
 # Each leg reports its own check via name: ${{ matrix.name }} (GitHub uses the
 # resolved job name as the check context). Both always trigger and decide
@@ -35,12 +46,10 @@ concurrency:
 
 jobs:
   suite:
-    # Runs on the GitHub mirror only. Forgejo executes .github/workflows
-    # too, so without this guard enabling Actions doubles every job onto
-    # runners that lack this workflow's environment.
-    if: github.server_url == 'https://github.com'
+    # On the forge: scheduled and dispatched runs only (see the header).
+    if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ github.server_url == 'https://github.com' && matrix.runner || 'large' }}
     # 49 TestIntegration* functions landed in the five days to 2026-09-18
     # (41 -> 90), and the suite's own -timeout below now measures its
     # ceiling nightly instead of clearing it with room to spare: the
@@ -129,11 +138,10 @@ jobs:
             # build, so this is its only harness.
             export UNIFI_TEST_HARNESS=uos-seeded
           else
-            # The classic harness boots the floor when there is one: the
-            # newest release with a standalone simulation build.
-            version="$(cat schemas/FLOOR_VERSION 2>/dev/null || cat schemas/VERSION)"
-            export UNIFI_TEST_IMAGE="ghcr.io/jamesbraid/unifi-network:${version}-sim"
-            export UNIFI_TEST_EXPECT_VERSION="$version"
+            # The classic harness boots the floor: the newest release with a
+            # standalone simulation build. The image is the digest pinned in
+            # internal/controllertest, so every run boots the same build.
+            export UNIFI_TEST_EXPECT_VERSION="$(cat schemas/FLOOR_VERSION 2>/dev/null || cat schemas/VERSION)"
           fi
           # -timeout was 40m from 2026-07 (5425979) until 2026-09, when the
           # unifi package's own TestIntegration* count went 41 -> 90 in five
@@ -142,8 +150,22 @@ jobs:
           # for the measurements. 90m restores roughly the margin 40m had
           # when it was set.
           UNIFI_TEST_REQUIRE=1 \
-            go test -tags integration -p 1 -timeout 90m -v \
-            ./internal/controllertest/ ./cmd/fields/ ./unifi/ -run 'TestIntegration'
+            go test -count=1 -tags integration -p 1 -timeout 90m -v \
+            ./internal/controllertest/ ./cmd/fields/ ./unifi/ -run 'TestIntegration' \
+            2>&1 | tee "integration-${HARNESS}.log"
+          # A leg where nothing ran proves nothing. Skips are allowed only
+          # beside tests that passed.
+          passed="$(grep -c '^--- PASS' "integration-${HARNESS}.log" || true)"
+          echo "passed: ${passed}"
+          [ "${passed}" -gt 0 ] || { echo "no integration test passed on ${HARNESS}"; exit 1; }
+
+      - name: Upload the suite log
+        if: always() && (github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: integration-${{ matrix.harness }}
+          path: integration-${{ matrix.harness }}.log
+          if-no-files-found: ignore
 
   # Aggregate the matrix into one required check. GitHub creates a check per
   # matrix leg (UniFi Network, UniFi OS Server) but no parent, so branch
