@@ -108,7 +108,7 @@ const (
 	// with a different bundled Network app turns that boot assertion red,
 	// which is the point: a stale pin nobody watches fails silently, a
 	// wrong one fails loudly.
-	uosDefaultImage = "ghcr.io/jamesbraid/unifi-os-server:5.1.42-sim" // renovate: datasource=docker
+	uosDefaultImage = "ghcr.io/jamesbraid/unifi-os-server:5.1.42-sim@sha256:7c6ea0afce85e9bc022cc8995c41d3559c3c1ed084a5c73abe1287cd9a6130b5" // renovate: datasource=docker
 
 	// uosNetworkPort is where UOS_NETWORK_DIRECT (default in the -sim tags)
 	// proxies the bundled Network Application API, bypassing UOS SSO. Plain
