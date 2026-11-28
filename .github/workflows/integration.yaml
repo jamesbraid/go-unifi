@@ -57,7 +57,11 @@ jobs:
     # other side. 105 restores the same ~2x margin -timeout 40m had over
     # the ~21-38m the suite measured the last time this was sized (see
     # -timeout below and 5425979, which set both these numbers together).
-    timeout-minutes: 105
+    # On the forge (2026-11-28) the unifi package passed 88 tests in 90m on
+    # both UniFi OS legs and hit the -timeout with more to run, so both
+    # numbers went up again: 180 covers -timeout 150m plus the other two
+    # packages (about 11m) and setup.
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -146,9 +150,10 @@ jobs:
           # days and started tripping this to the second on every nightly
           # run instead of clearing it: see the job's timeout-minutes above
           # for the measurements. 90m restores roughly the margin 40m had
-          # when it was set.
+          # when it was set; 150m does the same for the forge's UniFi OS
+          # legs, which ran out of time at 90m.
           UNIFI_TEST_REQUIRE=1 \
-            go test -count=1 -tags integration -p 1 -timeout 90m -v \
+            go test -count=1 -tags integration -p 1 -timeout 150m -v \
             ./internal/controllertest/ ./cmd/fields/ ./unifi/ -run 'TestIntegration' \
             2>&1 | tee "integration-${HARNESS}.log"
           # A leg where nothing ran proves nothing. Skips are allowed only
