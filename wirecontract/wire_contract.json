@@ -133,7 +133,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "networkconf_id",
@@ -1441,7 +1441,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "signed",
@@ -5499,7 +5499,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "network_access_asra",
@@ -5665,7 +5665,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         }
       ]
     },
@@ -5719,7 +5719,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         }
       ]
     },
@@ -5763,7 +5763,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "size",
@@ -5813,7 +5813,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "status",
@@ -5935,7 +5935,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "oid",
@@ -5961,7 +5961,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "url",
@@ -6020,7 +6020,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "note",
@@ -6145,7 +6145,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "payment_fields_address_enabled",
@@ -8913,7 +8913,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "op_mode",
@@ -9433,7 +9433,7 @@
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
-          "omit_empty": false
+          "omit_empty": true
         },
         {
           "wire": "tls_enabled",

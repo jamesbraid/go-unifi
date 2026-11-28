@@ -41,28 +41,43 @@ func loadReleaseBehaviors(root, floorVersion, currentVersion string) ([]releaseB
 	return out, nil
 }
 
-// unionWriteContracts is the write contract the generated types follow when
+// sharedWriteContracts is the write contract the generated types follow when
 // one set of types serves every release. A Go field carries one json tag, so
-// a field that any release requires on create keeps its zero value on the
-// wire for all of them: dropping it for the newest release would stop
-// sending, to every older controller, a field that release was measured to
-// need. FirewallRule's action and ruleset are the case in point: 10.6
-// requires them, and 11 no longer serves the collection at all.
+// it drops omitempty only when every release that serves the resource
+// requires the field on create. A release that does not serve the resource
+// has no say: 11.0.104 no longer stores firewall rules, so FirewallRule
+// keeps 10.6.109's action and ruleset.
+//
+// Requiring a field in one release only is not enough. Network 11 requires
+// name on seven resources 10.6 also serves, and measured on both releases
+// an empty name is no better sent than omitted: 10.6.109 stores an omitted
+// name and refuses "" on five of them, and 11.0.104 refuses both. Sending
+// the zero value would have broken 10.6 creates and fixed nothing on 11.
 //
 // Everything else -- the create verb and path -- comes from the newest
 // release that measured the resource, since that is the endpoint shape the
 // template emits.
-func unionWriteContracts(releases []releaseBehavior) map[string]behavior.WriteContract {
+func sharedWriteContracts(releases []releaseBehavior) map[string]behavior.WriteContract {
 	out := map[string]behavior.WriteContract{}
 	required := map[string]map[string]bool{}
 	for _, r := range releases {
 		for name, w := range r.Measured.Writes {
 			out[name] = w
-			if required[name] == nil {
-				required[name] = map[string]bool{}
+			if w.NotServed != "" {
+				continue
 			}
+			mine := map[string]bool{}
 			for _, f := range w.RequiredOnCreate {
-				required[name][f] = true
+				mine[f] = true
+			}
+			if prev, seen := required[name]; seen {
+				for f := range prev {
+					if !mine[f] {
+						delete(prev, f)
+					}
+				}
+			} else {
+				required[name] = mine
 			}
 		}
 	}
@@ -113,8 +128,8 @@ type ReleaseBehavior struct {
 }
 
 // BehaviorByRelease is the measured behaviour of every release the SDK
-// serves, oldest first. The generated types follow the union of these --
-// a field any release requires on create is always sent -- so the
+// serves, oldest first. The generated types always send a field only when
+// every release serving the resource requires it on create, so the
 // difference between releases lives here. Use BehaviorFor to pick by the
 // controller's reported version.
 var BehaviorByRelease = []ReleaseBehavior{

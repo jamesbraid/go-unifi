@@ -105,10 +105,12 @@ func TestMergeFieldDirsKeepsAResourceOnlyTheFloorHas(t *testing.T) {
 	}
 }
 
-// A field the floor requires on create stays required in the union even
-// when the current release no longer serves the resource, and the create
-// endpoint follows the newest release that measured it.
-func TestUnionWriteContractsKeepsTheFloorRequirement(t *testing.T) {
+// A field stays required only where every release serving the resource
+// requires it. The floor's FirewallRule contract survives because the
+// current release does not serve the collection; PortProfile's name does
+// not, because the floor serves port profiles without one. The create
+// endpoint follows the newest release that measured the resource.
+func TestSharedWriteContractsKeepOnlyWhatEveryServingReleaseRequires(t *testing.T) {
 	floor := behavior.Artifact{Writes: map[string]behavior.WriteContract{
 		"FirewallRule": {
 			CreateVerb: "POST", CreatePath: "api/s/{site}/rest/firewallrule",
@@ -121,7 +123,7 @@ func TestUnionWriteContractsKeepsTheFloorRequirement(t *testing.T) {
 		"PortProfile":  {CreateVerb: "POST", CreatePath: "api/s/{site}/rest/portconf", RequiredOnCreate: []string{"name"}},
 		"DeviceTag":    {CreateVerb: "POST", CreatePath: "v2/api/site/{site}/device-tags", RequiredOnCreate: []string{"name"}},
 	}}
-	got := unionWriteContracts([]releaseBehavior{
+	got := sharedWriteContracts([]releaseBehavior{
 		{Release: "10.6.109", Measured: floor},
 		{Release: "11.0.104", Measured: current},
 	})
@@ -132,8 +134,11 @@ func TestUnionWriteContractsKeepsTheFloorRequirement(t *testing.T) {
 	if got["FirewallRule"].CreatePath != "" {
 		t.Errorf("FirewallRule create path %q, want the current release's (none)", got["FirewallRule"].CreatePath)
 	}
-	if r := got["PortProfile"].RequiredOnCreate; !slices.Equal(r, []string{"name"}) {
-		t.Errorf("PortProfile requires %v, want name", r)
+	if r := got["PortProfile"].RequiredOnCreate; r != nil {
+		t.Errorf("PortProfile requires %v; only the current release does, so the shared contract is empty", r)
+	}
+	if r := got["DeviceTag"].RequiredOnCreate; !slices.Equal(r, []string{"name"}) {
+		t.Errorf("DeviceTag requires %v; the only release serving it requires name", r)
 	}
 	if got["DeviceTag"].CreatePath != "v2/api/site/{site}/device-tags" {
 		t.Errorf("a resource only the current release has lost its create path: %+v", got["DeviceTag"])

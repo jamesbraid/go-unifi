@@ -31,7 +31,7 @@ type HotspotPackage struct {
 	LimitOverwrite                 bool    `json:"limit_overwrite"`
 	LimitQuota                     *int64  `json:"limit_quota,omitempty"`
 	LimitUp                        *int64  `json:"limit_up,omitempty"`
-	Name                           string  `json:"name"`
+	Name                           string  `json:"name,omitempty"`
 	PaymentFieldsAddressEnabled    bool    `json:"payment_fields_address_enabled"`
 	PaymentFieldsAddressRequired   bool    `json:"payment_fields_address_required"`
 	PaymentFieldsCityEnabled       bool    `json:"payment_fields_city_enabled"`

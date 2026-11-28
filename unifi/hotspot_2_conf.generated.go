@@ -51,7 +51,7 @@ type Hotspot2Conf struct {
 	MetricsUplinkSpeed      *int64                              `json:"metrics_uplink_speed,omitempty"`
 	MetricsUplinkSpeedSet   bool                                `json:"metrics_uplink_speed_set"`
 	NaiRealmList            []Hotspot2ConfNaiRealmList          `json:"nai_realm_list,omitempty"`
-	Name                    string                              `json:"name"` // .{1,128}
+	Name                    string                              `json:"name,omitempty"` // .{1,128}
 	NetworkAccessAsra       bool                                `json:"network_access_asra"`
 	NetworkAccessEsr        bool                                `json:"network_access_esr"`
 	NetworkAccessInternet   bool                                `json:"network_access_internet"`
@@ -269,7 +269,7 @@ func (dst *Hotspot2ConfCapab) UnmarshalJSON(b []byte) error {
 type Hotspot2ConfCellularNetworkList struct {
 	Mcc  *int64 `json:"mcc,omitempty"`
 	Mnc  *int64 `json:"mnc,omitempty"`
-	Name string `json:"name"` // .{1,128}
+	Name string `json:"name,omitempty"` // .{1,128}
 }
 
 func (dst *Hotspot2ConfCellularNetworkList) UnmarshalJSON(b []byte) error {
@@ -350,7 +350,7 @@ func (dst *Hotspot2ConfFriendlyName) UnmarshalJSON(b []byte) error {
 }
 
 type Hotspot2ConfIcon struct {
-	Name string `json:"name"` // .{1,128}
+	Name string `json:"name,omitempty"` // .{1,128}
 }
 
 func (dst *Hotspot2ConfIcon) UnmarshalJSON(b []byte) error {
@@ -375,7 +375,7 @@ type Hotspot2ConfIcons struct {
 	Height   *int64 `json:"height,omitempty"`
 	Language string `json:"language,omitempty"` // [a-z]{3}
 	Media    string `json:"media,omitempty"`    // .{1,256}
-	Name     string `json:"name"`               // .{1,256}
+	Name     string `json:"name,omitempty"`     // .{1,256}
 	Size     *int64 `json:"size,omitempty"`
 	Width    *int64 `json:"width,omitempty"`
 }
@@ -429,7 +429,7 @@ type Hotspot2ConfNaiRealmList struct {
 	AuthVals  string `json:"auth_vals,omitempty"`
 	EapMethod *int64 `json:"eap_method,omitempty"` // 13|21|18|23|50
 	Encoding  *int64 `json:"encoding,omitempty"`   // 0|1
-	Name      string `json:"name"`                 // .{1,128}
+	Name      string `json:"name,omitempty"`       // .{1,128}
 	Status    bool   `json:"status"`
 }
 
@@ -577,8 +577,8 @@ func (dst *Hotspot2ConfQOSMapExceptions) UnmarshalJSON(b []byte) error {
 }
 
 type Hotspot2ConfRoamingConsortiumList struct {
-	Name string `json:"name"`          // .{1,128}
-	Oid  string `json:"oid,omitempty"` // .{1,128}
+	Name string `json:"name,omitempty"` // .{1,128}
+	Oid  string `json:"oid,omitempty"`  // .{1,128}
 }
 
 func (dst *Hotspot2ConfRoamingConsortiumList) UnmarshalJSON(b []byte) error {
@@ -599,7 +599,7 @@ func (dst *Hotspot2ConfRoamingConsortiumList) UnmarshalJSON(b []byte) error {
 
 type Hotspot2ConfVenueName struct {
 	Language string `json:"language,omitempty"` // [a-z]{3}
-	Name     string `json:"name"`
+	Name     string `json:"name,omitempty"`
 	Url      string `json:"url,omitempty"`
 }
 

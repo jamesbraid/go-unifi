@@ -24,9 +24,12 @@ picking a winner:
 - `BehaviorFor(version)` returns that release's required-on-create fields,
   coercion floors and refused collections, with the path of its full
   measurement in the module.
-- A field any release requires on create is always sent, so a zero value
-  reaches every controller rather than leaving the floor with a create it
-  refuses.
+- A field is always sent, zero value included, only when every release
+  that serves the resource requires it on create. FirewallRule keeps
+  10.6.109's `action` and `ruleset`, since 11.0.104 no longer serves
+  firewall rules. The `name` Network 11 alone requires keeps omitempty:
+  10.6.109 refuses `name: ""` where it stores an omitted name, and
+  11.0.104 rejects an empty name either way.
 
 Pass `ApiClient.Version()` to the two lookups.
 

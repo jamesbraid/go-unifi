@@ -28,8 +28,8 @@ type ReleaseBehavior struct {
 }
 
 // BehaviorByRelease is the measured behaviour of every release the SDK
-// serves, oldest first. The generated types follow the union of these --
-// a field any release requires on create is always sent -- so the
+// serves, oldest first. The generated types always send a field only when
+// every release serving the resource requires it on create, so the
 // difference between releases lives here. Use BehaviorFor to pick by the
 // controller's reported version.
 var BehaviorByRelease = []ReleaseBehavior{

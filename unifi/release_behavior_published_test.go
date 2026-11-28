@@ -92,3 +92,32 @@ func TestFirewallRuleKeepsTheFloorContractOnTheWire(t *testing.T) {
 		}
 	}
 }
+
+// TestEmptyNameStaysOffTheWire pins the names Network 11 alone requires to
+// omitempty. Measured on 10.6.109, a create with name omitted is stored and
+// one with name "" is refused on five of these types; on 11.0.104 an empty
+// name fails either way. Sending "" would break 10.6 and fix nothing on 11.
+func TestEmptyNameStaysOffTheWire(t *testing.T) {
+	for name, v := range map[string]any{
+		"Account":                         Account{},
+		"DHCPOption":                      DHCPOption{},
+		"Hotspot2Conf":                    Hotspot2Conf{},
+		"Hotspot2ConfCellularNetworkList": Hotspot2ConfCellularNetworkList{},
+		"HotspotOp":                       HotspotOp{},
+		"HotspotPackage":                  HotspotPackage{},
+		"PortProfile":                     PortProfile{},
+		"RADIUSProfile":                   RADIUSProfile{},
+	} {
+		raw, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got map[string]any
+		if err := json.Unmarshal(raw, &got); err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := got["name"]; ok {
+			t.Errorf("an empty %s sends name: %s", name, raw)
+		}
+	}
+}

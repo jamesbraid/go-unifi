@@ -785,7 +785,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	unionWrites := unionWriteContracts(releaseBehaviors)
+	sharedWrites := sharedWriteContracts(releaseBehaviors)
 
 	// Per Go type, which releases carry each field the floor and current
 	// captures do not share; written out as FieldLifecycle once the loop
@@ -990,9 +990,9 @@ func main() {
 		// The measured write contract wraps last of all, because unlike the
 		// rules above it outranks a hand-written decision: what the probes
 		// recorded the controller doing is not a guess to be overridden.
-		// The union across releases, because one struct tag serves every
-		// controller; see unionWriteContracts.
-		applyWriteContract(resource, unionWrites[resource.StructName])
+		// What every serving release agrees on, because one struct tag
+		// serves every controller; see sharedWriteContracts.
+		applyWriteContract(resource, sharedWrites[resource.StructName])
 
 		err = resource.processJSON(b)
 		if err != nil {
