@@ -42,14 +42,15 @@ func verdict(status int, body any) string {
 	if status/100 == 2 {
 		return "stored"
 	}
-	if code := v1ErrCode(body); code != "" {
-		return fmt.Sprintf("rejected %d %s", status, code)
-	}
-	// v2 endpoints carry the reason as a top-level code.
+	// v2 endpoints carry the reason as a top-level code, which v1ErrCode
+	// does not read (it answers "no reason given"), so look there first.
 	if m, _ := body.(map[string]any); m != nil {
 		if code, _ := m["code"].(string); code != "" {
 			return fmt.Sprintf("rejected %d %s", status, code)
 		}
+	}
+	if code := v1ErrCode(body); code != "" {
+		return fmt.Sprintf("rejected %d %s", status, code)
 	}
 	return fmt.Sprintf("rejected %d", status)
 }
@@ -269,8 +270,9 @@ func TestIntegrationLocaleWrite(t *testing.T) {
 	// refused even on Network 10.6.109, though the read carries no
 	// attr_no_edit; the standalone controller stores it.
 	checkFacts(t, "LocaleWrite", running, got, map[string]map[string]string{
-		"network": {"attr_no_edit": "<nil>", "timezone write": "stored"},
-		"uos":     {"attr_no_edit": "<nil>", "timezone write": "rejected 400 api.err.NoEdit"},
+		"network":    {"attr_no_edit": "<nil>", "timezone write": "stored"},
+		"uos":        {"attr_no_edit": "<nil>", "timezone write": "rejected 400 api.err.NoEdit"},
+		"uos-seeded": {"attr_no_edit": "<nil>", "timezone write": "rejected 400 api.err.NoEdit"},
 	})
 }
 
@@ -320,10 +322,17 @@ func TestIntegrationSiteVPNDynamicRoutingLocalIP(t *testing.T) {
 			deleteNetwork(ctx, t, s, c.Site, objectID(firstData(t, body)))
 		}
 	}
-	// Measured 2026-11-28 (forge run 2711) on 10.6.109: "any" and an address
-	// the site does not own are refused, the site's static WAN address is
-	// stored, and so is a create that names no local address at all.
+	// Measured 2026-11-28 (forge runs 2711, 2725): every release refuses
+	// "any" and an address the site does not own, and stores the site's own
+	// static WAN address. Network 11 also refuses a create that names no
+	// local address; 10.6.109 stores it.
 	checkFacts(t, "SiteVPNDynamicRoutingLocalIP", running, got, map[string]map[string]string{
+		"uos-seeded": {
+			"local ip omitted":           "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+			"local ip any":               "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+			"local ip not owned":         "rejected 400 api.err.UnrecognizedLocalIp",
+			"local ip is the static WAN": "stored",
+		},
 		"network": {
 			"local ip omitted":           "stored",
 			"local ip any":               "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
@@ -351,7 +360,12 @@ func TestIntegrationBGPConfigServed(t *testing.T) {
 	got := map[string]string{"GET with no gateway": fmt.Sprintf("HTTP %d %s", status, v1ErrCode(body))}
 	reply, st, _ := s.PostJSON(ctx, path, map[string]any{"frr_bgpd_config": "router bgp 65001\n", "uploaded_file_name": "probe.conf"})
 	got["POST with no gateway"] = verdict(st, reply)
-	checkFacts(t, "BGPConfigServed", running, got, map[string]map[string]string{})
+	// Measured 2026-11-28 (forge run 2725): on every lane the collection
+	// reads (HTTP 200) and a write without a BGP-capable gateway is refused
+	// as not found (HTTP 404). Served for reading, refused for writing.
+	checkFacts(t, "BGPConfigServed", running, got, map[string]map[string]string{
+		"network": {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"}, "uos": {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"}, "uos-seeded": {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"},
+	})
 }
 
 // TestIntegrationNatCreateCollision measures what makes two NAT creates
@@ -404,7 +418,34 @@ func TestIntegrationNatCreateCollision(t *testing.T) {
 		}
 		got[name+" create"] = v
 	}
-	checkFacts(t, "NatCreateCollision", running, got, map[string]map[string]string{})
+	// Measured 2026-11-28 (forge run 2725), the same on every lane: a create
+	// with no rule_index is stored with none, and a second one is refused as
+	// "duplicate rule_index", on a site that started with no rules. Creates
+	// that each name a distinct rule_index are all stored. A caller must
+	// send a unique rule_index for every rule after the first.
+	checkFacts(t, "NatCreateCollision", running, got, map[string]map[string]string{
+		"network": {
+			"rules before":         "0",
+			"first create":         "stored rule_index=<nil>",
+			"second create":        "rejected 400 api.err.NatRuleInvalidParameters",
+			"indexed 30001 create": "stored rule_index=30001",
+			"indexed 30002 create": "stored rule_index=30002",
+		},
+		"uos": {
+			"rules before":         "0",
+			"first create":         "stored rule_index=<nil>",
+			"second create":        "rejected 400 api.err.NatRuleInvalidParameters",
+			"indexed 30001 create": "stored rule_index=30001",
+			"indexed 30002 create": "stored rule_index=30002",
+		},
+		"uos-seeded": {
+			"rules before":         "0",
+			"first create":         "stored rule_index=<nil>",
+			"second create":        "rejected 400 api.err.NatRuleInvalidParameters",
+			"indexed 30001 create": "stored rule_index=30001",
+			"indexed 30002 create": "stored rule_index=30002",
+		},
+	})
 }
 
 // firstCorporateNetworkID returns the site's first corporate network.
