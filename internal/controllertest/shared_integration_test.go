@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"testing"
 	"time"
 )
@@ -48,8 +49,26 @@ func TestIntegrationSharedSitesAreIsolated(t *testing.T) {
 		}
 		return out
 	}
-	before := snapshot(b)
-	aBefore := snapshot(a)
+	// A new site's settings are not all there at once: on 11.0.104 the
+	// ssl_inspection document appeared on site B partway through the test,
+	// with nothing written to B, and read as a leak. Snapshot each site only
+	// once two reads five seconds apart agree.
+	settled := func(site string) map[string]string {
+		t.Helper()
+		prev := snapshot(site)
+		for i := 0; i < 12; i++ {
+			time.Sleep(5 * time.Second)
+			next := snapshot(site)
+			if maps.Equal(prev, next) {
+				return next
+			}
+			prev = next
+		}
+		t.Fatalf("site %s's documents kept changing for a minute with nothing written to it", site)
+		return nil
+	}
+	before := settled(b)
+	aBefore := settled(a)
 
 	write := func(method, path string, body any) {
 		t.Helper()
