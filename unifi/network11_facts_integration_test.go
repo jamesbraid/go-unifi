@@ -45,6 +45,12 @@ func verdict(status int, body any) string {
 	if code := v1ErrCode(body); code != "" {
 		return fmt.Sprintf("rejected %d %s", status, code)
 	}
+	// v2 endpoints carry the reason as a top-level code.
+	if m, _ := body.(map[string]any); m != nil {
+		if code, _ := m["code"].(string); code != "" {
+			return fmt.Sprintf("rejected %d %s", status, code)
+		}
+	}
 	return fmt.Sprintf("rejected %d", status)
 }
 
@@ -120,7 +126,32 @@ func TestIntegrationWANLoadBalanceOnCreate(t *testing.T) {
 		got[tc.name] = v
 	}
 
-	checkFacts(t, "WANLoadBalanceOnCreate", running, got, map[string]map[string]string{})
+	// Measured 2026-11-28 (forge run 2711). Network 11 refuses a WAN create
+	// with no load-balance type; 10.6.109 stores one with the type unset.
+	// Every release refuses "" and a weighted type with no weight.
+	checkFacts(t, "WANLoadBalanceOnCreate", running, got, map[string]map[string]string{
+		"network": {
+			"omitted":         "stored type=<nil>",
+			"empty":           "rejected 400 api.err.InvalidValue",
+			"failover-only":   "stored type=failover-only weight=<nil>",
+			"weighted":        "rejected 400 api.err.MissingLoadBalancingWeight",
+			"weighted+weight": "stored type=weighted weight=50",
+		},
+		"uos": {
+			"omitted":         "stored type=<nil>",
+			"empty":           "rejected 400 api.err.InvalidValue",
+			"failover-only":   "stored type=failover-only weight=<nil>",
+			"weighted":        "rejected 400 api.err.MissingLoadBalancingWeight",
+			"weighted+weight": "stored type=weighted weight=50",
+		},
+		"uos-seeded": {
+			"omitted":         "rejected 400 api.err.WanLoadBalanceTypeMissing",
+			"empty":           "rejected 400 api.err.InvalidValue",
+			"failover-only":   "stored type=failover-only weight=<nil>",
+			"weighted":        "rejected 400 api.err.MissingLoadBalancingWeight",
+			"weighted+weight": "stored type=weighted weight=50",
+		},
+	})
 }
 
 // TestIntegrationIgmpSnoopingQuerier measures the querier fields' factory
@@ -172,7 +203,36 @@ func TestIntegrationIgmpSnoopingQuerier(t *testing.T) {
 		s.PutJSON(ctx, putPath, original) //nolint:errcheck // reset between writes
 	}
 
-	checkFacts(t, "IgmpSnoopingQuerier", running, got, map[string]map[string]string{})
+	// Measured 2026-11-28 (forge run 2711). Every release defaults to
+	// PRIMARY_AND_FAILOVER with no querier named. Network 11 then refuses an
+	// enabling write that leaves the mode there without a primary querier,
+	// the masked write included; naming querier_mode OFF is accepted.
+	checkFacts(t, "IgmpSnoopingQuerier", running, got, map[string]map[string]string{
+		"network": {
+			"default querier_mode":                 "PRIMARY_AND_FAILOVER",
+			"default primary_querier":              "<nil>",
+			"default failover_querier":             "<nil>",
+			"masked enabled+network_ids":           "stored querier_mode=PRIMARY_AND_FAILOVER",
+			"querier_mode OFF":                     "stored querier_mode=OFF",
+			"PRIMARY_AND_FAILOVER without primary": "stored querier_mode=PRIMARY_AND_FAILOVER",
+		},
+		"uos": {
+			"default querier_mode":                 "PRIMARY_AND_FAILOVER",
+			"default primary_querier":              "<nil>",
+			"default failover_querier":             "<nil>",
+			"masked enabled+network_ids":           "stored querier_mode=PRIMARY_AND_FAILOVER",
+			"querier_mode OFF":                     "stored querier_mode=OFF",
+			"PRIMARY_AND_FAILOVER without primary": "stored querier_mode=PRIMARY_AND_FAILOVER",
+		},
+		"uos-seeded": {
+			"default querier_mode":                 "PRIMARY_AND_FAILOVER",
+			"default primary_querier":              "<nil>",
+			"default failover_querier":             "<nil>",
+			"masked enabled+network_ids":           "rejected 400 api.err.PrimaryAndFailoverRequiresPrimaryQuerierCandidate",
+			"querier_mode OFF":                     "stored querier_mode=OFF",
+			"PRIMARY_AND_FAILOVER without primary": "rejected 400 api.err.PrimaryAndFailoverRequiresPrimaryQuerierCandidate",
+		},
+	})
 }
 
 // TestIntegrationLocaleWrite measures whether the locale setting accepts a
@@ -204,7 +264,14 @@ func TestIntegrationLocaleWrite(t *testing.T) {
 		"attr_no_edit":   fmt.Sprint(original["attr_no_edit"]),
 		"timezone write": verdict(st, reply),
 	}
-	checkFacts(t, "LocaleWrite", running, got, map[string]map[string]string{})
+	// Measured 2026-11-28 (forge run 2711): a platform rule, not a release
+	// one. Inside UniFi OS the console owns the timezone and the write is
+	// refused even on Network 10.6.109, though the read carries no
+	// attr_no_edit; the standalone controller stores it.
+	checkFacts(t, "LocaleWrite", running, got, map[string]map[string]string{
+		"network": {"attr_no_edit": "<nil>", "timezone write": "stored"},
+		"uos":     {"attr_no_edit": "<nil>", "timezone write": "rejected 400 api.err.NoEdit"},
+	})
 }
 
 // TestIntegrationSiteVPNDynamicRoutingLocalIP measures what a dynamic-routing
@@ -253,7 +320,23 @@ func TestIntegrationSiteVPNDynamicRoutingLocalIP(t *testing.T) {
 			deleteNetwork(ctx, t, s, c.Site, objectID(firstData(t, body)))
 		}
 	}
-	checkFacts(t, "SiteVPNDynamicRoutingLocalIP", running, got, map[string]map[string]string{})
+	// Measured 2026-11-28 (forge run 2711) on 10.6.109: "any" and an address
+	// the site does not own are refused, the site's static WAN address is
+	// stored, and so is a create that names no local address at all.
+	checkFacts(t, "SiteVPNDynamicRoutingLocalIP", running, got, map[string]map[string]string{
+		"network": {
+			"local ip omitted":           "stored",
+			"local ip any":               "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+			"local ip not owned":         "rejected 400 api.err.UnrecognizedLocalIp",
+			"local ip is the static WAN": "stored",
+		},
+		"uos": {
+			"local ip omitted":           "stored",
+			"local ip any":               "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+			"local ip not owned":         "rejected 400 api.err.UnrecognizedLocalIp",
+			"local ip is the static WAN": "stored",
+		},
+	})
 }
 
 // TestIntegrationBGPConfigServed measures whether bgp/config answers at all
@@ -272,8 +355,9 @@ func TestIntegrationBGPConfigServed(t *testing.T) {
 }
 
 // TestIntegrationNatCreateCollision measures what makes two NAT creates
-// collide: the same MASQUERADE rule twice with no rule_index, and the site's
-// rules before either, to see whether the site starts with any.
+// collide: the same MASQUERADE rule twice with no rule_index, then twice with
+// distinct explicit indexes, and the site's rules before any of them, to see
+// whether the site starts with some.
 func TestIntegrationNatCreateCollision(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 10*time.Minute)
 	running := runningControllerVersion(ctx, t, s, c.Site)
@@ -286,16 +370,26 @@ func TestIntegrationNatCreateCollision(t *testing.T) {
 	filter := func() map[string]any {
 		return map[string]any{"filter_type": "NONE", "firewall_group_ids": []string{}, "invert_address": false, "invert_port": false}
 	}
-	rule := func(desc string) map[string]any {
-		return map[string]any{
+	rule := func(desc string, index any) map[string]any {
+		doc := map[string]any{
 			"enabled": true, "type": "MASQUERADE", "ip_version": "IPV4", "protocol": "all",
 			"out_interface": wanID, "description": desc,
 			"source_filter": filter(), "destination_filter": filter(),
 		}
+		if index != nil {
+			doc["rule_index"] = index
+		}
+		return doc
 	}
 	got := map[string]string{"rules before": fmt.Sprint(len(asSlice(existing)))}
-	for _, name := range []string{"first", "second"} {
-		body, status, err := s.PostJSON(ctx, path, rule("nat-collide-"+name))
+	for _, c := range []struct {
+		name  string
+		index any
+	}{
+		{"first", nil}, {"second", nil}, {"indexed 30001", 30001}, {"indexed 30002", 30002},
+	} {
+		name := c.name
+		body, status, err := s.PostJSON(ctx, path, rule("nat-collide-"+name, c.index))
 		if status == 0 {
 			t.Fatalf("transport: %v", err)
 		}
