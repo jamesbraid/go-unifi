@@ -47,7 +47,7 @@ type Session struct {
 
 	// uosUsername and uosPassword are the credentials LoginUOS last
 	// succeeded with, so a site created after login can be granted to the
-	// session by logging in again; see RefreshUOS.
+	// session by logging in again; see Refresh.
 	uosUsername, uosPassword string
 
 	// username and password are the classic credentials Login last
