@@ -4646,6 +4646,18 @@
           "omit_empty": true
         },
         {
+          "wire": "report_flow",
+          "go_name": "ReportFlow",
+          "go_type": "*bool",
+          "omit_empty": true
+        },
+        {
+          "wire": "report_flow_supported",
+          "go_name": "ReportFlowSupported",
+          "go_type": "*bool",
+          "omit_empty": true
+        },
+        {
           "wire": "schedule",
           "go_name": "Schedule",
           "go_type": "*FirewallPolicySchedule",

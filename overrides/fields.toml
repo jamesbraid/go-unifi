@@ -340,6 +340,20 @@ pointer = true
 [FirewallPolicy.field.connection_states]
 omitempty = false
 
+# Network 11.0.104 reports both on every policy (forge run 2722); 10.6.109's
+# policies carry neither, and its write DTO has not been measured against
+# them. report_flow is a pointer with omitempty, so the SDK sends it only
+# when a caller sets it. report_flow_supported is the controller's answer
+# about the policy, not a setting, so it is read-only.
+[FirewallPolicy.field.report_flow]
+omitempty = true
+pointer = true
+
+[FirewallPolicy.field.report_flow_supported]
+omitempty = true
+pointer = true
+readonly = true
+
 # Not a REST object: read via api/self/sites, written via the sitemgr
 # command (add-site/update-site/delete-site), which accepts only desc. The
 # schema carries just the two fields the hand-written client already

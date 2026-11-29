@@ -17,7 +17,7 @@
     "generator_inputs_sha256": "65740feb83d1415eb3bbb37822d1028f8c5974f23aac32be2c8a516867261721"
   },
   "snapshots": {
-    "structural_sha256": "de49aa4271d60baa7900c79c91c5bdf2308095a4559eae4cdf2bf6391f503c39",
+    "structural_sha256": "f021891470ee82a2dafdaab521f6fa92e50f648b5cf63d9165ba8a3cf87ecdef",
     "sensitivity_sha256": "7cbf064aadf45fc601ed52bffcfb88e657d64460f35c1bb9719858cdee44434c",
     "field_documents": {
       ".extracted": "ec8dcc2cf646e64d955eeb0c3bc026ac3dcca6e78a0b4953c7a97c06118a09b6",
@@ -38,7 +38,7 @@
       "DpiGroup.json": "c8b6005fed1b085a89f024c3e733323fc061a44c064900754e370842313f3875",
       "DynamicDNS.json": "8023ed106d34b910c8328cdba04c7289d2cfe330a746b03b79e80328255a6a4c",
       "FirewallGroup.json": "09c429f315976bcbbd495ac404d2e3388388563db4686f1b4ce075af23acfe31",
-      "FirewallPolicy.json": "82b1274ac99c9180a4aef7fa57c42c0860a4a118703fed2fe59efbbf0ee7227e",
+      "FirewallPolicy.json": "8c4d2d73e35642e061788673c86d9cc7a251985734b304ca80f9a423486d2eb0",
       "FirewallRule.json": "a631c0a7f2efecf89e47002c53484d8d2ce1752433a4159ed6a49b23623098ee",
       "FirewallZone.json": "f009a450d2d36a8452ad3d3f8356f96a0f03a065223385d1a9be2c252fd0f7f8",
       "Hotspot2Conf.json": "978f8c8299325e52c280b0c32cb39922b57e8a0ff2f252fe55a12e69168ff016",
