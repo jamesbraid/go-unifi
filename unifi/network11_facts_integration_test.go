@@ -205,6 +205,11 @@ func TestIntegrationIgmpSnoopingQuerier(t *testing.T) {
 		s.PutJSON(ctx, putPath, original) //nolint:errcheck // reset between writes
 	}
 
+	if behaviorWriteRequested() {
+		recordIgmpQuerier(t, ctx, s, c.Site, running, original,
+			strings.Contains(got["masked enabled+network_ids"], "PrimaryAndFailoverRequiresPrimaryQuerierCandidate"))
+	}
+
 	// Measured 2026-11-28 (forge run 2711). Every release defaults to
 	// PRIMARY_AND_FAILOVER with no querier named. Network 11 then refuses an
 	// enabling write that leaves the mode there without a primary querier,
@@ -689,4 +694,39 @@ func recordNatRuleIndex(t *testing.T, ctx context.Context, s *controllertest.Ses
 		a.Writes["Nat"] = w
 	})
 	t.Logf("recorded Nat.rule_index range %d..%d, never assigned: %v", *lo, *hi, neverAssigned)
+}
+
+// recordIgmpQuerier files the querier fields' factory defaults and the
+// querier rule into the running release's artifact. The rule is keyed on
+// the branch every measured write was on: snooping enabled, with the mode
+// left at or set to PRIMARY_AND_FAILOVER. A release that stored those
+// writes records the branch with nothing required, so "not required" reads
+// as measured rather than missing. An unset default is recorded as "".
+func recordIgmpQuerier(t *testing.T, ctx context.Context, s *controllertest.Session, site, running string,
+	original map[string]any, requiresPrimary bool,
+) {
+	t.Helper()
+	defaults := map[string]string{}
+	for _, f := range []string{"querier_mode", "primary_querier", "failover_querier"} {
+		if v, ok := original[f]; ok && v != nil {
+			defaults[f] = fmt.Sprint(v)
+		} else {
+			defaults[f] = ""
+		}
+	}
+	required := []string{}
+	if requiresPrimary {
+		required = []string{"primary_querier"}
+	}
+	root, _, _ := behaviorGate(ctx, t, s, site)
+	mergeBehaviorArtifact(t, root, running, func(a *behavior.Artifact) {
+		if a.Writes == nil {
+			a.Writes = map[string]behavior.WriteContract{}
+		}
+		w := a.Writes["SettingIgmpSnooping"]
+		w.FactoryDefaults = defaults
+		w.RequiredOnUpdateWhen = map[string][]string{"enabled=true,querier_mode=PRIMARY_AND_FAILOVER": required}
+		a.Writes["SettingIgmpSnooping"] = w
+	})
+	t.Logf("recorded SettingIgmpSnooping defaults %v, PRIMARY_AND_FAILOVER requires %v", defaults, required)
 }

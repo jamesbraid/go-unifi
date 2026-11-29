@@ -30,6 +30,15 @@ type ReleaseBehavior struct {
 	// stores as written, each with its outside neighbour refused.
 	FieldRanges map[string]map[string]IntRange
 
+	// RequiredOnUpdateWhen lists, per generated type, the fields a write to
+	// an existing object or setting is refused without on one branch, keyed
+	// as RequiredOnCreateWhen is.
+	RequiredOnUpdateWhen map[string]map[string][]string
+
+	// FactoryDefaults gives, per generated type, the measured value a fresh
+	// site holds for fields whose default decides what a write must carry.
+	FactoryDefaults map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -111,8 +120,10 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"security=wpapsk": {"ap_group_ids"},
 			},
 		},
-		FieldRanges:   map[string]map[string]IntRange{},
-		NeverAssigned: map[string][]string{},
+		FieldRanges:          map[string]map[string]IntRange{},
+		RequiredOnUpdateWhen: map[string]map[string][]string{},
+		FactoryDefaults:      map[string]map[string]string{},
+		NeverAssigned:        map[string][]string{},
 		CoercionFloors: map[string]map[string]string{
 			"HotspotPackage": {},
 			"SettingUsg":     {},
@@ -179,8 +190,10 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"security=wpapsk": {"ap_group_ids"},
 			},
 		},
-		FieldRanges:   map[string]map[string]IntRange{},
-		NeverAssigned: map[string][]string{},
+		FieldRanges:          map[string]map[string]IntRange{},
+		RequiredOnUpdateWhen: map[string]map[string][]string{},
+		FactoryDefaults:      map[string]map[string]string{},
+		NeverAssigned:        map[string][]string{},
 		CoercionFloors: map[string]map[string]string{
 			"HotspotPackage": {
 				"trial_reset": "24",

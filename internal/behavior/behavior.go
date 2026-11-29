@@ -239,6 +239,18 @@ type WriteContract struct {
 	// one (NAT rule_index: a rule created without one never gets one, and a
 	// second such rule is refused as a duplicate).
 	NeverAssigned []string `json:"never_assigned,omitempty"`
+
+	// RequiredOnUpdateWhen is RequiredOnCreateWhen for a write to something
+	// that already exists, such as a site setting: keyed by the stored or
+	// written values that select the branch, it lists the fields the write
+	// is refused without. Network 11 refuses an IGMP snooping write that
+	// leaves the querier mode at PRIMARY_AND_FAILOVER without a primary
+	// querier; 10.6.109 does not.
+	RequiredOnUpdateWhen map[string][]string `json:"required_on_update_when,omitempty"`
+
+	// FactoryDefaults: the values a fresh site holds, as read before any
+	// write, for fields whose default decides what a write must carry.
+	FactoryDefaults map[string]string `json:"factory_defaults,omitempty"`
 }
 
 // IntRange is the smallest and largest value an integer field accepts.

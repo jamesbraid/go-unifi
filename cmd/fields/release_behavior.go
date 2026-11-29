@@ -130,6 +130,15 @@ type ReleaseBehavior struct {
 	// stores as written, each with its outside neighbour refused.
 	FieldRanges map[string]map[string]IntRange
 
+	// RequiredOnUpdateWhen lists, per generated type, the fields a write to
+	// an existing object or setting is refused without on one branch, keyed
+	// as RequiredOnCreateWhen is.
+	RequiredOnUpdateWhen map[string]map[string][]string
+
+	// FactoryDefaults gives, per generated type, the measured value a fresh
+	// site holds for fields whose default decides what a write must carry.
+	FactoryDefaults map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -207,6 +216,41 @@ var BehaviorByRelease = []ReleaseBehavior{
 			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
 			for _, f := range slices.Sorted(maps.Keys(ranges)) {
 				fmt.Fprintf(&b, "\t\t\t\t%q: {Min: %d, Max: %d},\n", f, ranges[f].Min, ranges[f].Max)
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tRequiredOnUpdateWhen: map[string]map[string][]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			when := r.Measured.Writes[name].RequiredOnUpdateWhen
+			if when == nil {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, branch := range slices.Sorted(maps.Keys(when)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {", branch)
+				for i, f := range slices.Sorted(slices.Values(when[branch])) {
+					if i > 0 {
+						b.WriteString(", ")
+					}
+					fmt.Fprintf(&b, "%q", f)
+				}
+				b.WriteString("},\n")
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tFactoryDefaults: map[string]map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			defaults := r.Measured.Writes[name].FactoryDefaults
+			if len(defaults) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, f := range slices.Sorted(maps.Keys(defaults)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: %q,\n", f, defaults[f])
 			}
 			b.WriteString("\t\t\t},\n")
 		}
