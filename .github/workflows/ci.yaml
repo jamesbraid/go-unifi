@@ -12,6 +12,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its run in progress. Pushes to main
+# and tags group on their commit, so they always run to the end.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 # These jobs run on both forges: here they check pull requests, and on the
 # GitHub mirror they keep the mirrored main and tags truthful. They ask for
 # ubuntu-24.04, a label GitHub's hosted runners and the forge's runners both
