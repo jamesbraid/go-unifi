@@ -120,7 +120,11 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"security=wpapsk": {"ap_group_ids"},
 			},
 		},
-		FieldRanges: map[string]map[string]IntRange{},
+		FieldRanges: map[string]map[string]IntRange{
+			"Nat": {
+				"rule_index": {Min: 0, Max: 2147483647},
+			},
+		},
 		RequiredOnUpdateWhen: map[string]map[string][]string{
 			"SettingIgmpSnooping": {
 				"enabled=true,querier_mode=PRIMARY_AND_FAILOVER": {},
@@ -133,7 +137,9 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"querier_mode":     "PRIMARY_AND_FAILOVER",
 			},
 		},
-		NeverAssigned: map[string][]string{},
+		NeverAssigned: map[string][]string{
+			"Nat": {"rule_index"},
+		},
 		CoercionFloors: map[string]map[string]string{
 			"HotspotPackage": {},
 			"SettingUsg":     {},
@@ -200,7 +206,11 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"security=wpapsk": {"ap_group_ids"},
 			},
 		},
-		FieldRanges: map[string]map[string]IntRange{},
+		FieldRanges: map[string]map[string]IntRange{
+			"Nat": {
+				"rule_index": {Min: 0, Max: 2147483647},
+			},
+		},
 		RequiredOnUpdateWhen: map[string]map[string][]string{
 			"SettingIgmpSnooping": {
 				"enabled=true,querier_mode=PRIMARY_AND_FAILOVER": {"primary_querier"},
@@ -213,7 +223,9 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"querier_mode":     "PRIMARY_AND_FAILOVER",
 			},
 		},
-		NeverAssigned: map[string][]string{},
+		NeverAssigned: map[string][]string{
+			"Nat": {"rule_index"},
+		},
 		CoercionFloors: map[string]map[string]string{
 			"HotspotPackage": {
 				"trial_reset": "24",

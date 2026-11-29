@@ -27407,6 +27407,15 @@
           "destination_filter",
           "protocol",
           "source_filter"
+        ],
+        "ranges": {
+          "rule_index": {
+            "min": 0,
+            "max": 2147483647
+          }
+        },
+        "never_assigned": [
+          "rule_index"
         ]
       }
     },

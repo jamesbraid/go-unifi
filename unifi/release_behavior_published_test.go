@@ -181,3 +181,19 @@ func TestPublishedIgmpQuerierRule(t *testing.T) {
 		}
 	}
 }
+
+// TestPublishedNatRuleIndexRange pins the NAT rule_index facts, recorded on
+// the forge (record run 2811) on every lane: 0 to 2147483647, the
+// controller's int range, and never assigned when a create omits it, so a
+// consumer has to allocate a free index itself.
+func TestPublishedNatRuleIndexRange(t *testing.T) {
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		b := BehaviorFor(r)
+		if got := b.FieldRanges["Nat"]["rule_index"]; got != (IntRange{Min: 0, Max: 2147483647}) {
+			t.Errorf("%s Nat.rule_index range = %+v, want 0..2147483647", r, got)
+		}
+		if !slices.Contains(b.NeverAssigned["Nat"], "rule_index") {
+			t.Errorf("%s does not publish Nat.rule_index as never assigned", r)
+		}
+	}
+}
