@@ -13,13 +13,13 @@ permissions:
   contents: read
 
 # These jobs run on both forges: here they check pull requests, and on the
-# GitHub mirror they keep the mirrored main and tags truthful. None of them
-# needs a container daemon, so on the forge they ask for the runner tier
-# that has none.
+# GitHub mirror they keep the mirrored main and tags truthful. They ask for
+# ubuntu-24.04, a label GitHub's hosted runners and the forge's runners both
+# carry, so one workflow names no runner pool of its own.
 
 jobs:
   generate:
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'podman-general' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -45,7 +45,7 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'podman-general' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -75,7 +75,7 @@ jobs:
 
   test:
     name: Test
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'podman-general' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -98,7 +98,7 @@ jobs:
 
   yamllint:
     name: yamllint
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'podman-general' }}
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       # uv rather than a yamllint action: the forge's daemonless runner image
