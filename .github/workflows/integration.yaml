@@ -6,25 +6,23 @@ name: Integration
 #
 #   UniFi Network     the suite against the standalone -sim image of the
 #                     floor release (10.6.109)
-#   UniFi OS Server   the suite against the full UOS -sim on arm64
+#   UniFi OS Server   the suite against the full UOS -sim
 #                     (UNIFI_TEST_HARNESS=uos) plus the UOS-only gateway probe.
 #                     UOS boots the full stack that hosts the gateway features
 #                     (BGP, firewall zones, route-based IPsec) the standalone
-#                     rejects; ubuntu-24.04-arm is the native runner
-#                     unifi-containers health-gates UOS on.
+#                     rejects.
 #   UniFi OS Server (seeded)
 #                     the suite against the seeded console that carries the
 #                     captured release (Network 11.0.104 in UniFi OS 6.0.21)
 #   Integration       the aggregate parent -- require THIS in branch
 #                     protection, not the per-leg checks (see the job below).
 #
-# The forge runs every leg nightly and on dispatch on `ubuntu-24.04`, which
-# only the four general Docker builders carry (the `large` ones are left to
-# heavier jobs): they hand each job the guest's Docker socket, which
-# testcontainers and the herder reach through the API. Forge pull requests
-# do not boot controllers;
-# four builder slots serve every repository, and a nightly run plus a
-# dispatch before a release is the gate.
+# Every leg runs on ubuntu-24.04, a label GitHub's hosted runners and the
+# forge's Docker builders both carry, so one label serves both platforms.
+# The UniFi OS images are multi-arch, and the forge's builders are amd64.
+# On the forge the suite runs nightly and on dispatch; forge pull requests
+# do not boot controllers, and a nightly run plus a dispatch before a
+# release is the gate.
 #
 # Each leg reports its own check via name: ${{ matrix.name }} (GitHub uses the
 # resolved job name as the check context). Both always trigger and decide
@@ -50,7 +48,7 @@ jobs:
     # On the forge: scheduled and dispatched runs only (see the header).
     if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
     name: ${{ matrix.name }}
-    runs-on: ${{ github.server_url == 'https://github.com' && matrix.runner || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.runner }}
     # 49 TestIntegration* functions landed in the five days to 2026-09-18
     # (41 -> 90), and the suite's own -timeout below now measures its
     # ceiling nightly instead of clearing it with room to spare: the
@@ -65,13 +63,13 @@ jobs:
       matrix:
         include:
           - name: UniFi Network
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
             harness: network
           - name: UniFi OS Server
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-24.04
             harness: uos
           - name: UniFi OS Server (seeded)
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-24.04
             harness: uos-seeded
     steps:
       - name: Checkout
@@ -117,13 +115,12 @@ jobs:
         if: github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true'
         uses: jamesbraid/unifi-emu/.github/actions/install-herder@7d944ad9f09b4633fe7ee0f8a30f15ec3f91fc96 # v0.6.0
 
-      # The suite is identical; only the harness env differs. Standalone pins
-      # the -sim tag from schemas/VERSION -- a missing tag fails the pull
-      # inside the harness, a red check, the honest outcome. UOS routes
+      # The suite is identical; only the harness env differs. Standalone boots
+      # the digest-pinned floor image -- a missing image fails the pull inside
+      # the harness, a red check, the honest outcome. UOS routes
       # StartForHarness at StartUOS and un-gates the UOS-only gateway probe;
       # each test boots its own container, so the ~2GB pull (once, then cached)
-      # plus several systemd boots is why UOS wants the arm64 runner and a wide
-      # timeout. UNIFI_TEST_REQUIRE makes a missing daemon fail rather than
+      # plus several systemd boots is why UOS wants a wide timeout. UNIFI_TEST_REQUIRE makes a missing daemon fail rather than
       # skip: a required gate must never be satisfiable by a skip.
       - name: Run integration suite (${{ matrix.harness }})
         if: github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true'
