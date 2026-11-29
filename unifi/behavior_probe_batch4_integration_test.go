@@ -138,9 +138,13 @@ func TestIntegrationDeviceWriteContract(t *testing.T) {
 		}
 		return status
 	}
+	// A device applies a write asynchronously, like its port overrides: on
+	// the seeded 11.0.104 lane a read right after clearing name still showed
+	// the old one and filed EMPTY-IGNORED. Read only once the device settles.
+	settled := settledReader(read)
 	measured := map[string]behavior.EmptySemantics{
-		"name":         storedEmptySemantics(t, "name", "", nil, stored, put, read),
-		"led_override": storedEmptySemantics(t, "led_override", false, nil, stored, put, read),
+		"name":         storedEmptySemantics(t, "name", "", nil, stored, put, settled),
+		"led_override": storedEmptySemantics(t, "led_override", false, nil, stored, put, settled),
 	}
 
 	contract := behavior.WriteContract{

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
 	"github.com/ubiquiti-community/go-unifi/internal/fields"
@@ -256,4 +257,25 @@ func recordedOwnership(t *testing.T, live string) map[string]map[string]fields.P
 	}
 	t.Fatalf("no ownership recorded for UniFi Network %s", live)
 	return nil
+}
+
+// settledReader wraps a read of something that applies writes
+// asynchronously, such as an adopted device: it returns a read only once
+// three reads two seconds apart agree, so a check right after a write sees
+// the value the write left rather than the one before it.
+func settledReader(read func() map[string]any) func() map[string]any {
+	return func() map[string]any {
+		got := read()
+		for agreed, tries := 1, 0; agreed < 3 && tries < 10; tries++ {
+			time.Sleep(2 * time.Second)
+			next := read()
+			if jsonEqual(next, got) {
+				agreed++
+			} else {
+				agreed = 1
+			}
+			got = next
+		}
+		return got
+	}
 }
