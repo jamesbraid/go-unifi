@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -511,7 +512,7 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 			stored, _, _ := s.GetJSON(ctx, path)
 			for _, item := range asSlice(stored) {
 				if m, _ := item.(map[string]any); m != nil && objectID(m) == id {
-					v = fmt.Sprintf("stored rule_index=%v", m["rule_index"])
+					v = "stored rule_index=" + plainNumber(m["rule_index"])
 				}
 			}
 			s.DeleteJSON(ctx, path+"/"+id) //nolint:errcheck
@@ -578,11 +579,12 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 	time.Sleep(5 * time.Second)
 	got["after deleting the middle of 31001-31003"] = fmt.Sprintf("first=%s last=%s", indexOf(first), indexOf(last))
 
-	// Measured 2026-11-28 (forge run 2750), the same on every lane: 0 up
-	// to at least 99999 is stored as written, -1 and 2^31 are refused; a
-	// rule created without an index never gets one; deleting a rule leaves
-	// the others' indexes alone. The upper edge is being narrowed between
-	// 99999 and 2^31.
+	// Measured 2026-11-28 (forge runs 2750, 2800), the same on every lane:
+	// 0 to 2147483647 is stored as written, the controller's int range; -1
+	// fails validation and 2^31 fails to parse ("out of range of int"). A
+	// rule created without an index never gets one, an unset index is not
+	// index 0 (a rule at 0 is stored beside one), and deleting a rule leaves
+	// the others' indexes alone.
 	if behaviorWriteRequested() {
 		recordNatRuleIndex(t, ctx, s, c.Site, running, accepted, got["unindexed, read after 30s"] == "<nil>")
 	}
@@ -603,7 +605,12 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 			"rule_index 39999":      "stored rule_index=39999",
 			"rule_index 40000":      "stored rule_index=40000",
 			"rule_index 99999":      "stored rule_index=99999",
+			"rule_index 1000000":    "stored rule_index=1000000",
+			"rule_index 1000000000": "stored rule_index=1000000000",
+			"rule_index 2147483647": "stored rule_index=2147483647",
 			"rule_index 2147483648": "rejected 400",
+
+			"rule_index 0 beside an unindexed rule": "stored",
 
 			"unindexed, read at once":                  "<nil>",
 			"unindexed, read after 30s":                "<nil>",
@@ -624,7 +631,12 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 			"rule_index 39999":      "stored rule_index=39999",
 			"rule_index 40000":      "stored rule_index=40000",
 			"rule_index 99999":      "stored rule_index=99999",
+			"rule_index 1000000":    "stored rule_index=1000000",
+			"rule_index 1000000000": "stored rule_index=1000000000",
+			"rule_index 2147483647": "stored rule_index=2147483647",
 			"rule_index 2147483648": "rejected 400",
+
+			"rule_index 0 beside an unindexed rule": "stored",
 
 			"unindexed, read at once":                  "<nil>",
 			"unindexed, read after 30s":                "<nil>",
@@ -645,7 +657,12 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 			"rule_index 39999":      "stored rule_index=39999",
 			"rule_index 40000":      "stored rule_index=40000",
 			"rule_index 99999":      "stored rule_index=99999",
+			"rule_index 1000000":    "stored rule_index=1000000",
+			"rule_index 1000000000": "stored rule_index=1000000000",
+			"rule_index 2147483647": "stored rule_index=2147483647",
 			"rule_index 2147483648": "rejected 400",
+
+			"rule_index 0 beside an unindexed rule": "stored",
 
 			"unindexed, read at once":                  "<nil>",
 			"unindexed, read after 30s":                "<nil>",
@@ -729,4 +746,13 @@ func recordIgmpQuerier(t *testing.T, ctx context.Context, s *controllertest.Sess
 		a.Writes["SettingIgmpSnooping"] = w
 	})
 	t.Logf("recorded SettingIgmpSnooping defaults %v, PRIMARY_AND_FAILOVER requires %v", defaults, required)
+}
+
+// plainNumber formats a decoded JSON number as an integer when it is one:
+// encoding/json reads it as a float64, which %v prints as 2.147483647e+09.
+func plainNumber(v any) string {
+	if f, ok := v.(float64); ok && f == float64(int64(f)) {
+		return strconv.FormatInt(int64(f), 10)
+	}
+	return fmt.Sprint(v)
 }
