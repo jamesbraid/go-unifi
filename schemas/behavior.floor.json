@@ -1280,6 +1280,20 @@
       "update_verb": "PUT",
       "update_path": "api/s/{site}/set/setting/dashboard"
     },
+    "SettingIgmpSnooping": {
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": "",
+      "required_on_update_when": {
+        "enabled=true,querier_mode=PRIMARY_AND_FAILOVER": []
+      },
+      "factory_defaults": {
+        "failover_querier": "",
+        "primary_querier": "",
+        "querier_mode": "PRIMARY_AND_FAILOVER"
+      }
+    },
     "SettingMgmt": {
       "create_verb": "",
       "create_path": "",

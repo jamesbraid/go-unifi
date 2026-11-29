@@ -120,10 +120,20 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"security=wpapsk": {"ap_group_ids"},
 			},
 		},
-		FieldRanges:          map[string]map[string]IntRange{},
-		RequiredOnUpdateWhen: map[string]map[string][]string{},
-		FactoryDefaults:      map[string]map[string]string{},
-		NeverAssigned:        map[string][]string{},
+		FieldRanges: map[string]map[string]IntRange{},
+		RequiredOnUpdateWhen: map[string]map[string][]string{
+			"SettingIgmpSnooping": {
+				"enabled=true,querier_mode=PRIMARY_AND_FAILOVER": {},
+			},
+		},
+		FactoryDefaults: map[string]map[string]string{
+			"SettingIgmpSnooping": {
+				"failover_querier": "",
+				"primary_querier":  "",
+				"querier_mode":     "PRIMARY_AND_FAILOVER",
+			},
+		},
+		NeverAssigned: map[string][]string{},
 		CoercionFloors: map[string]map[string]string{
 			"HotspotPackage": {},
 			"SettingUsg":     {},
@@ -190,10 +200,20 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"security=wpapsk": {"ap_group_ids"},
 			},
 		},
-		FieldRanges:          map[string]map[string]IntRange{},
-		RequiredOnUpdateWhen: map[string]map[string][]string{},
-		FactoryDefaults:      map[string]map[string]string{},
-		NeverAssigned:        map[string][]string{},
+		FieldRanges: map[string]map[string]IntRange{},
+		RequiredOnUpdateWhen: map[string]map[string][]string{
+			"SettingIgmpSnooping": {
+				"enabled=true,querier_mode=PRIMARY_AND_FAILOVER": {"primary_querier"},
+			},
+		},
+		FactoryDefaults: map[string]map[string]string{
+			"SettingIgmpSnooping": {
+				"failover_querier": "",
+				"primary_querier":  "",
+				"querier_mode":     "PRIMARY_AND_FAILOVER",
+			},
+		},
+		NeverAssigned: map[string][]string{},
 		CoercionFloors: map[string]map[string]string{
 			"HotspotPackage": {
 				"trial_reset": "24",

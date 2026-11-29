@@ -155,3 +155,29 @@ func TestPublishedBranchRequirementsArePerRelease(t *testing.T) {
 		}
 	}
 }
+
+// TestPublishedIgmpQuerierRule pins the IGMP snooping querier facts, recorded
+// on the forge (record run 2805). Both releases start a site at
+// PRIMARY_AND_FAILOVER with no querier named. Network 11 refuses an enabling
+// write that leaves the mode there without a primary querier; 10.6.109 does
+// not, and its empty list is a measurement, not a gap.
+func TestPublishedIgmpQuerierRule(t *testing.T) {
+	const branch = "enabled=true,querier_mode=PRIMARY_AND_FAILOVER"
+	for _, tc := range []struct {
+		release string
+		want    []string
+	}{
+		{FloorVersion, []string{}},
+		{UnifiVersion, []string{"primary_querier"}},
+	} {
+		b := BehaviorFor(tc.release)
+		got, ok := b.RequiredOnUpdateWhen["SettingIgmpSnooping"][branch]
+		if !ok || !slices.Equal(got, tc.want) {
+			t.Errorf("%s %s requires %v (recorded: %v), want %v", tc.release, branch, got, ok, tc.want)
+		}
+		d := b.FactoryDefaults["SettingIgmpSnooping"]
+		if d["querier_mode"] != "PRIMARY_AND_FAILOVER" || d["primary_querier"] != "" || d["failover_querier"] != "" {
+			t.Errorf("%s IGMP defaults = %v", tc.release, d)
+		}
+	}
+}

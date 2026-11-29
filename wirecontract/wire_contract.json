@@ -27941,6 +27941,24 @@
         "update_path": "api/s/{site}/set/setting/dashboard"
       }
     },
+    "unifi/settings.IgmpSnooping": {
+      "writes": {
+        "create_verb": "",
+        "create_path": "",
+        "update_verb": "",
+        "update_path": "",
+        "required_on_update_when": {
+          "enabled=true,querier_mode=PRIMARY_AND_FAILOVER": [
+            "primary_querier"
+          ]
+        },
+        "factory_defaults": {
+          "failover_querier": "",
+          "primary_querier": "",
+          "querier_mode": "PRIMARY_AND_FAILOVER"
+        }
+      }
+    },
     "unifi/settings.Mgmt": {
       "empty": {
         "x_ssh_password": {
