@@ -137,6 +137,17 @@ func TestPublishedBranchRequirementsArePerRelease(t *testing.T) {
 	if got := current[wan]; !slices.Equal(got, []string{"wan_load_balance_type"}) {
 		t.Errorf("11.0.104 %s requires %v, want [wan_load_balance_type]", wan, got)
 	}
+	// Measured on the forge (record run 2761) on both releases. The sweep's
+	// minimal body omits ipsec_interface, and without it 10.6.109 also
+	// refuses a dynamic-routing create that names no local address; with
+	// the interface set, only 11.0.104 does.
+	const dynamic = "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn"
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		if !slices.Contains(BehaviorFor(r).RequiredOnCreateWhen["Network"][dynamic], "ipsec_local_ip") {
+			t.Errorf("%s %s does not require ipsec_local_ip", r, dynamic)
+		}
+	}
+
 	const sitevpn = "purpose=site-vpn,vpn_type=ipsec-vpn"
 	for _, r := range []string{FloorVersion, UnifiVersion} {
 		if !slices.Contains(BehaviorFor(r).RequiredOnCreateWhen["Network"][sitevpn], "ipsec_peer_ip") {

@@ -89,6 +89,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"service=custom": {"server"},
 			},
 			"Network": {
+				"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn": {"ipsec_local_ip", "ipsec_peer_ip", "remote_vpn_subnets", "vpn_type", "x_ipsec_pre_shared_key"},
 				"purpose=corporate": {"vlan", "vlan_enabled"},
 				"purpose=guest":     {"vlan", "vlan_enabled"},
 				"purpose=remote-user-vpn,vpn_type=openvpn-server": {"local_port", "radiusprofile_id", "vpn_type"},
@@ -156,6 +157,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"service=custom": {"server"},
 			},
 			"Network": {
+				"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn": {"ipsec_local_ip", "ipsec_peer_ip", "remote_vpn_subnets", "vpn_type", "x_ipsec_pre_shared_key"},
 				"purpose=corporate": {"vlan", "vlan_enabled"},
 				"purpose=guest":     {"vlan", "vlan_enabled"},
 				"purpose=remote-user-vpn,vpn_type=openvpn-server": {"local_port", "radiusprofile_id", "vpn_type"},
