@@ -385,9 +385,9 @@ func TestIntegrationWriteContract(t *testing.T) {
 			if a.Writes == nil {
 				a.Writes = map[string]behavior.WriteContract{}
 			}
-			a.Writes["ContentFiltering"] = cf
-			a.Writes["Nat"] = nat
-			a.Writes["FirewallPolicy"] = fwp
+			putWrite(a, "ContentFiltering", cf)
+			putWrite(a, "Nat", nat)
+			putWrite(a, "FirewallPolicy", fwp)
 		})
 		return
 	}
@@ -805,6 +805,7 @@ func compareWriteContract(t *testing.T, resource string, pinned map[string]behav
 		return
 	}
 	normalize := func(w behavior.WriteContract) behavior.WriteContract {
+		w = withoutFactFields(w)
 		if len(w.RequiredOnCreate) == 0 {
 			w.RequiredOnCreate = nil
 		} else {
@@ -1012,7 +1013,7 @@ func TestIntegrationHotspotPackageWriteContract(t *testing.T) {
 			if a.Writes == nil {
 				a.Writes = map[string]behavior.WriteContract{}
 			}
-			a.Writes["HotspotPackage"] = contract
+			putWrite(a, "HotspotPackage", contract)
 			if a.Discarded == nil {
 				a.Discarded = map[string][]string{}
 			}
@@ -1270,7 +1271,7 @@ func TestIntegrationOSPFRouterWriteContract(t *testing.T) {
 			if a.Writes == nil {
 				a.Writes = map[string]behavior.WriteContract{}
 			}
-			a.Writes["OSPFRouter"] = contract
+			putWrite(a, "OSPFRouter", contract)
 		})
 		return
 	}
@@ -1836,7 +1837,7 @@ func TestIntegrationDeviceRadioTableWrites(t *testing.T) {
 			// Replace, not merge: the probe writes the same bodies every
 			// run, so a member that stopped being dropped has to leave the
 			// artifact rather than linger as a fact nothing re-measures.
-			a.Writes["DeviceRadioTable"] = contract
+			putWrite(a, "DeviceRadioTable", contract)
 			a.Empty["DeviceRadioTable"]["tx_power_mode"] = member
 			a.Empty["device"]["radio_table"] = array
 			a.Discarded["DeviceRadioTable"] = dropped
@@ -2253,7 +2254,7 @@ func TestIntegrationFirewallGroupWriteContract(t *testing.T) {
 			// so a field that stopped being dropped -- or stopped being
 			// measured at all -- has to leave the artifact rather than linger
 			// as a fact nothing re-measures.
-			a.Writes["FirewallGroup"] = contract
+			putWrite(a, "FirewallGroup", contract)
 			a.Discarded["FirewallGroup"] = dropped
 			a.Empty["firewallgroup"] = measured
 		})
@@ -2655,7 +2656,7 @@ func TestIntegrationTrafficRouteWriteContract(t *testing.T) {
 			// so a field that stopped being dropped -- or stopped being
 			// measured at all -- has to leave the artifact rather than linger
 			// as a fact nothing re-measures.
-			a.Writes["TrafficRoute"] = contract
+			putWrite(a, "TrafficRoute", contract)
 			a.Discarded["TrafficRoute"] = dropped
 			a.Empty["trafficroutes"] = measured
 		})
@@ -3092,7 +3093,7 @@ func TestIntegrationPortForwardWriteContract(t *testing.T) {
 			// so a field that stopped being dropped, or stopped being
 			// swept, has to leave the artifact rather than linger as a fact
 			// nothing re-measures. Nothing else writes these keys.
-			a.Writes["PortForward"] = contract
+			putWrite(a, "PortForward", contract)
 			a.Discarded["PortForward"] = dropped
 			a.Empty["portforward"] = measured
 		})
@@ -3638,7 +3639,7 @@ func TestIntegrationDNSRecordWriteContract(t *testing.T) {
 			// so a field that stopped being dropped, or stopped being
 			// swept, has to leave the artifact rather than linger as a fact
 			// nothing re-measures. Nothing else writes these keys.
-			a.Writes["DNSRecord"] = contract
+			putWrite(a, "DNSRecord", contract)
 			a.Discarded["DNSRecord"] = dropped
 			a.Empty["static-dns"] = measured
 		})
@@ -4343,7 +4344,7 @@ func TestIntegrationNetworkWriteContract(t *testing.T) {
 			if a.Writes == nil {
 				a.Writes = map[string]behavior.WriteContract{}
 			}
-			a.Writes["Network"] = contract
+			putWrite(a, "Network", contract)
 		})
 		return
 	}
@@ -4707,7 +4708,7 @@ func TestIntegrationWLANWriteContract(t *testing.T) {
 			if a.Writes == nil {
 				a.Writes = map[string]behavior.WriteContract{}
 			}
-			a.Writes["WLAN"] = contract
+			putWrite(a, "WLAN", contract)
 		})
 		return
 	}

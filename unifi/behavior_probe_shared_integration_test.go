@@ -262,7 +262,7 @@ func recordWrite(
 		if a.Writes == nil {
 			a.Writes = map[string]behavior.WriteContract{}
 		}
-		a.Writes[resource] = contract
+		putWrite(a, resource, contract)
 		if dropped != nil {
 			if a.Discarded == nil {
 				a.Discarded = map[string][]string{}
@@ -387,7 +387,7 @@ func recordWriteMergeEmpty(
 		if a.Writes == nil {
 			a.Writes = map[string]behavior.WriteContract{}
 		}
-		a.Writes[resource] = contract
+		putWrite(a, resource, contract)
 		if dropped != nil {
 			if a.Discarded == nil {
 				a.Discarded = map[string][]string{}
@@ -439,7 +439,7 @@ func notServed(ctx context.Context, t *testing.T, s *controllertest.Session, sit
 			if a.Writes == nil {
 				a.Writes = map[string]behavior.WriteContract{}
 			}
-			a.Writes[resource] = behavior.WriteContract{NotServed: observed}
+			putWrite(a, resource, behavior.WriteContract{NotServed: observed})
 		})
 		t.Skipf("%s is not served on %s: %s (recorded)", resource, running, observed)
 	}
@@ -477,4 +477,31 @@ func skipWhereNotServed(ctx context.Context, t *testing.T, s *controllertest.Ses
 	if why := art.Writes[resource].NotServed; why != "" {
 		t.Skipf("%s is not served on %s: %s", resource, running, why)
 	}
+}
+
+// factFields are the parts of a write contract the facts probes measure and
+// record (network11_facts_integration_test.go), not the write-contract
+// probes: integer ranges, never-assigned fields, update-time branch rules
+// and factory defaults. A write-contract probe neither measures nor owns
+// them, so it compares without them and keeps them when it records.
+func withoutFactFields(w behavior.WriteContract) behavior.WriteContract {
+	w.Ranges = nil
+	w.NeverAssigned = nil
+	w.RequiredOnUpdateWhen = nil
+	w.FactoryDefaults = nil
+	return w
+}
+
+// putWrite records a write-contract probe's measurement for resource,
+// keeping the fact fields another probe recorded there.
+func putWrite(a *behavior.Artifact, resource string, contract behavior.WriteContract) {
+	if a.Writes == nil {
+		a.Writes = map[string]behavior.WriteContract{}
+	}
+	old := a.Writes[resource]
+	contract.Ranges = old.Ranges
+	contract.NeverAssigned = old.NeverAssigned
+	contract.RequiredOnUpdateWhen = old.RequiredOnUpdateWhen
+	contract.FactoryDefaults = old.FactoryDefaults
+	a.Writes[resource] = contract
 }
