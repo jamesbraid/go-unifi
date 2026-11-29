@@ -160,7 +160,8 @@ jobs:
             # The classic harness boots the floor: the newest release with a
             # standalone simulation build. The image is the digest pinned in
             # internal/controllertest, so every run boots the same build.
-            export UNIFI_TEST_EXPECT_VERSION="$(cat schemas/FLOOR_VERSION 2>/dev/null || cat schemas/VERSION)"
+            UNIFI_TEST_EXPECT_VERSION="$(cat schemas/FLOOR_VERSION 2>/dev/null || cat schemas/VERSION)"
+            export UNIFI_TEST_EXPECT_VERSION
           fi
           # -timeout was 40m from 2026-07 (5425979) until 2026-09, when the
           # unifi package's own TestIntegration* count went 41 -> 90 in five
