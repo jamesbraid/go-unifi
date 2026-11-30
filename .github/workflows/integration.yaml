@@ -92,7 +92,7 @@ jobs:
             harness: uos-seeded
     steps:
       - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # On a PR, boot only when an integration-relevant path changed; on
       # schedule and dispatch there is no diff, so always boot. The filter
@@ -100,7 +100,7 @@ jobs:
       - name: Detect integration-relevant changes
         id: filter
         if: github.event_name == 'pull_request'
-        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         with:
           filters: |
             integration:
@@ -190,7 +190,7 @@ jobs:
         if: >-
           always() && github.server_url == 'https://github.com' &&
           (github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true')
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: integration-${{ matrix.harness }}
           path: integration-${{ matrix.harness }}.log
