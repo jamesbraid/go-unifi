@@ -211,8 +211,48 @@ var v1DriftProbes = []struct {
 	{label: "device", path: "/stat/device", model: &Device{},
 		seed: func(ctx context.Context, t *testing.T, c *controllertest.Controller, s *controllertest.Session) map[string]any {
 			controllertest.AdoptGateway(ctx, t, c, s)
+			awaitDeviceStats(ctx, t, c, s)
 			return nil
 		}},
+}
+
+// deviceStatsTimeout bounds the wait for an adopted device's first stats.
+const deviceStatsTimeout = 3 * time.Minute
+
+// awaitDeviceStats waits until an adopted device has sent its first stats
+// report. Adoption alone leaves stat/device without the telemetry fields
+// (system-stats, rx_bytes, lldp_table and the rest): on the seeded 11.0.104
+// lane a read straight after adoption carried none of them, and the drift
+// check read their absence as the controller having stopped reporting them.
+func awaitDeviceStats(ctx context.Context, t *testing.T, c *controllertest.Controller, s *controllertest.Session) {
+	t.Helper()
+	deadline := time.Now().Add(deviceStatsTimeout)
+	for {
+		body, status, _ := s.GetJSON(ctx, "/api/s/"+c.Site+"/stat/device")
+		if status == 200 {
+			for _, item := range asSlice(firstDataList(body)) {
+				if m, _ := item.(map[string]any); m != nil && m["system-stats"] != nil {
+					return
+				}
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the adopted device sent no stats report within %s", deviceStatsTimeout)
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatalf("waiting for device stats: %v", ctx.Err())
+		case <-time.After(5 * time.Second):
+		}
+	}
+}
+
+// firstDataList returns a v1 envelope's data list.
+func firstDataList(body any) any {
+	if m, ok := body.(map[string]any); ok {
+		return m["data"]
+	}
+	return nil
 }
 
 // TestIntegrationV1Drift compares what a live controller returns for the v1
