@@ -90,9 +90,18 @@ func TestIntegrationNetworkRoundTrip(t *testing.T) {
 			if status != 200 {
 				t.Fatalf("seed rejected (HTTP %d): %v", status, body)
 			}
-			stored := firstData(t, body)
-			if id, _ := stored["_id"].(string); id != "" {
+			created := firstData(t, body)
+			id, _ := created["_id"].(string)
+			if id != "" {
 				defer s.DeleteJSON(ctx, "/api/s/"+c.Site+"/rest/networkconf/"+id) //nolint:errcheck
+			}
+			// Judge what the controller kept from a settled re-read, not
+			// from the create's own reply: on the seeded 11.0.104 lane a
+			// vlan-only reply once still carried mdns_enabled, which the
+			// stored network drops.
+			stored := created
+			if id != "" {
+				stored = settledReader(func() map[string]any { return fetchNetwork(ctx, t, s, c.Site, id) })()
 			}
 
 			if tc.artifactKey != "" {
