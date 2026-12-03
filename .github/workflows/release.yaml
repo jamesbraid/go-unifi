@@ -100,9 +100,13 @@ jobs:
       # against the previous tag's own tree. A previous tag may not exist in
       # a fresh history; say so instead of failing.
       - name: Summarize API and wire changes
+        env:
+          # A dispatch runs from a branch, so GITHUB_REF_NAME is the branch,
+          # not the tag being released.
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -eu
-          previous="$(git tag --list 'v*' --sort=-v:refname | grep -vx "${GITHUB_REF_NAME}" | head -n1 || true)"
+          previous="$(git tag --list 'v*' --sort=-v:refname | awk -v t="${RELEASE_TAG}" 'found { print; exit } $0 == t { found = 1 }')"
           {
             echo 'RELEASE_DIFF_SUMMARY<<DIFF_EOF'
             if [ -z "$previous" ]; then
