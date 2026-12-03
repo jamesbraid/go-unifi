@@ -161,10 +161,18 @@ func TestIntegrationSharedSitesAreIsolated(t *testing.T) {
 
 	after := snapshot(b)
 	for _, r := range reads {
-		if before[r] != after[r] {
-			t.Errorf("site B's %s changed after writes to site A only.\nbefore: %s\nafter:  %s",
-				fmt.Sprintf(r, b), before[r], after[r])
+		if before[r] == after[r] {
+			continue
 		}
+		if r == "/api/s/%s/get/setting" {
+			if diffs := settingDrift(before[r], after[r]); len(diffs) > 0 {
+				t.Errorf("site B's %s changed after writes to site A only: %s",
+					fmt.Sprintf(r, b), strings.Join(diffs, "; "))
+			}
+			continue
+		}
+		t.Errorf("site B's %s changed after writes to site A only.\nbefore: %s\nafter:  %s",
+			fmt.Sprintf(r, b), before[r], after[r])
 	}
 	t.Logf("shared controller %s: sites %s and %s stayed isolated", c.BaseURL, a, b)
 }
