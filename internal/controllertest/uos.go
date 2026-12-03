@@ -108,7 +108,7 @@ const (
 	// with a different bundled Network app turns that boot assertion red,
 	// which is the point: a stale pin nobody watches fails silently, a
 	// wrong one fails loudly.
-	uosDefaultImage = "ghcr.io/jamesbraid/unifi-os-server:5.1.42-sim@sha256:c3518fb01fd015db285733aa5e85ac0f63b4d30020d74647e3fd3531a11b0610" // renovate: datasource=docker
+	uosDefaultImage = "ghcr.io/jamesbraid/unifi-os-server:5.1.42-sim@sha256:880ff4aab1033eb6aea10db89a55a7498ae2d6fc181628656034f8b70714e5d8" // renovate: datasource=docker
 
 	// uosNetworkPort is where UOS_NETWORK_DIRECT (default in the -sim tags)
 	// proxies the bundled Network Application API, bypassing UOS SSO. Plain
@@ -126,7 +126,7 @@ const (
 	// the verdicts this image produces are recorded as facts about a named
 	// build, and two runs of the same commit have to measure the same one.
 	// Renovate keeps it moving instead.
-	uosSeededImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:77ea33fe19c96cfcdd9149ffdb55a864ce9e81826cc5f43b4a60b66b3793d0f4" // renovate: datasource=docker
+	uosSeededImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:6f3277296df59ee35ad12aa8c5aca079a7347459c919376fb2974ff0e9a7f81e" // renovate: datasource=docker
 
 	// uosConsolePort is the console's HTTPS port, which fronts both SSO and
 	// the proxied Network API on the seeded image.
