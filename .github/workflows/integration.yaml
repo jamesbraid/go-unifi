@@ -76,20 +76,78 @@ jobs:
     # both UniFi OS legs and hit the -timeout with more to run, so both
     # numbers went up again: 180 covers -timeout 150m plus the other two
     # packages (about 11m) and setup.
-    timeout-minutes: 180
+    #
+    # By 2026-12-03 the UniFi OS legs no longer fit in a single job. The unifi
+    # package took 8437s on the seeded lane (run 2904), 94% of its 150m
+    # limit, and ran out of time with nothing failed in 2905 and on both UniFi
+    # OS lanes of 2906. Raising the limit cannot fix that: the forge caps a
+    # job at 180m. So those two harnesses split the package into two shards
+    # by test name, and each shard's limits come from measurement (see the
+    # matrix).
+    timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       fail-fast: false
+      # unifi_run is the shard's -run pattern for the unifi package, and
+      # with_other says whether it also runs internal/controllertest and
+      # cmd/fields. TestShardsCoverEveryIntegrationTestOnce (normal CI) fails
+      # if any unifi integration test matches no shard of a harness, or more
+      # than one, so a new or renamed test cannot drop out of every lane.
+      #
+      # The split and the limits are derived, not guessed. Per-test unifi
+      # times from the UniFi OS lanes of runs 2904 (seeded, complete: 99
+      # tests, 8437s), 2906 seeded (88 tests, 8931s) and 2906 UniFi OS (74
+      # tests, 8992s), averaged per test where a test ran more than once:
+      #   [A-H] 4457s plus controllertest and cmd/fields (1149s) = 5606s
+      #   [I-Z] 5237s
+      # That cut balances the two shards best. Each -timeout is 1.5x its
+      # shard's estimate (115m, 135m). controllertest and cmd/fields share a
+      # -timeout of 30m, which go test applies to each package's binary:
+      # 1.5x their 981s and 168s from 2906 is 25m and 5m. job_minutes adds
+      # about 15m of setup to the shard's sum. Re-derive these from each measuring run's shard
+      # times. A shard that reaches 80% of its limit is split again, not
+      # given a larger limit.
       matrix:
         include:
           - name: UniFi Network
             runner: ubuntu-24.04
             harness: network
-          - name: UniFi OS Server
+            shard: all
+            unifi_run: ^TestIntegration
+            unifi_timeout: 150m
+            with_other: true
+            job_minutes: 180
+          - name: UniFi OS Server (1/2)
             runner: ubuntu-24.04
             harness: uos
-          - name: UniFi OS Server (seeded)
+            shard: '1'
+            unifi_run: ^TestIntegration[A-H]
+            unifi_timeout: 115m
+            with_other: true
+            job_minutes: 160
+          - name: UniFi OS Server (2/2)
+            runner: ubuntu-24.04
+            harness: uos
+            shard: '2'
+            unifi_run: ^TestIntegration[I-Z]
+            unifi_timeout: 135m
+            with_other: false
+            job_minutes: 150
+          - name: UniFi OS Server (seeded 1/2)
             runner: ubuntu-24.04
             harness: uos-seeded
+            shard: '1'
+            unifi_run: ^TestIntegration[A-H]
+            unifi_timeout: 115m
+            with_other: true
+            job_minutes: 160
+          - name: UniFi OS Server (seeded 2/2)
+            runner: ubuntu-24.04
+            harness: uos-seeded
+            shard: '2'
+            unifi_run: ^TestIntegration[I-Z]
+            unifi_timeout: 135m
+            with_other: false
+            job_minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -145,6 +203,10 @@ jobs:
         if: github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true'
         env:
           HARNESS: ${{ matrix.harness }}
+          SHARD: ${{ matrix.shard }}
+          UNIFI_RUN: ${{ matrix.unifi_run }}
+          UNIFI_TIMEOUT: ${{ matrix.unifi_timeout }}
+          WITH_OTHER: ${{ matrix.with_other }}
           RECORD: ${{ inputs.record || 'false' }}
           RUN_PATTERN: ${{ inputs.run || 'TestIntegration' }}
           UNIFI_TEST_HERDER_BIN: ${{ steps.herder.outputs.path }}
@@ -173,15 +235,36 @@ jobs:
           if [ "${RECORD}" = true ]; then
             export BEHAVIOR_WRITE=1
           fi
+          log="integration-${HARNESS}-${SHARD}.log"
+          : > "$log"
+          # A dispatch that names its own pattern (a record run) runs it whole
+          # on the first shard, since go test -run cannot intersect it with the
+          # shard's; the second shard has nothing to do and says so.
+          unifi_run="${UNIFI_RUN}"
+          if [ "${RUN_PATTERN}" != TestIntegration ]; then
+            if [ "${SHARD}" = 2 ]; then
+              echo "dispatched with run=${RUN_PATTERN}: shard 1 runs it whole"
+              exit 0
+            fi
+            unifi_run="${RUN_PATTERN}"
+          fi
+          status=0
+          if [ "${WITH_OTHER}" = true ]; then
+            UNIFI_TEST_REQUIRE=1 \
+              go test -count=1 -tags integration -p 1 -timeout 30m -v \
+              ./internal/controllertest/ ./cmd/fields/ -run "${RUN_PATTERN}" \
+              2>&1 | tee -a "$log" || status=1
+          fi
           UNIFI_TEST_REQUIRE=1 \
-            go test -count=1 -tags integration -p 1 -timeout 150m -v \
-            ./internal/controllertest/ ./cmd/fields/ ./unifi/ -run "${RUN_PATTERN}" \
-            2>&1 | tee "integration-${HARNESS}.log"
+            go test -count=1 -tags integration -timeout "${UNIFI_TIMEOUT}" -v \
+            ./unifi/ -run "${unifi_run}" \
+            2>&1 | tee -a "$log" || status=1
           # A leg where nothing ran proves nothing. Skips are allowed only
           # beside tests that passed.
-          passed="$(grep -c '^--- PASS' "integration-${HARNESS}.log" || true)"
+          passed="$(grep -c '^--- PASS' "$log" || true)"
           echo "passed: ${passed}"
-          [ "${passed}" -gt 0 ] || { echo "no integration test passed on ${HARNESS}"; exit 1; }
+          [ "${passed}" -gt 0 ] || { echo "no integration test passed on ${HARNESS} shard ${SHARD}"; exit 1; }
+          exit "$status"
 
       # GitHub only: the forge refuses upload-artifact v4 and later ("not
       # currently supported on GHES"), which failed every forge leg whose
@@ -192,8 +275,8 @@ jobs:
           (github.event_name != 'pull_request' || steps.filter.outputs.integration == 'true')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: integration-${{ matrix.harness }}
-          path: integration-${{ matrix.harness }}.log
+          name: integration-${{ matrix.harness }}-${{ matrix.shard }}
+          path: integration-${{ matrix.harness }}-${{ matrix.shard }}.log
           if-no-files-found: ignore
 
       # Printed rather than uploaded: the forge refuses upload-artifact v4
