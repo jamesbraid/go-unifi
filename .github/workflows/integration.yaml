@@ -93,19 +93,20 @@ jobs:
       # if any unifi integration test matches no shard of a harness, or more
       # than one, so a new or renamed test cannot drop out of every lane.
       #
-      # The split and the limits are derived, not guessed. Per-test unifi
-      # times from the UniFi OS lanes of runs 2904 (seeded, complete: 99
-      # tests, 8437s), 2906 seeded (88 tests, 8931s) and 2906 UniFi OS (74
-      # tests, 8992s), averaged per test where a test ran more than once:
-      #   [A-H] 4457s plus controllertest and cmd/fields (1149s) = 5606s
-      #   [I-Z] 5237s
-      # That cut balances the two shards best. Each -timeout is 1.5x its
-      # shard's estimate (115m, 135m). controllertest and cmd/fields share a
-      # -timeout of 30m, which go test applies to each package's binary:
-      # 1.5x their 981s and 168s from 2906 is 25m and 5m. job_minutes adds
-      # about 15m of setup to the shard's sum. Re-derive these from each measuring run's shard
-      # times. A shard that reaches 80% of its limit is split again, not
-      # given a larger limit.
+      # The split and the limits are derived, not guessed. The cut is the
+      # letter boundary that best balances the measured per-test unifi
+      # times of run 2917, the first sharded sweep, with controllertest and
+      # cmd/fields counted on shard 1:
+      #   UniFi OS: [A-M] 3989s + 399s = 4388s   [N-Z] 4700s
+      #   seeded:   [A-M] 4309s + 794s = 5103s   [N-Z] 5541s
+      # (2917 ran [A-H]/[I-Z], an earlier cut from 2904 and 2906's averages,
+      # which left [I-Z] at 74% of its limit.) Each -timeout is 1.5x the
+      # slower harness's shard time: 1.5x 4309s = 110m, 1.5x 5541s = 140m,
+      # and 1.5x controllertest's 685s = 20m for the shared limit of the two
+      # small packages, which go test applies to each package's binary.
+      # job_minutes adds about 15m of setup. Re-derive from each measuring
+      # run. A shard that reaches 80% of its limit is split again, not given
+      # a larger limit.
       matrix:
         include:
           - name: UniFi Network
@@ -120,34 +121,34 @@ jobs:
             runner: ubuntu-24.04
             harness: uos
             shard: '1'
-            unifi_run: ^TestIntegration[A-H]
-            unifi_timeout: 115m
+            unifi_run: ^TestIntegration[A-M]
+            unifi_timeout: 110m
             with_other: true
-            job_minutes: 160
+            job_minutes: 155
           - name: UniFi OS Server (2/2)
             runner: ubuntu-24.04
             harness: uos
             shard: '2'
-            unifi_run: ^TestIntegration[I-Z]
-            unifi_timeout: 135m
+            unifi_run: ^TestIntegration[N-Z]
+            unifi_timeout: 140m
             with_other: false
-            job_minutes: 150
+            job_minutes: 155
           - name: UniFi OS Server (seeded 1/2)
             runner: ubuntu-24.04
             harness: uos-seeded
             shard: '1'
-            unifi_run: ^TestIntegration[A-H]
-            unifi_timeout: 115m
+            unifi_run: ^TestIntegration[A-M]
+            unifi_timeout: 110m
             with_other: true
-            job_minutes: 160
+            job_minutes: 155
           - name: UniFi OS Server (seeded 2/2)
             runner: ubuntu-24.04
             harness: uos-seeded
             shard: '2'
-            unifi_run: ^TestIntegration[I-Z]
-            unifi_timeout: 135m
+            unifi_run: ^TestIntegration[N-Z]
+            unifi_timeout: 140m
             with_other: false
-            job_minutes: 150
+            job_minutes: 155
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -251,7 +252,7 @@ jobs:
           status=0
           if [ "${WITH_OTHER}" = true ]; then
             UNIFI_TEST_REQUIRE=1 \
-              go test -count=1 -tags integration -p 1 -timeout 30m -v \
+              go test -count=1 -tags integration -p 1 -timeout 20m -v \
               ./internal/controllertest/ ./cmd/fields/ -run "${RUN_PATTERN}" \
               2>&1 | tee -a "$log" || status=1
           fi
