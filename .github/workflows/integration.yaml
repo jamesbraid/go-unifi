@@ -100,7 +100,14 @@ jobs:
       #   UniFi OS: [A-M] 3989s + 399s = 4388s   [N-Z] 4700s
       #   seeded:   [A-M] 4309s + 794s = 5103s   [N-Z] 5541s
       # (2917 ran [A-H]/[I-Z], an earlier cut from 2904 and 2906's averages,
-      # which left [I-Z] at 74% of its limit.) Each -timeout is 1.5x the
+      # which left [I-Z] at 74% of its limit.) Run 2924, the first on this
+      # cut, measured the unifi binaries at:
+      #   UniFi OS: [A-M] 3547s (54%)   [N-Z] 5826s (69%)
+      #   seeded:   [A-M] 4022s (61%)   [N-Z] 5936s (71%)
+      # with controllertest and cmd/fields at 398s/186s (UniFi OS) and
+      # 445s/95s (seeded). A shard that hits its estimate sits at about 67%
+      # of a 1.5x limit, so these are ordinary variance; the line that
+      # matters is 80%. Each -timeout is 1.5x the
       # slower harness's shard time: 1.5x 4309s = 110m, 1.5x 5541s = 140m,
       # and 1.5x controllertest's 685s = 20m for the shared limit of the two
       # small packages, which go test applies to each package's binary.
