@@ -13,10 +13,11 @@ import "regexp"
 // unanticipated field name away from printing key material, and cannot be
 // audited against anything.
 //
-// 29 names.
+// 30 names.
 var sensitiveWireFields = map[string]bool{
 	"lte_password":            true,
 	"lte_sim_pin":             true,
+	"preshared_key":           true,
 	"secret_verifier_encoded": true,
 	"x_api_token":             true,
 	"x_auth_key":              true,
@@ -108,6 +109,9 @@ var SensitiveFieldsByCollection = map[string][]string{
 	},
 	"teleport_token": {
 		"secret_verifier_encoded",
+	},
+	"wireguardpeer": {
+		"preshared_key",
 	},
 	"wlanconf": {
 		"x_passphrase",

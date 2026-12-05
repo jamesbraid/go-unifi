@@ -2,6 +2,7 @@ package unifi
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -172,5 +173,31 @@ func TestSensitiveFormsAgree(t *testing.T) {
 		if !union[f] {
 			t.Errorf("the redactor knows %q but no collection exports it", f)
 		}
+	}
+}
+
+// TestRedactWireGuardPeerPresharedKey pins the peer's pre-shared key on the
+// redaction list. The controller returns it in clear text, and the batch
+// endpoints take an array, so a failed peer write would otherwise print the
+// key inside the error's echo of the body.
+func TestRedactWireGuardPeerPresharedKey(t *testing.T) {
+	if !sensitiveWireFields["preshared_key"] {
+		t.Error("preshared_key is not on the exact-name redaction list")
+	}
+	if !slices.Contains(SensitiveFieldsByCollection["wireguardpeer"], "preshared_key") {
+		t.Errorf("SensitiveFieldsByCollection[wireguardpeer] = %v, want preshared_key", SensitiveFieldsByCollection["wireguardpeer"])
+	}
+
+	const psk = "dGhpcy1pcy1hLWZha2UtcHNrLW9mLTMyLWJ5dGVzISE="
+	body, err := json.Marshal([]WireGuardPeer{{Name: "laptop", PresharedKey: new(psk)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := redactSensitivePayload(body)
+	if strings.Contains(out, psk) {
+		t.Errorf("redacted peer body still carries the pre-shared key: %s", out)
+	}
+	if !strings.Contains(out, "laptop") {
+		t.Errorf("redaction removed the peer's name too: %s", out)
 	}
 }

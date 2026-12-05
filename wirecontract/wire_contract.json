@@ -13068,7 +13068,7 @@
         {
           "wire": "preshared_key",
           "go_name": "PresharedKey",
-          "go_type": "string",
+          "go_type": "*string",
           "omit_empty": true
         },
         {

@@ -468,6 +468,15 @@ omitempty = false
 [WireGuardPeer.field.allowed_ips]
 omitempty = false
 
+# The peer's WireGuard pre-shared key: 32 random bytes, base64, 44
+# characters. The controller returns it in clear text on every read, so it
+# is redacted like the secrets its own sensitive_metadata.json lists. The
+# class declares it a plain string, already omitted when empty; a pointer
+# lets a caller send "" as well as leave it out of a write.
+[WireGuardPeer.field.preshared_key]
+pointer = true
+sensitive = true
+
 # True-v2 object, no envelope.
 [DeviceTag]
 v2_route = "/api/site/{site}/device-tags"

@@ -378,6 +378,46 @@ func TestIntegrationWireGuardPeerWriteContract(t *testing.T) {
 		nameOmit = "OMIT-KEEPS"
 	}
 
+	// preshared_key: set a key on the peer, then try to clear it each way:
+	// leave it out of the full PUT, send "", send null. Upstream's client
+	// documents that leaving it out clears it; this measures that rather
+	// than taking it on trust. The key is never printed.
+	clearKey := func(mutate func(map[string]any)) string {
+		key := randomWireGuardKey(t)
+		withKey := clone(restored)
+		withKey["preshared_key"] = key
+		if _, st, err := s.PutJSON(ctx, batchPath, []any{withKey}); st/100 != 2 {
+			t.Errorf("setting a pre-shared key on the peer was rejected (HTTP %d, %v)", st, err)
+			return "UNSET"
+		}
+		if shape := keyShape(read(), key); shape != "verbatim" {
+			t.Errorf("a pre-shared key set on the peer reads back as %s", shape)
+			return "UNSET"
+		}
+		doc := clone(withKey)
+		mutate(doc)
+		if _, st, _ := s.PutJSON(ctx, batchPath, []any{doc}); st/100 != 2 {
+			return "REJECTED"
+		}
+		switch shape := keyShape(read(), key); shape {
+		case "verbatim":
+			return "KEEPS"
+		case "key absent", "null", "empty string":
+			return "CLEARS"
+		default:
+			return "REPLACED"
+		}
+	}
+	pskOmit := "OMIT-" + clearKey(func(d map[string]any) { delete(d, "preshared_key") })
+	pskEmpty := "EMPTY-" + clearKey(func(d map[string]any) { d["preshared_key"] = "" })
+	pskNull := "NULL-" + clearKey(func(d map[string]any) { d["preshared_key"] = nil })
+	if pskEmpty == "EMPTY-KEEPS" {
+		pskEmpty = "EMPTY-IGNORED"
+	}
+	if _, st, err := s.PutJSON(ctx, batchPath, []any{restored}); st/100 != 2 {
+		t.Errorf("restoring the peer without a key was rejected (HTTP %d, %v)", st, err)
+	}
+
 	// WireGuardPeer is now generated (unifi/wire_guard_peer.generated.go),
 	// so its resource key is claimed in the wire contract and this lands in
 	// the artifact: create and update are both the batch endpoint, and
@@ -388,7 +428,10 @@ func TestIntegrationWireGuardPeerWriteContract(t *testing.T) {
 		UpdateVerb: "PUT", UpdatePath: "v2/api/site/{site}/wireguard/{network_id}/users/batch",
 		RequiredOnCreate: required,
 	}
-	measured := map[string]behavior.EmptySemantics{"name": {Empty: nameEmpty, Omit: nameOmit}}
+	measured := map[string]behavior.EmptySemantics{
+		"name":          {Empty: nameEmpty, Omit: nameOmit},
+		"preshared_key": {Empty: pskEmpty, Omit: pskOmit, Null: pskNull},
+	}
 	if behaviorWriteRequested() {
 		recordWrite(t, root, captured, "WireGuardPeer", "WireGuardPeer", contract, nil, measured)
 		return
