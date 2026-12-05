@@ -91,7 +91,9 @@ jobs:
       # with_other says whether it also runs internal/controllertest and
       # cmd/fields. TestShardsCoverEveryIntegrationTestOnce (normal CI) fails
       # if any unifi integration test matches no shard of a harness, or more
-      # than one, so a new or renamed test cannot drop out of every lane.
+      # than one, so a new or renamed test cannot drop out of every lane. It
+      # applies each leg's unifi_skip too, and wants the tests its
+      # laneRestricted list names on their own harnesses only.
       #
       # The split and the limits are derived, not guessed. Each cut is the
       # letter boundary that best balances the measured per-test unifi
@@ -110,6 +112,16 @@ jobs:
       # for [S-Z]. Under host load in December 2026 the [N-Z] shards ran
       # 2.3-2.9x slower and ran out of time, so [N-Z] is split in two and
       # every limit is to be re-derived from the next measuring run.
+      #
+      # unifi_skip is the leg's -skip pattern. The three
+      # TestIntegrationApplicability* sweeps take about 70m together, more
+      # than any shard has room for, so every other leg skips them and they
+      # run on legs of their own: on network, which records the floor, and on
+      # uos-seeded, which records the current release. uos records into the
+      # same floor artifact as network, so it has no applicability leg. Their
+      # limits follow the rules above. unifi_timeout is 105m, 1.5x the 70m,
+      # and clears the longest sweep's 36m UniFi OS boot and 60m of work plus
+      # the 5m margin, 101m. job_minutes is 105 + 15.
       matrix:
         include:
           - name: UniFi Network
@@ -117,14 +129,25 @@ jobs:
             harness: network
             shard: all
             unifi_run: ^TestIntegration
+            unifi_skip: ^TestIntegrationApplicability
             unifi_timeout: 150m
             with_other: true
             job_minutes: 180
+          - name: UniFi Network (applicability)
+            runner: ubuntu-24.04
+            harness: network
+            shard: applicability
+            unifi_run: ^TestIntegrationApplicability
+            unifi_skip: ''
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
           - name: UniFi OS Server (1/3)
             runner: ubuntu-24.04
             harness: uos
             shard: '1'
             unifi_run: ^TestIntegration[A-M]
+            unifi_skip: ^TestIntegrationApplicability
             unifi_timeout: 130m
             with_other: true
             job_minutes: 180
@@ -133,6 +156,7 @@ jobs:
             harness: uos
             shard: '2'
             unifi_run: ^TestIntegration[N-R]
+            unifi_skip: ^TestIntegrationApplicability
             unifi_timeout: 110m
             with_other: false
             job_minutes: 125
@@ -141,6 +165,7 @@ jobs:
             harness: uos
             shard: '3'
             unifi_run: ^TestIntegration[S-Z]
+            unifi_skip: ^TestIntegrationApplicability
             unifi_timeout: 110m
             with_other: false
             job_minutes: 125
@@ -149,6 +174,7 @@ jobs:
             harness: uos-seeded
             shard: '1'
             unifi_run: ^TestIntegration[A-M]
+            unifi_skip: ^TestIntegrationApplicability
             unifi_timeout: 110m
             with_other: true
             job_minutes: 180
@@ -157,6 +183,7 @@ jobs:
             harness: uos-seeded
             shard: '2'
             unifi_run: ^TestIntegration[N-R]
+            unifi_skip: ^TestIntegrationApplicability
             unifi_timeout: 110m
             with_other: false
             job_minutes: 125
@@ -165,9 +192,19 @@ jobs:
             harness: uos-seeded
             shard: '3'
             unifi_run: ^TestIntegration[S-Z]
+            unifi_skip: ^TestIntegrationApplicability
             unifi_timeout: 110m
             with_other: false
             job_minutes: 125
+          - name: UniFi OS Server (seeded applicability)
+            runner: ubuntu-24.04
+            harness: uos-seeded
+            shard: applicability
+            unifi_run: ^TestIntegrationApplicability
+            unifi_skip: ''
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -225,6 +262,7 @@ jobs:
           HARNESS: ${{ matrix.harness }}
           SHARD: ${{ matrix.shard }}
           UNIFI_RUN: ${{ matrix.unifi_run }}
+          UNIFI_SKIP: ${{ matrix.unifi_skip }}
           UNIFI_TIMEOUT: ${{ matrix.unifi_timeout }}
           # The -timeout for internal/controllertest and cmd/fields, which go
           # test applies to each package's binary. It must hold the longest
@@ -268,14 +306,23 @@ jobs:
           : > "$log"
           # A dispatch that names its own pattern (a record run) runs it whole
           # on the first shard, since go test -run cannot intersect it with the
-          # shard's; the second shard has nothing to do and says so.
+          # shard's; the other shards, the applicability leg included, have
+          # nothing to do and say so. The first shard drops its -skip too, so
+          # a pattern naming an applicability sweep still runs it, once per
+          # harness, uos included.
           unifi_run="${UNIFI_RUN}"
+          unifi_skip="${UNIFI_SKIP}"
           if [ "${RUN_PATTERN}" != TestIntegration ]; then
             if [ "${SHARD}" != 1 ] && [ "${SHARD}" != all ]; then
               echo "dispatched with run=${RUN_PATTERN}: shard 1 runs it whole"
               exit 0
             fi
             unifi_run="${RUN_PATTERN}"
+            unifi_skip=""
+          fi
+          skip=()
+          if [ -n "${unifi_skip}" ]; then
+            skip=(-skip "${unifi_skip}")
           fi
           status=0
           if [ "${WITH_OTHER}" = true ]; then
@@ -286,7 +333,7 @@ jobs:
           fi
           UNIFI_TEST_REQUIRE=1 \
             go test -count=1 -tags integration -timeout "${UNIFI_TIMEOUT}" -v \
-            ./unifi/ -run "${unifi_run}" \
+            ./unifi/ -run "${unifi_run}" "${skip[@]}" \
             2>&1 | tee -a "$log" || status=1
           # A leg where nothing ran proves nothing. Skips are allowed only
           # beside tests that passed.
