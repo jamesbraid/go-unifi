@@ -384,9 +384,19 @@ func readNetworkVersion(aceJar string) (string, error) {
 }
 
 // extractSchemas writes the api/fields definitions into fieldsDir and the
-// informational metadata files into metadataDir, then splits the composite
-// Setting.json and overlays the custom definitions from customDir.
-func extractSchemas(defsJar, fieldsDir, metadataDir, customDir string) error {
+// informational metadata files into metadataDir, splits the composite
+// Setting.json, reads the v2 resources from the jar's classes, and overlays
+// the custom definitions from customDir.
+func extractSchemas(defsJar, fieldsDir, metadataDir, customDir string, v2 []v2Resource) error {
+	// A hand-written definition would silently replace the one the classes
+	// give.
+	for _, res := range v2 {
+		if fileExists(filepath.Join(customDir, res.Document+".json")) {
+			return fmt.Errorf("%s is read from the controller's classes; remove %s.json from %s",
+				res.Document, res.Document, customDir)
+		}
+	}
+
 	zr, err := zip.OpenReader(defsJar)
 	if err != nil {
 		return fmt.Errorf("unable to open definitions jar: %w", err)
@@ -430,6 +440,12 @@ func extractSchemas(defsJar, fieldsDir, metadataDir, customDir string) error {
 	}
 
 	if err := splitSettings(fieldsDir); err != nil {
+		return err
+	}
+
+	// Before the manifest: these documents come from the artifact too, so
+	// syncCustom must keep them.
+	if err := extractV2Definitions(&zr.Reader, fieldsDir, v2); err != nil {
 		return err
 	}
 

@@ -42,8 +42,21 @@ type resourceOverride struct {
 	// ListPath overrides the collection path for the list call alone. The
 	// v2 network members group needs it: every other verb is served by the
 	// singular path, and only the list is served by the plural one.
-	ListPath string                   `toml:"list_path"`
-	Field    map[string]fieldOverride `toml:"field"`
+	ListPath string `toml:"list_path"`
+	// V2Route is the controller's own mapping for a v2 object's collection,
+	// as its classes declare it, without the /v2 prefix the client adds:
+	// "/api/site/{site}/firewall-policies". Placeholders match by position,
+	// whatever the controller names them. The definition is read from the
+	// DTOs this route's controller methods take and return (see
+	// v2classes.go), so the route only says where to look; every field
+	// still comes from the classes.
+	V2Route string `toml:"v2_route"`
+	// V2Document names the snapshot document a v2 route produces, when it
+	// differs from the table name: cleanName rewrites some document names
+	// (DnsRecord generates DNSRecord), and the document name is what the
+	// generator derives the default REST path and the lifecycle keys from.
+	V2Document string                   `toml:"v2_document"`
+	Field      map[string]fieldOverride `toml:"field"`
 }
 
 var (

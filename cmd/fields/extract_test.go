@@ -162,7 +162,7 @@ func runExtraction(t *testing.T, artifact []byte) (fieldsDir, metadataDir string
 	customDir := filepath.Join(t.TempDir(), "custom")
 	require.NoError(t, os.MkdirAll(customDir, 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(customDir, "Custom.json"), []byte(`{"enabled": "true|false"}`), 0o644))
-	require.NoError(t, extractSchemas(defsJar, fieldsDir, metadataDir, customDir))
+	require.NoError(t, extractSchemas(defsJar, fieldsDir, metadataDir, customDir, nil))
 
 	return fieldsDir, metadataDir
 }
@@ -286,7 +286,7 @@ func TestExtractSchemasRejectsNearEmptyJar(t *testing.T) {
 	err := extractSchemas(defsJar,
 		filepath.Join(schemasDir, "fields"),
 		filepath.Join(schemasDir, "metadata"),
-		t.TempDir())
+		t.TempDir(), nil)
 	require.ErrorContains(t, err, "api/fields definitions")
 }
 
@@ -329,6 +329,7 @@ func TestBuildLockedSchemasRejectsSnapshotMismatchBeforeReplacingCache(t *testin
 		filepath.Join(firstSchemas, "fields"),
 		filepath.Join(firstSchemas, "metadata"),
 		customDir,
+		nil,
 		artifact,
 		"10.4.57",
 		nil,
@@ -351,6 +352,7 @@ func TestBuildLockedSchemasRejectsSnapshotMismatchBeforeReplacingCache(t *testin
 		fieldsDir,
 		metadataDir,
 		customDir,
+		nil,
 		artifact,
 		"10.4.57",
 		&wrong,

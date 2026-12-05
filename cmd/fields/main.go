@@ -368,6 +368,7 @@ func cleanName(name string, reps []replacement) string {
 
 func buildLockedSchemas(
 	schemasDir, fieldsDir, metadataDir, customDir string,
+	v2 []v2Resource,
 	artifactPath string,
 	expectedNetworkVersion string,
 	expectedSnapshots *capturelock.Snapshots,
@@ -404,7 +405,7 @@ func buildLockedSchemas(
 	}
 	stagingFields := filepath.Join(workDir, "fields")
 	stagingMetadata := filepath.Join(workDir, "metadata")
-	if err := extractSchemas(defsJar, stagingFields, stagingMetadata, customDir); err != nil {
+	if err := extractSchemas(defsJar, stagingFields, stagingMetadata, customDir, v2); err != nil {
 		return "", capturelock.Snapshots{}, err
 	}
 	structuralDigest, fieldDocuments, err := capturelock.DigestSnapshot(stagingFields)
@@ -676,11 +677,16 @@ func main() {
 	if *snapshotOutput == "" {
 		expectedSnapshots = &lock.Snapshots
 	}
+	v2, err := v2Resources(resourceOverrides())
+	if err != nil {
+		panic(err)
+	}
 	unifiVersion, snapshots, err := buildLockedSchemas(
 		schemasDir,
 		fieldsDir,
 		metadataDir,
 		customDir,
+		v2,
 		artifactPath,
 		lock.Controller.NetworkVersion,
 		expectedSnapshots,
@@ -721,7 +727,7 @@ func main() {
 		floorVersion = floorLock.Controller.NetworkVersion
 		floorDir := filepath.Join(schemasDir, "floor")
 		floorFields := filepath.Join(floorDir, "fields")
-		if _, _, err := buildLockedSchemas(schemasDir, floorFields, filepath.Join(floorDir, "metadata"), customDir,
+		if _, _, err := buildLockedSchemas(schemasDir, floorFields, filepath.Join(floorDir, "metadata"), customDir, v2,
 			floorArtifact, floorLock.Controller.NetworkVersion, &floorLock.Snapshots); err != nil {
 			panic(fmt.Errorf("floor capture: %w", err))
 		}
@@ -1323,6 +1329,21 @@ func (r *ResourceInfo) fieldInfoFromValidation(name string, validation any) (*Fi
 		}
 		if len(validation) > 1 {
 			return nil, fmt.Errorf("unknown validation %#v", validation)
+		}
+
+		// A list of lists (a v2 DTO's List<List<Integer>>). The inner list
+		// becomes the element type; its elements decode as plain JSON
+		// values, since the per-element decoders work on one level only.
+		if inner, ok := validation[0].([]any); ok {
+			elem, err := r.fieldInfoFromValidation(name, inner)
+			if err != nil {
+				return nil, err
+			}
+			if len(elem.Fields) > 0 || strings.HasPrefix(elem.FieldType, "[]") {
+				return nil, fmt.Errorf("%s: lists nested deeper than two levels, or of objects, are not supported", name)
+			}
+			fieldInfo := NewFieldInfo(fieldName, name, "[]"+elem.FieldType, "", true, true, false, "")
+			return fieldInfo, r.FieldProcessor(fieldName, fieldInfo)
 		}
 
 		fieldInfo, err := r.fieldInfoFromValidation(name, validation[0])
