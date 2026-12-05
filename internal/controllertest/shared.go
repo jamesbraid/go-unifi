@@ -25,9 +25,6 @@ import (
 // TestIntegrationSharedSitesAreIsolated is the proof the rest relies on.
 const sharedEnv = "UNIFI_TEST_SHARED_CONTROLLER"
 
-// sharedBootTimeout bounds the one boot every shared test waits on.
-const sharedBootTimeout = 20 * time.Minute
-
 var shared struct {
 	once    sync.Once
 	c       *Controller
@@ -62,7 +59,8 @@ func sharedController(t *testing.T) (*Controller, *Session) {
 				shared.bootErr = "shared controller failed to boot; see the first test that used it"
 			}
 		}()
-		ctx, cancel := context.WithTimeout(context.Background(), sharedBootTimeout)
+		// The boot, then one login, which takes seconds.
+		ctx, cancel := context.WithTimeout(context.Background(), HarnessBoot()+time.Minute)
 		defer cancel()
 		d := detached{t}
 		shared.c = StartForHarness(ctx, d)

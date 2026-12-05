@@ -55,7 +55,7 @@ var v2Probes = []struct {
 // drift our definitions are missing. SchemaOnly fields only log: absent
 // wire fields are normal for unset options.
 func TestIntegrationV2Drift(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), controllertest.HarnessBoot()+20*time.Minute)
 	defer cancel()
 
 	c := controllertest.StartForHarness(ctx, t)

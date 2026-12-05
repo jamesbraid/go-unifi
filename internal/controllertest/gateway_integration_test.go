@@ -20,7 +20,7 @@ import (
 // emulator or the controller build's uxg support, not necessarily a go-unifi
 // bug.
 func TestIntegrationAdoptGateway(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), StandaloneBoot+12*time.Minute)
 	defer cancel()
 
 	c := Start(ctx, t)

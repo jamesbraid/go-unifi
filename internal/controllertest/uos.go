@@ -38,7 +38,10 @@ func StartForHarness(ctx context.Context, t testing.TB) *Controller {
 
 // MutatingHarness is the opening of a probe that writes to the controller: a
 // disposable controller chosen by UNIFI_TEST_HARNESS, a logged-in raw session
-// on it, and a context that expires after timeout.
+// on it, and a context that holds the controller's boot and then work, the
+// test's own budget. Size work from what the test does once the controller
+// is up, and give it at least the herder's startup wait if the test starts devices; the
+// boot is added here, so a slow boot never eats into it.
 //
 // The UNIFI_TEST_URL skip is the part worth having in one place. These probes
 // create, overwrite and delete site objects to find out what the controller
@@ -52,16 +55,17 @@ func StartForHarness(ctx context.Context, t testing.TB) *Controller {
 //
 // Probes that boot a specific harness (Start, StartUOS, StartUOSSeeded) or
 // carry a second gate of their own keep their own preamble.
-func MutatingHarness(t *testing.T, timeout time.Duration) (context.Context, *Controller, *Session) {
+func MutatingHarness(t *testing.T, work time.Duration) (context.Context, *Controller, *Session) {
 	t.Helper()
 	if os.Getenv(sharedEnv) == "" {
-		return PrivateMutatingHarness(t, timeout)
+		return PrivateMutatingHarness(t, work)
 	}
 	if os.Getenv("UNIFI_TEST_URL") != "" {
 		t.Skip("mutating probe only runs against the disposable container")
 	}
+	// The shared boot has a context of its own, so only the work is left.
 	c, s := sharedController(t)
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	ctx, cancel := context.WithTimeout(context.Background(), work)
 	t.Cleanup(cancel)
 	site := *c
 	site.Site = freshSite(ctx, t, s)
@@ -72,12 +76,12 @@ func MutatingHarness(t *testing.T, timeout time.Duration) (context.Context, *Con
 // own, whatever UNIFI_TEST_SHARED_CONTROLLER says. A probe that touches
 // controller-wide state -- admins, the super site, site management, device
 // adoption -- uses it, because a fresh site does not contain what it writes.
-func PrivateMutatingHarness(t *testing.T, timeout time.Duration) (context.Context, *Controller, *Session) {
+func PrivateMutatingHarness(t *testing.T, work time.Duration) (context.Context, *Controller, *Session) {
 	t.Helper()
 	if os.Getenv("UNIFI_TEST_URL") != "" {
 		t.Skip("mutating probe only runs against the disposable container")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	ctx, cancel := context.WithTimeout(context.Background(), HarnessBoot()+work)
 	// t.Cleanup, not the caller's defer: cleanups run LIFO and this one is
 	// registered before the boot's, so cancel happens after the container
 	// teardown and after any delete a test registered with t.Cleanup. A
@@ -185,7 +189,7 @@ func StartUOS(ctx context.Context, t testing.TB) *Controller {
 		Image:              image,
 		Env:                uosEnv,
 		ExposedPorts:       []string{uosNetworkPort},
-		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(15 * time.Minute),
+		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(uosStartup),
 		HostConfigModifier: uosHostConfig,
 	}
 
@@ -268,7 +272,7 @@ func StartUOSSeeded(ctx context.Context, t testing.TB) *Controller {
 		// one network keeps ContainerIP unambiguous.
 		ExposedPorts:       []string{uosConsolePort},
 		Networks:           []string{net.Name},
-		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(15 * time.Minute),
+		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(uosStartup),
 		HostConfigModifier: uosHostConfig,
 	}
 

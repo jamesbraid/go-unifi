@@ -30,7 +30,7 @@ func TestIntegrationSiteVPNRemoteSubnets(t *testing.T) {
 		t.Skip("mutating probe only runs against the disposable container")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), controllertest.HarnessBoot()+15*time.Minute)
 	defer cancel()
 	c := controllertest.StartForHarness(ctx, t)
 	client := harnessClient(ctx, t, c)

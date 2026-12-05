@@ -41,7 +41,7 @@ func TestIntegrationGatewayIPSecLocalIP(t *testing.T) {
 		t.Skip("mutating probe only runs against the disposable container")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), controllertest.StandaloneBoot+20*time.Minute)
 	defer cancel()
 
 	c := controllertest.Start(ctx, t)

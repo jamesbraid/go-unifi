@@ -26,11 +26,14 @@ func TestIntegrationSeededUOSSurvivesRestart(t *testing.T) {
 	if !strings.EqualFold(os.Getenv("UNIFI_TEST_HARNESS"), "uos-seeded") {
 		t.Skip("restart contract is only measured on the uos-seeded lane")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
+	// The console boots twice: once to start, then again after a stop of up
+	// to two minutes, and the restart's health wait is the same as the
+	// first boot's. The sysinfo poll below has ten minutes after that.
+	stop := 2 * time.Minute
+	ctx, cancel := context.WithTimeout(context.Background(), UOSBoot+stop+UOSBoot+10*time.Minute)
 	defer cancel()
 
 	c := StartUOSSeeded(ctx, t)
-	stop := 2 * time.Minute
 	if err := c.container.Stop(ctx, &stop); err != nil {
 		t.Fatalf("stop console: %v", err)
 	}

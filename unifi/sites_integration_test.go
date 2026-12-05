@@ -45,7 +45,7 @@ func TestIntegrationUpdateSite(t *testing.T) {
 		t.Skip("mutating probe only runs against the disposable container")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), controllertest.HarnessBoot()+10*time.Minute)
 	defer cancel()
 	c := controllertest.StartForHarness(ctx, t)
 	client := harnessClient(ctx, t, c)

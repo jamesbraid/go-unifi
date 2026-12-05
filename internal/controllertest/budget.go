@@ -1,0 +1,50 @@
+package controllertest
+
+import (
+	"os"
+	"strings"
+	"time"
+)
+
+// A test's context has to hold every boot it waits on and then the test's
+// own work. A context sized as one literal total silently cuts off a boot
+// budget nested inside it: a 10-minute test context around a 15-minute UniFi
+// OS startup wait gave up on a slow runner after 9m42s, with the console
+// still starting and its health check never asked. So a context is always a
+// boot budget plus a work budget, and TestHarnessContextsHoldTheirBoots
+// checks every call site.
+const (
+	// imagePullAllowance covers what happens before the startup wait
+	// begins: pulling the image, creating the container and its network.
+	// The slowest measured was 89s, a cold pull of the UniFi OS image on a
+	// fresh runner; 1.5x that, rounded up.
+	imagePullAllowance = 3 * time.Minute
+
+	// standaloneStartup and uosStartup are the health-check waits the
+	// containers are started with. The slowest healthy UniFi OS boot
+	// measured on a loaded runner took 555s.
+	standaloneStartup = 5 * time.Minute
+	uosStartup        = 15 * time.Minute
+
+	// StandaloneBoot is what Start can take before it returns.
+	StandaloneBoot = imagePullAllowance + standaloneStartup
+
+	// UOSBoot is what StartUOS and StartUOSSeeded can take before they
+	// return.
+	UOSBoot = imagePullAllowance + uosStartup
+)
+
+// deviceBoot is what StartDevices, and AdoptGateway through it, wait for the
+// herder's devices to come up. A test that starts devices needs at least
+// this much work budget.
+func deviceBoot() time.Duration { return herderStartupTimeout + herderSlack }
+
+// HarnessBoot is the boot budget of the controller StartForHarness picks
+// for this run's UNIFI_TEST_HARNESS.
+func HarnessBoot() time.Duration {
+	switch harness := os.Getenv("UNIFI_TEST_HARNESS"); {
+	case strings.EqualFold(harness, "uos"), strings.EqualFold(harness, "uos-seeded"):
+		return UOSBoot
+	}
+	return StandaloneBoot
+}

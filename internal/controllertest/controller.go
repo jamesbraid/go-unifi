@@ -283,7 +283,7 @@ func Start(ctx context.Context, t testing.TB) *Controller {
 		// answers a real JSON login (the controller serves an HTML
 		// placeholder with HTTP 200 on every path early in boot, so port
 		// or status probes lie); waiting on it IS the readiness gate.
-		WaitingFor: wait.ForHealthCheck().WithStartupTimeout(5 * time.Minute),
+		WaitingFor: wait.ForHealthCheck().WithStartupTimeout(standaloneStartup),
 	}
 
 	container := startContainer(ctx, t, req, "controller")

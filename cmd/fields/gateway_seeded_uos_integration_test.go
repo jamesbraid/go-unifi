@@ -58,7 +58,7 @@ func TestIntegrationSeededUOSZoneMigration(t *testing.T) {
 		t.Skip("mutating probe only runs against the disposable container")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), controllertest.UOSBoot+25*time.Minute)
 	defer cancel()
 
 	c := controllertest.StartUOSSeeded(ctx, t)
@@ -192,7 +192,7 @@ func TestIntegrationSeededUOSBgpConfig(t *testing.T) {
 		t.Skip("mutating probe only runs against the disposable container")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), controllertest.UOSBoot+25*time.Minute)
 	defer cancel()
 
 	c := controllertest.StartUOSSeeded(ctx, t)

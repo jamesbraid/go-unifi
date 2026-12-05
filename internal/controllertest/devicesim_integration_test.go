@@ -16,7 +16,7 @@ import (
 // fabricates no devices, so every device the suite adopts is one that really
 // informed its way in.
 func TestIntegrationDeviceSimAdoption(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), StandaloneBoot+10*time.Minute)
 	defer cancel()
 
 	c := Start(ctx, t)

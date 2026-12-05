@@ -18,7 +18,7 @@ import (
 // mistagged UNIFI_TEST_IMAGE can boot silently without anyone noticing the
 // version drifted.
 func TestIntegrationControllerBoots(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), HarnessBoot()+10*time.Minute)
 	defer cancel()
 
 	c := StartForHarness(ctx, t)
