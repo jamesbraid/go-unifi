@@ -5,7 +5,9 @@ package unifi
 
 // FieldValidationPatterns holds the controller's own validation regex for
 // every generated field that has one, keyed by Go type name and then by wire
-// (JSON) name.
+// (JSON) name. A v2 enum field, whose definition comes from the controller's
+// classes and carries no regex, has one here only once a probe has measured
+// the spellings every release stores and reads back as written.
 //
 // This is the raw form, useful for building a regex-matching validator. The
 // TypeFieldValues variables below are the subset of these patterns that is a

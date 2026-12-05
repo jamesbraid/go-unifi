@@ -1013,6 +1013,12 @@ func main() {
 		if err := addSensitiveOverrides(sensitive, resource); err != nil {
 			panic(err)
 		}
+		// A v2 enum field's measured spellings become its validator, after
+		// every hand-written rule; see sharedEnumValues.
+		enums := sharedEnumValues(releaseBehaviors, resource.StructName, lifecycles[fieldsFile.Name()])
+		if err := applyMeasuredEnums(resource, enums); err != nil {
+			panic(err)
+		}
 		generatedResources[resource.StructName] = true
 
 		// Capture the schema's validation patterns before the template

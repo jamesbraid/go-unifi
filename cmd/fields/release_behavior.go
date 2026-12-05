@@ -160,6 +160,13 @@ type ReleaseBehavior struct {
 	// entirely while they hold no value, so a missing key means unset.
 	AbsentWhenUnset map[string][]string
 
+	// FieldEnums gives, per generated type and dotted wire path, the
+	// measured spellings of an enum-typed field: what a create stored for
+	// each spelling and what a read returned, the spellings refused, and
+	// the constants no create could carry. FieldValidationPatterns holds
+	// only what every release round-trips; this is each release's own.
+	FieldEnums map[string]map[string]EnumVocabulary
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -178,6 +185,20 @@ type ReleaseBehavior struct {
 type IntRange struct {
 	Min int64
 	Max int64
+}
+
+// EnumVocabulary is what one enum-typed field was measured to take.
+type EnumVocabulary struct {
+	// Accepted maps each spelling a create stored to the value a read then
+	// returned; a spelling mapped to itself round-trips.
+	Accepted map[string]string
+
+	// Refused lists the spellings refused on account of the value itself.
+	Refused []string
+
+	// Unmeasured lists the class constants no create could carry, so
+	// whether the controller takes them is unknown.
+	Unmeasured []string
 }
 
 // BehaviorByRelease is the measured behaviour of every release the SDK
@@ -353,6 +374,38 @@ var BehaviorByRelease = []ReleaseBehavior{
 				fmt.Fprintf(&b, "%q", f)
 			}
 			b.WriteString("},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tFieldEnums: map[string]map[string]EnumVocabulary{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			enums := r.Measured.Writes[name].Enums
+			if len(enums) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, path := range slices.Sorted(maps.Keys(enums)) {
+				v := enums[path]
+				fmt.Fprintf(&b, "\t\t\t\t%q: {", path)
+				if len(v.Accepted) > 0 {
+					b.WriteString("Accepted: map[string]string{")
+					for i, s := range slices.Sorted(maps.Keys(v.Accepted)) {
+						if i > 0 {
+							b.WriteString(", ")
+						}
+						fmt.Fprintf(&b, "%q: %q", s, v.Accepted[s])
+					}
+					b.WriteString("}, ")
+				}
+				if len(v.Refused) > 0 {
+					fmt.Fprintf(&b, "Refused: []string{%s}, ", quotedList(slices.Sorted(slices.Values(v.Refused))))
+				}
+				if len(v.Unmeasured) > 0 {
+					fmt.Fprintf(&b, "Unmeasured: []string{%s}, ", quotedList(slices.Sorted(slices.Values(v.Unmeasured))))
+				}
+				b.WriteString("},\n")
+			}
+			b.WriteString("\t\t\t},\n")
 		}
 		b.WriteString("\t\t},\n")
 

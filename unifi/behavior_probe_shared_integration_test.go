@@ -480,10 +480,11 @@ func skipWhereNotServed(ctx context.Context, t *testing.T, s *controllertest.Ses
 }
 
 // factFields are the parts of a write contract the facts probes measure and
-// record (network11_facts_integration_test.go), not the write-contract
-// probes: integer ranges, never-assigned fields, update-time branch rules
-// and factory defaults. A write-contract probe neither measures nor owns
-// them, so it compares without them and keeps them when it records.
+// record (network11_facts_integration_test.go and the v2 enum and validator
+// probes), not the write-contract probes: integer ranges, never-assigned
+// fields, update-time branch rules, factory defaults and enum spellings. A
+// write-contract probe neither measures nor owns them, so it compares
+// without them and keeps them when it records.
 func withoutFactFields(w behavior.WriteContract) behavior.WriteContract {
 	w.Ranges = nil
 	w.NeverAssigned = nil
@@ -494,6 +495,7 @@ func withoutFactFields(w behavior.WriteContract) behavior.WriteContract {
 	w.SourceVerdictsWhen = nil
 	w.ValueVerdicts = nil
 	w.AbsentWhenUnset = nil
+	w.Enums = nil
 	return w
 }
 
@@ -513,5 +515,6 @@ func putWrite(a *behavior.Artifact, resource string, contract behavior.WriteCont
 	contract.SourceVerdictsWhen = old.SourceVerdictsWhen
 	contract.ValueVerdicts = old.ValueVerdicts
 	contract.AbsentWhenUnset = old.AbsentWhenUnset
+	contract.Enums = old.Enums
 	a.Writes[resource] = contract
 }

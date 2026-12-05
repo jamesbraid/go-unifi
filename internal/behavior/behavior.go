@@ -284,6 +284,46 @@ type WriteContract struct {
 	// object has to treat the missing key as unset, not as a field this
 	// release lacks.
 	AbsentWhenUnset []string `json:"absent_when_unset,omitempty"`
+
+	// Enums: per enum-typed field, named by dotted path as RequiredOnCreate
+	// names it ("source.matching_target", "areas[].area_type"), the
+	// spellings a create was measured with and what became of each. The
+	// controller's classes name an enum's constants but not always how they
+	// are written: setting_preference's class declares AUTO and MANUAL and
+	// no @JsonValue, yet the field reads back as auto and manual through a
+	// serializer the class does not show. So no spelling is published until
+	// a create has carried it and a read has returned it.
+	Enums map[string]EnumVocabulary `json:"enums,omitempty"`
+}
+
+// EnumVocabulary is what one enum-typed field was measured to take.
+//
+// Every spelling tried lands in exactly one of Accepted and Refused, or
+// leaves its constant in Unmeasured. A spelling is a candidate the classes
+// give (a constant name, or its @JsonValue string), a spelling a read
+// returned for one of those, or, for a field the classes type as a plain
+// string (NAT protocol), a value from a vocabulary already recorded.
+type EnumVocabulary struct {
+	// Accepted maps each spelling a create stored to the value a fresh read
+	// returned for it. A spelling that maps to itself round-trips; one that
+	// maps elsewhere was stored under another spelling, or rewritten to
+	// another value altogether, and a client sending it will read back
+	// something it did not write.
+	Accepted map[string]string `json:"accepted,omitempty"`
+
+	// Refused lists spellings a create was refused for on account of the
+	// value itself: the controller's deserializer could not read it, or a
+	// body the controller stores with another value was refused with this
+	// one. A refusal that could be about some other field is not a
+	// refusal of the spelling, and leaves the constant Unmeasured instead.
+	Refused []string `json:"refused,omitempty"`
+
+	// Unmeasured lists class constants no create could carry: every
+	// spelling was refused for a reason other than the value (the branch
+	// needs another object, a field this probe does not build), so whether
+	// the controller takes the constant is unknown. A vocabulary with any
+	// Unmeasured constant is never published as a closed list.
+	Unmeasured []string `json:"unmeasured,omitempty"`
 }
 
 // IntRange is the smallest and largest value an integer field accepts.
@@ -381,6 +421,10 @@ func Write(root string, a Artifact) error {
 		sort.Strings(w.RequiredOnUpdate)
 		for k := range w.RequiredOnCreateWhen {
 			sort.Strings(w.RequiredOnCreateWhen[k])
+		}
+		for _, v := range w.Enums {
+			sort.Strings(v.Refused)
+			sort.Strings(v.Unmeasured)
 		}
 	}
 	for _, w := range a.UOSWrites {
