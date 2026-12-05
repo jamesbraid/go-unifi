@@ -149,9 +149,30 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"querier_mode":     "PRIMARY_AND_FAILOVER",
 			},
 		},
-		RequiresDeviceCapability: map[string]string{},
-		RefusedOnPlatform:        map[string]map[string]string{},
-		SourceVerdictsWhen:       map[string]map[string]map[string]map[string]string{},
+		RequiresDeviceCapability: map[string]string{
+			"BGPConfig": "udapi_caps bit 22 (UNIFI_UDAPI_CAP_ROUTES_BGP) stored for an adopted device",
+		},
+		RefusedOnPlatform: map[string]map[string]string{
+			"SettingLocale": {
+				"standalone": "accepted",
+				"unifi-os":   "400 api.err.NoEdit",
+			},
+		},
+		SourceVerdictsWhen: map[string]map[string]map[string]map[string]string{
+			"Network": {
+				"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn": {
+					"ipsec_local_ip": {
+						"LAN gateway address":   "stored",
+						"another WAN's address": "stored",
+						"any":                   "400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+						"omitted":               "stored",
+						"static WAN address":    "stored",
+						"static WAN address on its own interface": "stored",
+						"unowned address":                         "400 api.err.UnrecognizedLocalIp",
+					},
+				},
+			},
+		},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},
@@ -238,9 +259,29 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"querier_mode":     "PRIMARY_AND_FAILOVER",
 			},
 		},
-		RequiresDeviceCapability: map[string]string{},
-		RefusedOnPlatform:        map[string]map[string]string{},
-		SourceVerdictsWhen:       map[string]map[string]map[string]map[string]string{},
+		RequiresDeviceCapability: map[string]string{
+			"BGPConfig": "udapi_caps bit 22 (UNIFI_UDAPI_CAP_ROUTES_BGP) stored for an adopted device",
+		},
+		RefusedOnPlatform: map[string]map[string]string{
+			"SettingLocale": {
+				"unifi-os": "400 api.err.NoEdit",
+			},
+		},
+		SourceVerdictsWhen: map[string]map[string]map[string]map[string]string{
+			"Network": {
+				"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn": {
+					"ipsec_local_ip": {
+						"LAN gateway address":   "stored",
+						"another WAN's address": "stored",
+						"any":                   "400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+						"omitted":               "400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+						"static WAN address":    "stored",
+						"static WAN address on its own interface": "stored",
+						"unowned address":                         "400 api.err.UnrecognizedLocalIp",
+					},
+				},
+			},
+		},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},

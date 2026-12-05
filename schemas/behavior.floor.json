@@ -966,7 +966,8 @@
       "required_on_create": [
         "frr_bgpd_config",
         "uploaded_file_name"
-      ]
+      ],
+      "requires_device_capability": "udapi_caps bit 22 (UNIFI_UDAPI_CAP_ROUTES_BGP) stored for an adopted device"
     },
     "ChannelPlan": {
       "create_verb": "POST",
@@ -1197,6 +1198,19 @@
           "x_wireguard_private_key"
         ],
         "purpose=wan": []
+      },
+      "source_verdicts_when": {
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn": {
+          "ipsec_local_ip": {
+            "LAN gateway address": "stored",
+            "another WAN's address": "stored",
+            "any": "400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+            "omitted": "stored",
+            "static WAN address": "stored",
+            "static WAN address on its own interface": "stored",
+            "unowned address": "400 api.err.UnrecognizedLocalIp"
+          }
+        }
       }
     },
     "NetworkMembersGroup": {
@@ -1301,6 +1315,16 @@
         "failover_querier": "",
         "primary_querier": "",
         "querier_mode": "PRIMARY_AND_FAILOVER"
+      }
+    },
+    "SettingLocale": {
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": "",
+      "refused_on_platform": {
+        "standalone": "accepted",
+        "unifi-os": "400 api.err.NoEdit"
       }
     },
     "SettingMgmt": {

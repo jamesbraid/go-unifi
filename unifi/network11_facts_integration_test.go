@@ -390,25 +390,37 @@ func TestIntegrationSiteVPNDynamicRoutingLocalIP(t *testing.T) {
 	// Measured 2026-11-28 (forge runs 2711, 2725): every release refuses
 	// "any" and an address the site does not own, and stores the site's own
 	// static WAN address. Network 11 also refuses a create that names no
-	// local address; 10.6.109 stores it.
+	// local address; 10.6.109 stores it. Measured 2026-12-05 on
+	// every lane: any address the site owns is accepted, whichever
+	// interface the tunnel names. That includes a second WAN's address, with
+	// the first WAN's interface or its own, and a LAN gateway address.
 	checkFacts(t, "SiteVPNDynamicRoutingLocalIP", running, got, map[string]map[string]string{
 		"uos-seeded": {
 			"local ip omitted":           "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
 			"local ip any":               "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
 			"local ip not owned":         "rejected 400 api.err.UnrecognizedLocalIp",
 			"local ip is the static WAN": "stored",
+			"local ip is a second static WAN, interface the first": "stored",
+			"local ip and interface are the second static WAN":     "stored",
+			"local ip is a LAN gateway":                            "stored",
 		},
 		"network": {
 			"local ip omitted":           "stored",
 			"local ip any":               "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
 			"local ip not owned":         "rejected 400 api.err.UnrecognizedLocalIp",
 			"local ip is the static WAN": "stored",
+			"local ip is a second static WAN, interface the first": "stored",
+			"local ip and interface are the second static WAN":     "stored",
+			"local ip is a LAN gateway":                            "stored",
 		},
 		"uos": {
 			"local ip omitted":           "stored",
 			"local ip any":               "rejected 400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
 			"local ip not owned":         "rejected 400 api.err.UnrecognizedLocalIp",
 			"local ip is the static WAN": "stored",
+			"local ip is a second static WAN, interface the first": "stored",
+			"local ip and interface are the second static WAN":     "stored",
+			"local ip is a LAN gateway":                            "stored",
 		},
 	})
 }
@@ -884,7 +896,23 @@ func TestIntegrationBGPConfigGate(t *testing.T) {
 			t.Logf("recorded the BGPConfig capability gate")
 		}
 	}
-	checkFacts(t, "BGPConfigGate", running, got, map[string]map[string]string{})
+	// Measured 2026-12-05 on 10.6.109 and 11.0.104 alike:
+	// bgp/config refuses a create with 404 api.err.BgpUnsupportedDevice
+	// until a gateway is adopted, the UXGENT stores udapi_caps 4194304
+	// (only bit 22 set), and the same create is then stored. The UniFi OS
+	// simulation lane has no device network, so it skips before measuring.
+	checkFacts(t, "BGPConfigGate", running, got, map[string]map[string]string{
+		"network": {
+			"POST with no gateway":           "rejected 404 api.err.BgpUnsupportedDevice",
+			"gateway udapi_caps routing bit": "true",
+			"POST with the gateway adopted":  "stored",
+		},
+		"uos-seeded": {
+			"POST with no gateway":           "rejected 404 api.err.BgpUnsupportedDevice",
+			"gateway udapi_caps routing bit": "true",
+			"POST with the gateway adopted":  "stored",
+		},
+	})
 }
 
 // storedUdapiCaps waits for the controller to store an adopted device's

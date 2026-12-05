@@ -2,6 +2,7 @@ package unifi
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -194,6 +195,70 @@ func TestPublishedNatRuleIndexRange(t *testing.T) {
 		}
 		if !slices.Contains(b.NeverAssigned["Nat"], "rule_index") {
 			t.Errorf("%s does not publish Nat.rule_index as never assigned", r)
+		}
+	}
+}
+
+// TestPublishedBGPCapabilityGate pins the bgp/config gate, recorded
+// 2026-12-05 on both releases: every create is refused with
+// api.err.BgpUnsupportedDevice until an adopted gateway has stored udapi_caps
+// with bit 22 set, and the same create is then stored. A consumer reads this
+// to tell "adopt a capable gateway first" apart from a bad payload.
+func TestPublishedBGPCapabilityGate(t *testing.T) {
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		got := BehaviorFor(r).RequiresDeviceCapability["BGPConfig"]
+		if !strings.Contains(got, "udapi_caps bit 22") {
+			t.Errorf("%s BGPConfig requires capability %q, want udapi_caps bit 22", r, got)
+		}
+	}
+}
+
+// TestPublishedLocalePlatformRule pins SettingLocale as a platform rule, not
+// a release one (measured 2026-12-05). Inside UniFi OS the console owns the
+// timezone and refuses the write on 10.6.109 and 11.0.104 alike; the
+// standalone 10.6.109 controller accepts it. Network 11 has no standalone
+// build, so its release publishes only the UniFi OS answer.
+func TestPublishedLocalePlatformRule(t *testing.T) {
+	const refused = "400 api.err.NoEdit"
+	floor := BehaviorFor(FloorVersion).RefusedOnPlatform["SettingLocale"]
+	if floor["unifi-os"] != refused || floor["standalone"] != "accepted" {
+		t.Errorf("10.6.109 SettingLocale by platform = %v, want unifi-os %q and standalone accepted", floor, refused)
+	}
+	current := BehaviorFor(UnifiVersion).RefusedOnPlatform["SettingLocale"]
+	if current["unifi-os"] != refused {
+		t.Errorf("11.0.104 SettingLocale on unifi-os = %q, want %q", current["unifi-os"], refused)
+	}
+	if v, ok := current["standalone"]; ok {
+		t.Errorf("11.0.104 publishes a standalone SettingLocale answer (%q) no standalone build could measure", v)
+	}
+}
+
+// TestPublishedDynamicRoutingLocalIPVerdicts pins which local addresses a
+// dynamic-routing site VPN may name (measured 2026-12-05 on every lane). Any
+// address the site owns is stored, whichever interface the tunnel names: its
+// static WAN, a second WAN's address and a LAN gateway. "any" and an address
+// the site does not own are refused on both releases. Omitting the address is
+// where they part: 10.6.109 stores it, Network 11 refuses it.
+func TestPublishedDynamicRoutingLocalIPVerdicts(t *testing.T) {
+	const branch = "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn"
+	for _, tc := range []struct {
+		release, omitted string
+	}{
+		{FloorVersion, "stored"},
+		{UnifiVersion, "400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress"},
+	} {
+		got := BehaviorFor(tc.release).SourceVerdictsWhen["Network"][branch]["ipsec_local_ip"]
+		want := map[string]string{
+			"static WAN address":                      "stored",
+			"static WAN address on its own interface": "stored",
+			"another WAN's address":                   "stored",
+			"LAN gateway address":                     "stored",
+			"any":                                     "400 api.err.IpsecDynamicRoutingRequiresLocalIPAddress",
+			"unowned address":                         "400 api.err.UnrecognizedLocalIp",
+			"omitted":                                 tc.omitted,
+		}
+		if !maps.Equal(got, want) {
+			t.Errorf("%s ipsec_local_ip verdicts = %v, want %v", tc.release, got, want)
 		}
 	}
 }
