@@ -151,6 +151,15 @@ type ReleaseBehavior struct {
 	// create got for each kind of value.
 	SourceVerdictsWhen map[string]map[string]map[string]map[string]string
 
+	// ValueVerdicts gives, per generated type and field, what a create got
+	// for each kind of value on every branch: "stored" when it was stored
+	// and read back as written, otherwise the refusal.
+	ValueVerdicts map[string]map[string]map[string]string
+
+	// AbsentWhenUnset lists, per generated type, fields a read leaves out
+	// entirely while they hold no value, so a missing key means unset.
+	AbsentWhenUnset map[string][]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -309,6 +318,41 @@ var BehaviorByRelease = []ReleaseBehavior{
 				b.WriteString("\t\t\t\t},\n")
 			}
 			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tValueVerdicts: map[string]map[string]map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			verdicts := r.Measured.Writes[name].ValueVerdicts
+			if len(verdicts) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, field := range slices.Sorted(maps.Keys(verdicts)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {\n", field)
+				for _, kind := range slices.Sorted(maps.Keys(verdicts[field])) {
+					fmt.Fprintf(&b, "\t\t\t\t\t%q: %q,\n", kind, verdicts[field][kind])
+				}
+				b.WriteString("\t\t\t\t},\n")
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tAbsentWhenUnset: map[string][]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			absent := r.Measured.Writes[name].AbsentWhenUnset
+			if len(absent) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {", name)
+			for i, f := range slices.Sorted(slices.Values(absent)) {
+				if i > 0 {
+					b.WriteString(", ")
+				}
+				fmt.Fprintf(&b, "%q", f)
+			}
+			b.WriteString("},\n")
 		}
 		b.WriteString("\t\t},\n")
 

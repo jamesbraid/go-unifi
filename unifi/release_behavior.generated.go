@@ -51,6 +51,15 @@ type ReleaseBehavior struct {
 	// create got for each kind of value.
 	SourceVerdictsWhen map[string]map[string]map[string]map[string]string
 
+	// ValueVerdicts gives, per generated type and field, what a create got
+	// for each kind of value on every branch: "stored" when it was stored
+	// and read back as written, otherwise the refusal.
+	ValueVerdicts map[string]map[string]map[string]string
+
+	// AbsentWhenUnset lists, per generated type, fields a read leaves out
+	// entirely while they hold no value, so a missing key means unset.
+	AbsentWhenUnset map[string][]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -173,6 +182,8 @@ var BehaviorByRelease = []ReleaseBehavior{
 				},
 			},
 		},
+		ValueVerdicts:   map[string]map[string]map[string]string{},
+		AbsentWhenUnset: map[string][]string{},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},
@@ -282,6 +293,8 @@ var BehaviorByRelease = []ReleaseBehavior{
 				},
 			},
 		},
+		ValueVerdicts:   map[string]map[string]map[string]string{},
+		AbsentWhenUnset: map[string][]string{},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},

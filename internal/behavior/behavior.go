@@ -170,10 +170,13 @@ type Replay struct {
 
 // EmptySemantics records what a field did when written as "" and when its key
 // was omitted (EMPTY-REJECTED / EMPTY-CLEARS / EMPTY-IGNORED, OMIT-CLEARS /
-// OMIT-KEEPS / OMIT-REJECTED).
+// OMIT-KEEPS / OMIT-REJECTED), and, where it was measured, when written as
+// JSON null (NULL-REJECTED / NULL-CLEARS / NULL-KEEPS). Null is empty for a
+// field nobody measured it on.
 type EmptySemantics struct {
 	Empty string `json:"empty"`
 	Omit  string `json:"omit"`
+	Null  string `json:"null,omitempty"`
 }
 
 // Coercion is a written value the controller refused to store verbatim, with
@@ -268,6 +271,19 @@ type WriteContract struct {
 	// field, what a create got for each kind of value: the site's static WAN
 	// address, an address the site does not own, "any", and so on.
 	SourceVerdictsWhen map[string]map[string]map[string]string `json:"source_verdicts_when,omitempty"`
+
+	// ValueVerdicts: per field, what a create got for each kind of value,
+	// on every branch of the resource: "stored" when the value was stored
+	// and read back as written, otherwise the refusal. It is
+	// SourceVerdictsWhen for a resource whose verdicts do not turn on a
+	// branch, the way RequiredOnCreate stands beside RequiredOnCreateWhen.
+	ValueVerdicts map[string]map[string]string `json:"value_verdicts,omitempty"`
+
+	// AbsentWhenUnset lists fields a read leaves out entirely, rather than
+	// carrying "" or null, while they hold no value. A consumer reading the
+	// object has to treat the missing key as unset, not as a field this
+	// release lacks.
+	AbsentWhenUnset []string `json:"absent_when_unset,omitempty"`
 }
 
 // IntRange is the smallest and largest value an integer field accepts.
