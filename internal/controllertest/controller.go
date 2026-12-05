@@ -178,9 +178,14 @@ func startContainer(ctx context.Context, t testing.TB, req testcontainers.Contai
 		})
 	}
 	if err != nil {
-		// The wait error alone ("container is not healthy") says nothing
-		// about why; the container's own output does.
-		dumpLogs(ctx, t, c)
+		// The wait error alone ("container is not healthy", or a deadline)
+		// says nothing about why; the container's own output and Docker's
+		// health record do. The start's context is often what ran out, so
+		// the post-mortem gets one of its own.
+		diag, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		dumpLogs(diag, t, c)
+		dumpHealth(diag, t, c)
 		t.Fatalf("start %s container: %v", what, err)
 	}
 	return c
@@ -344,6 +349,41 @@ func waitReady(ctx context.Context, t testing.TB, c *Controller) {
 		case <-time.After(readyPollInterval):
 		}
 	}
+}
+
+// dumpHealth logs Docker's own verdict on a container that failed to start:
+// its state, the health status and failing streak, and the probe results
+// Docker keeps (the last five). It tells a probe that kept failing apart
+// from one that never got an answer, and both from a wait that gave up
+// before Docker decided anything.
+func dumpHealth(ctx context.Context, t testing.TB, c testcontainers.Container) {
+	t.Helper()
+	if c == nil {
+		return
+	}
+	st, err := c.State(ctx)
+	if err != nil {
+		t.Logf("container state: %v", err)
+		return
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "container state: %s, exit code %d, OOM-killed %t, started %s",
+		st.Status, st.ExitCode, st.OOMKilled, st.StartedAt)
+	if st.Health == nil {
+		b.WriteString("\nno health check")
+	} else {
+		fmt.Fprintf(&b, "\nhealth: %s, failing streak %d", st.Health.Status, st.Health.FailingStreak)
+		for _, r := range st.Health.Log {
+			const most = 2 << 10
+			out := strings.TrimSpace(r.Output)
+			if len(out) > most {
+				out = out[len(out)-most:]
+			}
+			fmt.Fprintf(&b, "\nprobe %s (%s): exit %d: %s",
+				r.Start.UTC().Format(time.RFC3339), r.End.Sub(r.Start).Round(time.Millisecond), r.ExitCode, out)
+		}
+	}
+	t.Log(b.String())
 }
 
 // dumpLogs surfaces the tail of the controller's own output on startup

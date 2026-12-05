@@ -2,11 +2,16 @@ package controllertest
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/moby/moby/api/types/container"
+	"github.com/testcontainers/testcontainers-go"
 )
 
 // TestInformURLForAcceptsANetworkAddress pins the shape device containers
@@ -77,5 +82,65 @@ func TestWaitReadyRetriesThroughBootPlaceholder(t *testing.T) {
 
 	if got := calls.Load(); got < 3 {
 		t.Fatalf("login called %d times, want at least 3", got)
+	}
+}
+
+// stateOnly is a container that answers State and nothing else.
+type stateOnly struct {
+	testcontainers.Container
+	st *container.State
+}
+
+func (c stateOnly) State(context.Context) (*container.State, error) { return c.st, nil }
+
+// logRecorder keeps what a helper logs so a test can read it back.
+type logRecorder struct {
+	testing.TB
+	lines []string
+}
+
+func (r *logRecorder) Helper()                 {}
+func (r *logRecorder) Log(args ...any)         { r.lines = append(r.lines, fmt.Sprint(args...)) }
+func (r *logRecorder) Logf(f string, a ...any) { r.lines = append(r.lines, fmt.Sprintf(f, a...)) }
+
+// TestDumpHealthShowsDockersVerdict pins what a failed start leaves in the
+// log: Docker's health status, the failing streak and every probe result it
+// kept, so a probe that kept failing reads differently from a wait that gave
+// up first.
+func TestDumpHealthShowsDockersVerdict(t *testing.T) {
+	start := time.Date(2026, 12, 5, 7, 38, 30, 0, time.UTC)
+	long := strings.Repeat("x", 5000) + "tail-of-a-long-probe"
+	c := stateOnly{st: &container.State{
+		Status: "running",
+		Health: &container.Health{
+			Status:        container.Starting,
+			FailingStreak: 2,
+			Log: []*container.HealthcheckResult{
+				{Start: start, End: start.Add(1500 * time.Millisecond), ExitCode: 1, Output: "unifi-core not ready\n"},
+				{Start: start.Add(30 * time.Second), End: start.Add(31 * time.Second), ExitCode: 1, Output: long},
+			},
+		},
+	}}
+	r := &logRecorder{TB: t}
+	dumpHealth(context.Background(), r, c)
+	got := strings.Join(r.lines, "\n")
+	for _, want := range []string{
+		"container state: running",
+		"health: starting, failing streak 2",
+		"probe 2026-12-05T07:38:30Z (1.5s): exit 1: unifi-core not ready",
+		"tail-of-a-long-probe",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("health dump lacks %q:\n%s", want, got)
+		}
+	}
+	if len(got) > 4<<10 {
+		t.Errorf("a 5000-byte probe output was logged whole (%d bytes)", len(got))
+	}
+
+	r = &logRecorder{TB: t}
+	dumpHealth(context.Background(), r, stateOnly{st: &container.State{Status: "exited", ExitCode: 255}})
+	if got := strings.Join(r.lines, "\n"); !strings.Contains(got, "exit code 255") || !strings.Contains(got, "no health check") {
+		t.Errorf("an image without a health check dumped:\n%s", got)
 	}
 }
