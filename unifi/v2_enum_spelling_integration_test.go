@@ -38,6 +38,13 @@ import (
 //     constant's branch needs an object or a field this probe does not
 //     build -- which says nothing about the spelling.
 //
+// Some constants are only written beside another enum's value (a weekly
+// schedule beside its days, CUSTOM connection states beside the states). The
+// needed value is spelled the way the controller takes it: each of its
+// candidate spellings is tried in turn and the first one stored is used for
+// the rest of the run. When none is stored, the constant is unmeasured and
+// its fact names the spellings tried.
+//
 // A constant none of whose spellings was stored or refused is recorded as
 // Unmeasured, and the generator then publishes no list for the field.
 
@@ -134,8 +141,39 @@ type v2EnumField struct {
 	wire      string // the artifact key, dotted with [] for a list of objects
 	list      bool   // the field is a list of the enum, written with one element
 	// needs returns what a create carrying the constant needs beside it,
-	// by dotted path; a nil value removes the key. Nil needs nothing.
+	// by dotted path; a nil value removes the key, and a v2EnumNeed is
+	// another enum's constant, written in whichever spelling the controller
+	// takes. Nil needs nothing.
 	needs func(constant string) map[string]any
+}
+
+// v2EnumNeed is a needs value that is another enum's constant. Its spelling
+// is measured too, so the probe does not assume it: a create tries the
+// constant's candidate spellings in turn, and the first one stored is used
+// for the rest of the run.
+type v2EnumNeed struct {
+	document string // the class side file of the needed field
+	path     string // the needed field's path in that file
+	constant string
+	list     bool // the needed field is a list of the enum, written with one element
+}
+
+func enumNeed(document, path, constant string) v2EnumNeed {
+	return v2EnumNeed{document: document, path: path, constant: constant}
+}
+
+func enumNeedList(document, path, constant string) v2EnumNeed {
+	return v2EnumNeed{document: document, path: path, constant: constant, list: true}
+}
+
+func (n v2EnumNeed) key() string { return n.document + "." + n.path + " " + n.constant }
+
+// value is what the body carries for the need in one spelling.
+func (n v2EnumNeed) value(spelling string) any {
+	if n.list {
+		return []string{spelling}
+	}
+	return spelling
 }
 
 // v2SetPath sets value at a dotted path in doc, creating objects on the way.
@@ -229,13 +267,60 @@ type v2EnumRun struct {
 	n       int
 	facts   map[string]string
 	vocab   map[string]behavior.EnumVocabulary
+	// needSpelling holds, by v2EnumNeed.key, the spelling of a needed
+	// constant that a create stored.
+	needSpelling map[string]string
 }
 
 func newV2EnumRun(ctx context.Context, t *testing.T, s *controllertest.Session, running string, c v2EnumCollection) *v2EnumRun {
 	return &v2EnumRun{
 		ctx: ctx, t: t, s: s, running: running, c: c,
 		facts: map[string]string{}, vocab: map[string]behavior.EnumVocabulary{},
+		needSpelling: map[string]string{},
 	}
+}
+
+// needSpellings lists the spellings a create tries for a needed constant:
+// the one a create already stored, or else its name, its lowercase form and
+// its @JsonValue string.
+func (r *v2EnumRun) needSpellings(n v2EnumNeed) []string {
+	if s, ok := r.needSpelling[n.key()]; ok {
+		return []string{s}
+	}
+	_, jsonValues, _ := v2EnumCandidates(r.t, r.running, n.document, n.path)
+	out := []string{n.constant}
+	for _, s := range []string{strings.ToLower(n.constant), jsonValues[n.constant]} {
+		if s != "" && !slices.Contains(out, s) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// needCombos splits needs into its fixed values and every combination of
+// spellings for its v2EnumNeed values, in the order a create tries them.
+// There is always at least one combination, empty when nothing is an enum
+// need.
+func (r *v2EnumRun) needCombos(needs map[string]any) (fixed map[string]any, combos []map[string]string) {
+	fixed = map[string]any{}
+	combos = []map[string]string{{}}
+	for _, path := range slices.Sorted(maps.Keys(needs)) {
+		n, ok := needs[path].(v2EnumNeed)
+		if !ok {
+			fixed[path] = needs[path]
+			continue
+		}
+		var next []map[string]string
+		for _, combo := range combos {
+			for _, s := range r.needSpellings(n) {
+				c := maps.Clone(combo)
+				c[path] = s
+				next = append(next, c)
+			}
+		}
+		combos = next
+	}
+	return fixed, combos
 }
 
 // find reads the collection back and returns the stored object with id, or
@@ -380,17 +465,44 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 			}
 			tried[spelling] = true
 
-			set := maps.Clone(needs)
-			if set == nil {
-				set = map[string]any{}
-			}
-			if f.list {
-				set[f.wire] = []string{spelling}
-			} else {
-				set[f.wire] = spelling
+			// Each combination of the needed constants' spellings is tried
+			// until one is stored. A refusal is not the spelling's while a
+			// needed spelling may be at fault, so it moves on to the next.
+			fixed, combos := r.needCombos(needs)
+			var (
+				status  int
+				refusal map[string]any
+				stored  map[string]any
+			)
+			triedNeeds := map[string][]string{}
+			for _, combo := range combos {
+				set := maps.Clone(fixed)
+				for path, s := range combo {
+					set[path] = needs[path].(v2EnumNeed).value(s)
+					if !slices.Contains(triedNeeds[path], s) {
+						triedNeeds[path] = append(triedNeeds[path], s)
+					}
+				}
+				if f.list {
+					set[f.wire] = []string{spelling}
+				} else {
+					set[f.wire] = spelling
+				}
+				status, refusal, stored = r.create(r.body(set))
+				if stored != nil {
+					for path, s := range combo {
+						r.needSpelling[needs[path].(v2EnumNeed).key()] = s
+					}
+					break
+				}
+				if blameable && unreadableValue(refusal) {
+					break
+				}
+				if len(combos) > 1 {
+					t.Logf("%s %s with %v: %s", f.wire, spelling, combo, v2ErrMessage(refusal))
+				}
 			}
 			key := f.wire + " " + spelling
-			status, refusal, stored := r.create(r.body(set))
 			switch {
 			case stored != nil:
 				read := v2ReadPath(stored, f.wire)
@@ -398,6 +510,12 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 				vocab.Accepted[spelling] = returned
 				r.facts[key] = "stored as " + returned
 				measured = true
+				// A later field that needs this constant can use the
+				// spelling straight away.
+				own := v2EnumNeed{document: f.document, path: f.candidate, constant: constant}.key()
+				if _, ok := r.needSpelling[own]; !ok {
+					r.needSpelling[own] = spelling
+				}
 				// Only a string read back is a spelling to try in turn; a
 				// missing key reads as <nil> and is no value at all.
 				str, isString := read.(string)
@@ -411,6 +529,11 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 				t.Logf("%s: refused: %s", key, v2ErrMessage(refusal))
 			default:
 				r.facts[key] = fmt.Sprintf("unmeasured %d %s", status, v2Rejection(refusal))
+				// A needed constant none of whose spellings was stored is
+				// the likelier reason, so the fact names what was tried.
+				for _, path := range slices.Sorted(maps.Keys(triedNeeds)) {
+					r.facts[key] += fmt.Sprintf(" with %s as %s", path, strings.Join(triedNeeds[path], "|"))
+				}
 				t.Logf("%s: unmeasured: %s", key, v2ErrMessage(refusal))
 			}
 		}
@@ -461,8 +584,8 @@ func v2EnumPaths(fields []v2EnumField) []string {
 
 // scheduleNeeds is what a schedule mode other than ALWAYS is given: every
 // time and date field any mode reads, so a mode is refused only for the
-// mode. day is a repeat_on_days candidate constant.
-func scheduleNeeds(prefix, constant, day string) map[string]any {
+// mode. day is a repeat_on_days candidate constant of document's class.
+func scheduleNeeds(document, prefix, constant, day string) map[string]any {
 	if constant == "ALWAYS" {
 		return nil
 	}
@@ -473,7 +596,7 @@ func scheduleNeeds(prefix, constant, day string) map[string]any {
 		prefix + "date":             "2027-01-15",
 		prefix + "date_start":       "2027-01-01",
 		prefix + "date_end":         "2027-12-31",
-		prefix + "repeat_on_days":   []string{day},
+		prefix + "repeat_on_days":   enumNeedList(document, prefix+"repeat_on_days", day),
 	}
 }
 
@@ -521,31 +644,38 @@ func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 
 	day := firstConstant(t, running, "FirewallPolicy", "schedule.repeat_on_days")
 	state := firstConstant(t, running, "FirewallPolicy", "connection_states")
+	specific := func(side string) v2EnumNeed {
+		return enumNeed("FirewallPolicy", side+".matching_target_type", "SPECIFIC")
+	}
+	ipVersion := func(constant string) v2EnumNeed { return enumNeed("FirewallPolicy", "ip_version", constant) }
 	targets := func(side string) func(string) map[string]any {
 		return func(constant string) map[string]any {
 			p := side + "."
 			switch constant {
 			case "IP":
-				return map[string]any{p + "matching_target_type": "SPECIFIC", p + "ips": []string{"192.0.2.10"}}
+				return map[string]any{p + "matching_target_type": specific(side), p + "ips": []string{"192.0.2.10"}}
 			case "NETWORK":
-				return map[string]any{p + "matching_target_type": "SPECIFIC", p + "network_ids": []string{lan}}
+				return map[string]any{p + "matching_target_type": specific(side), p + "network_ids": []string{lan}}
 			case "REGION":
 				return map[string]any{p + "regions": []string{"US"}}
 			case "WEB":
-				return map[string]any{p + "matching_target_type": "SPECIFIC", p + "web_domains": []string{"example.com"}}
+				return map[string]any{p + "matching_target_type": specific(side), p + "web_domains": []string{"example.com"}}
 			case "CLIENT":
 				return map[string]any{p + "client_macs": []string{"02:00:00:00:00:01"}}
 			case "MAC":
 				return map[string]any{p + "macs": []string{"02:00:00:00:00:01"}}
 			case "IID":
-				return map[string]any{p + "iid": "::1:2:3:4/::ffff:ffff:ffff:ffff", "ip_version": "IPV6"}
+				return map[string]any{p + "iid": "::1:2:3:4/::ffff:ffff:ffff:ffff", "ip_version": ipVersion("IPV6")}
 			}
 			return nil
 		}
 	}
 	targetType := func(side string) func(string) map[string]any {
 		return func(string) map[string]any {
-			return map[string]any{side + ".matching_target": "IP", side + ".ips": []string{"192.0.2.10"}}
+			return map[string]any{
+				side + ".matching_target": enumNeed("FirewallPolicy", side+".matching_target", "IP"),
+				side + ".ips":             []string{"192.0.2.10"},
+			}
 		}
 	}
 	portType := func(side string) func(string) map[string]any {
@@ -563,14 +693,16 @@ func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 			document: "FirewallPolicy", candidate: "connection_state_type", wire: "connection_state_type",
 			needs: func(constant string) map[string]any {
 				if constant == "CUSTOM" {
-					return map[string]any{"connection_states": []string{state}}
+					return map[string]any{"connection_states": enumNeedList("FirewallPolicy", "connection_states", state)}
 				}
 				return nil
 			},
 		},
 		{
 			document: "FirewallPolicy", candidate: "connection_states", wire: "connection_states", list: true,
-			needs: func(string) map[string]any { return map[string]any{"connection_state_type": "CUSTOM"} },
+			needs: func(string) map[string]any {
+				return map[string]any{"connection_state_type": enumNeed("FirewallPolicy", "connection_state_type", "CUSTOM")}
+			},
 		},
 		{document: "FirewallPolicy", candidate: "ip_version", wire: "ip_version"},
 		{
@@ -579,23 +711,29 @@ func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 		},
 		{
 			document: "FirewallPolicy", candidate: "icmp_typename", wire: "icmp_typename",
-			needs: func(string) map[string]any { return map[string]any{"protocol": "icmp", "ip_version": "IPV4"} },
+			needs: func(string) map[string]any {
+				return map[string]any{"protocol": "icmp", "ip_version": ipVersion("IPV4")}
+			},
 		},
 		{
 			document: "FirewallPolicy", candidate: "icmp_v6_typename", wire: "icmp_v6_typename",
-			needs: func(string) map[string]any { return map[string]any{"protocol": "icmpv6", "ip_version": "IPV6"} },
+			needs: func(string) map[string]any {
+				return map[string]any{"protocol": "icmpv6", "ip_version": ipVersion("IPV6")}
+			},
 		},
 		{document: "FirewallPolicy", candidate: "origin_type", wire: "origin_type"},
 		{
 			document: "FirewallPolicy", candidate: "schedule.mode", wire: "schedule.mode",
-			needs: func(constant string) map[string]any { return scheduleNeeds("schedule.", constant, day) },
+			needs: func(constant string) map[string]any {
+				return scheduleNeeds("FirewallPolicy", "schedule.", constant, day)
+			},
 		},
 		{
 			document: "FirewallPolicy", candidate: "schedule.repeat_on_days", wire: "schedule.repeat_on_days", list: true,
 			needs: func(string) map[string]any {
-				set := scheduleNeeds("schedule.", "EVERY_WEEK", day)
+				set := scheduleNeeds("FirewallPolicy", "schedule.", "EVERY_WEEK", day)
 				delete(set, "schedule.repeat_on_days")
-				set["schedule.mode"] = "EVERY_WEEK"
+				set["schedule.mode"] = enumNeed("FirewallPolicy", "schedule.mode", "EVERY_WEEK")
 				return set
 			},
 		},
@@ -608,7 +746,10 @@ func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 		{
 			document: "FirewallPolicy", candidate: "destination.web_matching_type", wire: "destination.web_matching_type",
 			needs: func(constant string) map[string]any {
-				set := map[string]any{"destination.matching_target": "WEB", "destination.matching_target_type": "SPECIFIC"}
+				set := map[string]any{
+					"destination.matching_target":      enumNeed("FirewallPolicy", "destination.matching_target", "WEB"),
+					"destination.matching_target_type": specific("destination"),
+				}
 				if constant == "CUSTOM" {
 					set["destination.web_domains"] = []string{"example.com"}
 				}
@@ -961,14 +1102,16 @@ func TestIntegrationV2EnumContentFiltering(t *testing.T) {
 		{document: "ContentFiltering", candidate: "safe_search", wire: "safe_search", list: true},
 		{
 			document: "ContentFiltering", candidate: "schedule.mode", wire: "schedule.mode",
-			needs: func(constant string) map[string]any { return scheduleNeeds("schedule.", constant, day) },
+			needs: func(constant string) map[string]any {
+				return scheduleNeeds("ContentFiltering", "schedule.", constant, day)
+			},
 		},
 		{
 			document: "ContentFiltering", candidate: "schedule.repeat_on_days", wire: "schedule.repeat_on_days", list: true,
 			needs: func(string) map[string]any {
-				set := scheduleNeeds("schedule.", "EVERY_WEEK", day)
+				set := scheduleNeeds("ContentFiltering", "schedule.", "EVERY_WEEK", day)
 				delete(set, "schedule.repeat_on_days")
-				set["schedule.mode"] = "EVERY_WEEK"
+				set["schedule.mode"] = enumNeed("ContentFiltering", "schedule.mode", "EVERY_WEEK")
 				return set
 			},
 		},
