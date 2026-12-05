@@ -294,6 +294,38 @@ type WriteContract struct {
 	// serializer the class does not show. So no spelling is published until
 	// a create has carried it and a read has returned it.
 	Enums map[string]EnumVocabulary `json:"enums,omitempty"`
+
+	// Branches lists every branch the applicability sweep measured, keyed
+	// as RequiredOnCreateWhen is: the wire fields and values that select
+	// it, sorted by field name and comma-joined
+	// ("purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual").
+	// A branch whose base body the controller refused is not listed, since
+	// nothing was measured on it.
+	Branches []string `json:"branches,omitempty"`
+
+	// AppliesWhen: per wire field, the branches in Branches that store it.
+	// A field is present only when it was measured on every listed branch,
+	// so a field absent from the map was not measured, and an empty list
+	// means measured everywhere and stored by none. A branch that accepted
+	// the field and dropped it, or refused it, is not listed for it.
+	//
+	// Branch keys can overlap: a dynamic-routing site-to-site network
+	// matches both "purpose=site-vpn,vpn_type=ipsec-vpn" and the key that
+	// adds ipsec_dynamic_routing=true. Read the most specific key an object
+	// matches. The fields that make up a branch key, and the fields of the
+	// branch's base body, are not candidates on that branch.
+	AppliesWhen map[string][]string `json:"applies_when,omitempty"`
+
+	// ReadOnly lists fields some branch stores but that a second write of a
+	// different value left unchanged, on every branch that stores them and
+	// was measured.
+	ReadOnly []string `json:"read_only,omitempty"`
+
+	// SecretInClear lists the secrets (SensitiveFieldsByCollection) a read
+	// returned exactly as written, on every branch that stores them and was
+	// measured. A secret missing here was masked, rewritten or not stored
+	// somewhere, or was never measured.
+	SecretInClear []string `json:"secret_in_clear,omitempty"`
 }
 
 // EnumVocabulary is what one enum-typed field was measured to take.
@@ -426,6 +458,12 @@ func Write(root string, a Artifact) error {
 			sort.Strings(v.Refused)
 			sort.Strings(v.Unmeasured)
 		}
+		sort.Strings(w.Branches)
+		for k := range w.AppliesWhen {
+			sort.Strings(w.AppliesWhen[k])
+		}
+		sort.Strings(w.ReadOnly)
+		sort.Strings(w.SecretInClear)
 	}
 	for _, w := range a.UOSWrites {
 		sort.Strings(w.RequiredOnCreate)

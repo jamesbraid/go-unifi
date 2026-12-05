@@ -167,6 +167,28 @@ type ReleaseBehavior struct {
 	// only what every release round-trips; this is each release's own.
 	FieldEnums map[string]map[string]EnumVocabulary
 
+	// Branches lists, per generated type, the branches whose applicability
+	// was measured, keyed as RequiredOnCreateWhen is
+	// ("purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual").
+	Branches map[string][]string
+
+	// AppliesWhen gives, per generated type and wire field, the branches in
+	// Branches that store the field. A field is listed only when it was
+	// measured on every one of them: a field absent here was not measured,
+	// and an empty list means none of them stores it. A branch that drops
+	// or refuses the field is not listed for it. Branch keys can overlap
+	// (a dynamic-routing site-to-site network matches the plain IPsec key
+	// too), so read the most specific key an object matches.
+	AppliesWhen map[string]map[string][]string
+
+	// ReadOnly lists, per generated type, fields a branch stores but that
+	// a second write of a different value left unchanged.
+	ReadOnly map[string][]string
+
+	// SecretInClear lists, per generated type, the secrets
+	// (SensitiveFieldsByCollection) a read returns exactly as written.
+	SecretInClear map[string][]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -409,6 +431,25 @@ var BehaviorByRelease = []ReleaseBehavior{
 		}
 		b.WriteString("\t\t},\n")
 
+		writeListsByType(&b, "Branches", r.Measured.Writes, func(w behavior.WriteContract) []string { return w.Branches })
+
+		b.WriteString("\t\tAppliesWhen: map[string]map[string][]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			applies := r.Measured.Writes[name].AppliesWhen
+			if len(applies) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, field := range slices.Sorted(maps.Keys(applies)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {%s},\n", field, quotedList(slices.Sorted(slices.Values(applies[field]))))
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		writeListsByType(&b, "ReadOnly", r.Measured.Writes, func(w behavior.WriteContract) []string { return w.ReadOnly })
+		writeListsByType(&b, "SecretInClear", r.Measured.Writes, func(w behavior.WriteContract) []string { return w.SecretInClear })
+
 		b.WriteString("\t\tNeverAssigned: map[string][]string{\n")
 		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
 			never := r.Measured.Writes[name].NeverAssigned
@@ -464,4 +505,21 @@ func BehaviorFor(version string) ReleaseBehavior {
 }
 `)
 	return format.Source(b.Bytes())
+}
+
+// writeListsByType renders one ReleaseBehavior field of type
+// map[string][]string: per generated type, the sorted list pick returns,
+// leaving out a type with nothing in it.
+func writeListsByType(b *bytes.Buffer, field string, writes map[string]behavior.WriteContract,
+	pick func(behavior.WriteContract) []string,
+) {
+	fmt.Fprintf(b, "\t\t%s: map[string][]string{\n", field)
+	for _, name := range slices.Sorted(maps.Keys(writes)) {
+		list := pick(writes[name])
+		if len(list) == 0 {
+			continue
+		}
+		fmt.Fprintf(b, "\t\t\t%q: {%s},\n", name, quotedList(slices.Sorted(slices.Values(list))))
+	}
+	b.WriteString("\t\t},\n")
 }

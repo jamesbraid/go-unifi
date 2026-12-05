@@ -67,6 +67,28 @@ type ReleaseBehavior struct {
 	// only what every release round-trips; this is each release's own.
 	FieldEnums map[string]map[string]EnumVocabulary
 
+	// Branches lists, per generated type, the branches whose applicability
+	// was measured, keyed as RequiredOnCreateWhen is
+	// ("purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual").
+	Branches map[string][]string
+
+	// AppliesWhen gives, per generated type and wire field, the branches in
+	// Branches that store the field. A field is listed only when it was
+	// measured on every one of them: a field absent here was not measured,
+	// and an empty list means none of them stores it. A branch that drops
+	// or refuses the field is not listed for it. Branch keys can overlap
+	// (a dynamic-routing site-to-site network matches the plain IPsec key
+	// too), so read the most specific key an object matches.
+	AppliesWhen map[string]map[string][]string
+
+	// ReadOnly lists, per generated type, fields a branch stores but that
+	// a second write of a different value left unchanged.
+	ReadOnly map[string][]string
+
+	// SecretInClear lists, per generated type, the secrets
+	// (SensitiveFieldsByCollection) a read returns exactly as written.
+	SecretInClear map[string][]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -206,6 +228,10 @@ var BehaviorByRelease = []ReleaseBehavior{
 		ValueVerdicts:   map[string]map[string]map[string]string{},
 		AbsentWhenUnset: map[string][]string{},
 		FieldEnums:      map[string]map[string]EnumVocabulary{},
+		Branches:        map[string][]string{},
+		AppliesWhen:     map[string]map[string][]string{},
+		ReadOnly:        map[string][]string{},
+		SecretInClear:   map[string][]string{},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},
@@ -318,6 +344,10 @@ var BehaviorByRelease = []ReleaseBehavior{
 		ValueVerdicts:   map[string]map[string]map[string]string{},
 		AbsentWhenUnset: map[string][]string{},
 		FieldEnums:      map[string]map[string]EnumVocabulary{},
+		Branches:        map[string][]string{},
+		AppliesWhen:     map[string]map[string][]string{},
+		ReadOnly:        map[string][]string{},
+		SecretInClear:   map[string][]string{},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},
