@@ -16,8 +16,12 @@ import (
 // consumer builds on it would pass against an empty one.
 func TestAddPackageReadsTheRealTree(t *testing.T) {
 	contract := wirecontract.Contract{Types: map[string]wirecontract.Type{}}
+	sources, err := schemaSources("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, pkg := range []string{"unifi", "unifi/settings"} {
-		if err := addPackage(&contract, "../..", pkg); err != nil {
+		if err := addPackage(&contract, "../..", pkg, sources[pkg]); err != nil {
 			t.Fatalf("addPackage(%s): %v", pkg, err)
 		}
 	}
@@ -67,7 +71,7 @@ type Shapes struct {
 	}
 
 	contract := wirecontract.Contract{Types: map[string]wirecontract.Type{}}
-	if err := addPackage(&contract, root, "pkg"); err != nil {
+	if err := addPackage(&contract, root, "pkg", nil); err != nil {
 		t.Fatal(err)
 	}
 	got := map[string]string{}
@@ -80,5 +84,40 @@ type Shapes struct {
 	}
 	if !maps.Equal(got, want) {
 		t.Errorf("go types = %v, want %v", got, want)
+	}
+}
+
+// TestSchemaSourceNamesWhereEachTypeCameFrom checks the three sources on the
+// real tree, nested types included: a consumer deciding whether a v2 type's
+// missing validator means "unconstrained" or "never measured" reads this.
+func TestSchemaSourceNamesWhereEachTypeCameFrom(t *testing.T) {
+	sources, err := schemaSources("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	contract := wirecontract.Contract{Types: map[string]wirecontract.Type{}}
+	for _, pkg := range []string{"unifi", "unifi/settings"} {
+		if err := addPackage(&contract, "../..", pkg, sources[pkg]); err != nil {
+			t.Fatalf("addPackage(%s): %v", pkg, err)
+		}
+	}
+	for key, want := range map[string]string{
+		"unifi.Network":               sourceAPIFields,
+		"unifi.NetworkWANDHCPOptions": sourceAPIFields,
+		"unifi/settings.Ntp":          sourceAPIFields,
+		"unifi.FirewallPolicy":        sourceClasses,
+		"unifi.FirewallPolicySource":  sourceClasses,
+		"unifi.ClientInfo":            sourceClasses,
+		"unifi.Site":                  sourceOverrides,
+		"unifi/settings.BaseSetting":  "",
+	} {
+		declared, ok := contract.Types[key]
+		if !ok {
+			t.Errorf("%s is not in the contract", key)
+			continue
+		}
+		if declared.SchemaSource != want {
+			t.Errorf("%s schema_source = %q, want %q", key, declared.SchemaSource, want)
+		}
 	}
 }

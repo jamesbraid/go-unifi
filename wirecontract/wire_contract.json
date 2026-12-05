@@ -12,6 +12,7 @@
       "go_name": "APGroup",
       "generated": true,
       "schema_resource": "APGroup",
+      "schema_source": "classes",
       "api_paths": [
         "apgroups"
       ],
@@ -83,6 +84,7 @@
       "go_name": "Account",
       "generated": true,
       "schema_resource": "Account",
+      "schema_source": "api/fields",
       "api_paths": [
         "account"
       ],
@@ -190,6 +192,7 @@
       "go_name": "BGPConfig",
       "generated": true,
       "schema_resource": "BGPConfig",
+      "schema_source": "classes",
       "api_paths": [
         "bgp/config"
       ],
@@ -291,6 +294,7 @@
       "go_name": "BroadcastGroup",
       "generated": true,
       "schema_resource": "BroadcastGroup",
+      "schema_source": "api/fields",
       "api_paths": [
         "broadcastgroup"
       ],
@@ -350,6 +354,7 @@
       "go_name": "ChannelPlan",
       "generated": true,
       "schema_resource": "ChannelPlan",
+      "schema_source": "api/fields",
       "api_paths": [
         "channelplan"
       ],
@@ -409,6 +414,7 @@
       "go_name": "ChannelPlanRadioTable",
       "generated": true,
       "schema_resource": "ChannelPlanRadioTable",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "channel",
@@ -453,6 +459,7 @@
       "go_name": "Client",
       "generated": true,
       "schema_resource": "Client",
+      "schema_source": "api/fields",
       "api_paths": [
         "user"
       ],
@@ -614,6 +621,7 @@
       "go_name": "ClientGroup",
       "generated": true,
       "schema_resource": "ClientGroup",
+      "schema_source": "api/fields",
       "api_paths": [
         "usergroup"
       ],
@@ -679,6 +687,7 @@
       "go_name": "ClientInfo",
       "generated": true,
       "schema_resource": "ClientInfo",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "ai_icon",
@@ -1389,6 +1398,7 @@
       "go_name": "ClientInfoAiIcon",
       "generated": true,
       "schema_resource": "ClientInfoAiIcon",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "assets",
@@ -1421,6 +1431,7 @@
       "go_name": "ClientInfoAssets",
       "generated": true,
       "schema_resource": "ClientInfoAssets",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "height",
@@ -1447,6 +1458,7 @@
       "go_name": "ClientInfoAssignedUser",
       "generated": true,
       "schema_resource": "ClientInfoAssignedUser",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "avatar_url",
@@ -1467,6 +1479,7 @@
       "go_name": "ClientInfoBasicInfo",
       "generated": true,
       "schema_resource": "ClientInfoBasicInfo",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "hardware_version",
@@ -1541,6 +1554,7 @@
       "go_name": "ClientInfoBattery",
       "generated": true,
       "schema_resource": "ClientInfoBattery",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "charge_level",
@@ -1561,6 +1575,7 @@
       "go_name": "ClientInfoDetailedStates",
       "generated": true,
       "schema_resource": "ClientInfoDetailedStates",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "uplink_near_power_limit",
@@ -1575,6 +1590,7 @@
       "go_name": "ClientInfoDeviceSupervisor",
       "generated": true,
       "schema_resource": "ClientInfoDeviceSupervisor",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "consecutive_failures",
@@ -1619,6 +1635,7 @@
       "go_name": "ClientInfoEndpoints",
       "generated": true,
       "schema_resource": "ClientInfoEndpoints",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "battery",
@@ -1651,6 +1668,7 @@
       "go_name": "ClientInfoFabrics",
       "generated": true,
       "schema_resource": "ClientInfoFabrics",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "label",
@@ -1677,6 +1695,7 @@
       "go_name": "ClientInfoFingerprint",
       "generated": true,
       "schema_resource": "ClientInfoFingerprint",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "computed_dev_id",
@@ -1751,6 +1770,7 @@
       "go_name": "ClientInfoMatter",
       "generated": true,
       "schema_resource": "ClientInfoMatter",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "basic_info",
@@ -1801,6 +1821,7 @@
       "go_name": "ClientInfoMloDetails",
       "generated": true,
       "schema_resource": "ClientInfoMloDetails",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "channel",
@@ -1929,6 +1950,7 @@
       "go_name": "ClientInfoPowerSources",
       "generated": true,
       "schema_resource": "ClientInfoPowerSources",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "client_psu_index",
@@ -1961,6 +1983,7 @@
       "go_name": "ClientInfoUnifiDeviceInfo",
       "generated": true,
       "schema_resource": "ClientInfoUnifiDeviceInfo",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "icon_filename",
@@ -1987,6 +2010,7 @@
       "go_name": "ClientInfoUpsDevice",
       "generated": true,
       "schema_resource": "ClientInfoUpsDevice",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "mac",
@@ -2007,6 +2031,7 @@
       "go_name": "ContentFiltering",
       "generated": true,
       "schema_resource": "ContentFiltering",
+      "schema_source": "classes",
       "api_paths": [
         "content-filtering",
         "content-filtering/create"
@@ -2115,6 +2140,7 @@
       "go_name": "ContentFilteringCloudTemplate",
       "generated": true,
       "schema_resource": "ContentFilteringCloudTemplate",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "allow_overrides",
@@ -2165,6 +2191,7 @@
       "go_name": "ContentFilteringSchedule",
       "generated": true,
       "schema_resource": "ContentFilteringSchedule",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "date",
@@ -2221,6 +2248,7 @@
       "go_name": "DHCPOption",
       "generated": true,
       "schema_resource": "DHCPOption",
+      "schema_source": "api/fields",
       "api_paths": [
         "dhcpoption"
       ],
@@ -2298,6 +2326,7 @@
       "go_name": "DNSRecord",
       "generated": true,
       "schema_resource": "DNSRecord",
+      "schema_source": "classes",
       "api_paths": [
         "static-dns"
       ],
@@ -2399,6 +2428,7 @@
       "go_name": "DNSRecordCloudTemplate",
       "generated": true,
       "schema_resource": "DNSRecordCloudTemplate",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "allow_overrides",
@@ -2449,6 +2479,7 @@
       "go_name": "Dashboard",
       "generated": true,
       "schema_resource": "Dashboard",
+      "schema_source": "api/fields",
       "api_paths": [
         "dashboard"
       ],
@@ -2526,6 +2557,7 @@
       "go_name": "DashboardModules",
       "generated": true,
       "schema_resource": "DashboardModules",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "config",
@@ -2558,6 +2590,7 @@
       "go_name": "Device",
       "generated": true,
       "schema_resource": "Device",
+      "schema_source": "api/fields",
       "api_paths": [
         "device"
       ],
@@ -3223,6 +3256,7 @@
       "go_name": "DeviceAlarmRelayConfig",
       "generated": true,
       "schema_resource": "DeviceAlarmRelayConfig",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "overheat_enabled",
@@ -3273,6 +3307,7 @@
       "go_name": "DeviceAudioInfo",
       "generated": true,
       "schema_resource": "DeviceAudioInfo",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "channel",
@@ -3293,6 +3328,7 @@
       "go_name": "DeviceConfigNetwork",
       "generated": true,
       "schema_resource": "DeviceConfigNetwork",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "bonding_enabled",
@@ -3349,6 +3385,7 @@
       "go_name": "DeviceCurrentApn",
       "generated": true,
       "schema_resource": "DeviceCurrentApn",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "apn",
@@ -3393,6 +3430,7 @@
       "go_name": "DeviceEtherLighting",
       "generated": true,
       "schema_resource": "DeviceEtherLighting",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "behavior",
@@ -3425,6 +3463,7 @@
       "go_name": "DeviceEthernetOverrides",
       "generated": true,
       "schema_resource": "DeviceEthernetOverrides",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "disabled",
@@ -3451,6 +3490,7 @@
       "go_name": "DeviceHdmiPorts",
       "generated": true,
       "schema_resource": "DeviceHdmiPorts",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "color_format",
@@ -3513,6 +3553,7 @@
       "go_name": "DeviceIPV6",
       "generated": true,
       "schema_resource": "DeviceIPV6",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "ip",
@@ -3539,6 +3580,7 @@
       "go_name": "DeviceIPv4",
       "generated": true,
       "schema_resource": "DeviceIPv4",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "ip",
@@ -3584,6 +3626,7 @@
       "go_name": "DeviceMbbOverrides",
       "generated": true,
       "schema_resource": "DeviceMbbOverrides",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "primary_slot",
@@ -3604,6 +3647,7 @@
       "go_name": "DeviceNutServer",
       "generated": true,
       "schema_resource": "DeviceNutServer",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "credential_required",
@@ -3648,6 +3692,7 @@
       "go_name": "DeviceOobPortConfig",
       "generated": true,
       "schema_resource": "DeviceOobPortConfig",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "enabled",
@@ -3680,6 +3725,7 @@
       "go_name": "DeviceOutletOverrides",
       "generated": true,
       "schema_resource": "DeviceOutletOverrides",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "cycle_enabled",
@@ -3712,6 +3758,7 @@
       "go_name": "DevicePortOverrides",
       "generated": true,
       "schema_resource": "DevicePortOverrides",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "aggregate_members",
@@ -4435,6 +4482,7 @@
       "go_name": "DevicePrecisionTimeProtocolConfig",
       "generated": true,
       "schema_resource": "DevicePrecisionTimeProtocolConfig",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "clock_mode",
@@ -4509,6 +4557,7 @@
       "go_name": "DeviceQOSMarking",
       "generated": true,
       "schema_resource": "DeviceQOSMarking",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "cos_code",
@@ -4541,6 +4590,7 @@
       "go_name": "DeviceQOSMatching",
       "generated": true,
       "schema_resource": "DeviceQOSMatching",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "cos_code",
@@ -4585,6 +4635,7 @@
       "go_name": "DeviceQOSPolicies",
       "generated": true,
       "schema_resource": "DeviceQOSPolicies",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "qos_marking",
@@ -4605,6 +4656,7 @@
       "go_name": "DeviceQOSProfile",
       "generated": true,
       "schema_resource": "DeviceQOSProfile",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "qos_policies",
@@ -4625,6 +4677,7 @@
       "go_name": "DeviceRadioIDentifiers",
       "generated": true,
       "schema_resource": "DeviceRadioIDentifiers",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "device_id",
@@ -4645,6 +4698,7 @@
       "go_name": "DeviceRadioTable",
       "generated": true,
       "schema_resource": "DeviceRadioTable",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "antenna_gain",
@@ -4761,6 +4815,7 @@
       "go_name": "DeviceRpsOverride",
       "generated": true,
       "schema_resource": "DeviceRpsOverride",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "power_management_mode",
@@ -4781,6 +4836,7 @@
       "go_name": "DeviceRpsPortTable",
       "generated": true,
       "schema_resource": "DeviceRpsPortTable",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "name",
@@ -4807,6 +4863,7 @@
       "go_name": "DeviceSim",
       "generated": true,
       "schema_resource": "DeviceSim",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "current_apn",
@@ -4875,6 +4932,7 @@
       "go_name": "DeviceSmaPortConfig",
       "generated": true,
       "schema_resource": "DeviceSmaPortConfig",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "clock_source",
@@ -4901,6 +4959,7 @@
       "go_name": "DeviceTag",
       "generated": true,
       "schema_resource": "DeviceTag",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "_id",
@@ -4939,6 +4998,7 @@
       "go_name": "DeviceVbmsOverride",
       "generated": true,
       "schema_resource": "DeviceVbmsOverride",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "epo_enabled",
@@ -4971,6 +5031,7 @@
       "go_name": "DeviceVideoInfo",
       "generated": true,
       "schema_resource": "DeviceVideoInfo",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "audio_enabled",
@@ -5063,6 +5124,7 @@
       "go_name": "DpiApp",
       "generated": true,
       "schema_resource": "DpiApp",
+      "schema_source": "api/fields",
       "api_paths": [
         "dpiapp"
       ],
@@ -5158,6 +5220,7 @@
       "go_name": "DpiGroup",
       "generated": true,
       "schema_resource": "DpiGroup",
+      "schema_source": "api/fields",
       "api_paths": [
         "dpigroup"
       ],
@@ -5223,6 +5286,7 @@
       "go_name": "DynamicDNS",
       "generated": true,
       "schema_resource": "DynamicDNS",
+      "schema_source": "api/fields",
       "api_paths": [
         "dynamicdns"
       ],
@@ -5318,6 +5382,7 @@
       "go_name": "FirewallGroup",
       "generated": true,
       "schema_resource": "FirewallGroup",
+      "schema_source": "api/fields",
       "api_paths": [
         "firewallgroup"
       ],
@@ -5407,6 +5472,7 @@
       "go_name": "FirewallPolicy",
       "generated": true,
       "schema_resource": "FirewallPolicy",
+      "schema_source": "classes",
       "api_paths": [
         "firewall-policies"
       ],
@@ -5616,6 +5682,7 @@
       "go_name": "FirewallPolicyCloudTemplate",
       "generated": true,
       "schema_resource": "FirewallPolicyCloudTemplate",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "allow_overrides",
@@ -5666,6 +5733,7 @@
       "go_name": "FirewallPolicyDestination",
       "generated": true,
       "schema_resource": "FirewallPolicyDestination",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "app_category_ids",
@@ -5794,6 +5862,7 @@
       "go_name": "FirewallPolicySchedule",
       "generated": true,
       "schema_resource": "FirewallPolicySchedule",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "date",
@@ -5850,6 +5919,7 @@
       "go_name": "FirewallPolicySource",
       "generated": true,
       "schema_resource": "FirewallPolicySource",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "client_macs",
@@ -6002,6 +6072,7 @@
       "go_name": "FirewallRule",
       "generated": true,
       "schema_resource": "FirewallRule",
+      "schema_source": "api/fields",
       "api_paths": [
         "firewallrule"
       ],
@@ -6248,6 +6319,7 @@
       "go_name": "FirewallZone",
       "generated": true,
       "schema_resource": "FirewallZone",
+      "schema_source": "classes",
       "api_paths": [
         "firewall/zone"
       ],
@@ -6331,6 +6403,7 @@
       "go_name": "FirewallZoneCloudTemplate",
       "generated": true,
       "schema_resource": "FirewallZoneCloudTemplate",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "allow_overrides",
@@ -6381,6 +6454,7 @@
       "go_name": "Hotspot2Conf",
       "generated": true,
       "schema_resource": "Hotspot2Conf",
+      "schema_source": "api/fields",
       "api_paths": [
         "hotspot2conf"
       ],
@@ -6728,6 +6802,7 @@
       "go_name": "Hotspot2ConfCapab",
       "generated": true,
       "schema_resource": "Hotspot2ConfCapab",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "port",
@@ -6754,6 +6829,7 @@
       "go_name": "Hotspot2ConfCellularNetworkList",
       "generated": true,
       "schema_resource": "Hotspot2ConfCellularNetworkList",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "mcc",
@@ -6780,6 +6856,7 @@
       "go_name": "Hotspot2ConfDescription",
       "generated": true,
       "schema_resource": "Hotspot2ConfDescription",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "language",
@@ -6800,6 +6877,7 @@
       "go_name": "Hotspot2ConfFriendlyName",
       "generated": true,
       "schema_resource": "Hotspot2ConfFriendlyName",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "language",
@@ -6820,6 +6898,7 @@
       "go_name": "Hotspot2ConfIcon",
       "generated": true,
       "schema_resource": "Hotspot2ConfIcon",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "name",
@@ -6834,6 +6913,7 @@
       "go_name": "Hotspot2ConfIcons",
       "generated": true,
       "schema_resource": "Hotspot2ConfIcons",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "data",
@@ -6890,6 +6970,7 @@
       "go_name": "Hotspot2ConfNaiRealmList",
       "generated": true,
       "schema_resource": "Hotspot2ConfNaiRealmList",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "auth_ids",
@@ -6934,6 +7015,7 @@
       "go_name": "Hotspot2ConfOsu",
       "generated": true,
       "schema_resource": "Hotspot2ConfOsu",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "description",
@@ -6996,6 +7078,7 @@
       "go_name": "Hotspot2ConfQOSMapDcsp",
       "generated": true,
       "schema_resource": "Hotspot2ConfQOSMapDcsp",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "high",
@@ -7016,6 +7099,7 @@
       "go_name": "Hotspot2ConfQOSMapExceptions",
       "generated": true,
       "schema_resource": "Hotspot2ConfQOSMapExceptions",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "dcsp",
@@ -7036,6 +7120,7 @@
       "go_name": "Hotspot2ConfRoamingConsortiumList",
       "generated": true,
       "schema_resource": "Hotspot2ConfRoamingConsortiumList",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "name",
@@ -7056,6 +7141,7 @@
       "go_name": "Hotspot2ConfVenueName",
       "generated": true,
       "schema_resource": "Hotspot2ConfVenueName",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "language",
@@ -7082,6 +7168,7 @@
       "go_name": "HotspotOp",
       "generated": true,
       "schema_resource": "HotspotOp",
+      "schema_source": "api/fields",
       "api_paths": [
         "hotspotop"
       ],
@@ -7147,6 +7234,7 @@
       "go_name": "HotspotPackage",
       "generated": true,
       "schema_resource": "HotspotPackage",
+      "schema_source": "api/fields",
       "api_paths": [
         "hotspotpackage"
       ],
@@ -7368,6 +7456,7 @@
       "go_name": "MediaFile",
       "generated": true,
       "schema_resource": "MediaFile",
+      "schema_source": "api/fields",
       "api_paths": [
         "mediafile"
       ],
@@ -7421,6 +7510,7 @@
       "go_name": "Nat",
       "generated": true,
       "schema_resource": "Nat",
+      "schema_source": "classes",
       "api_paths": [
         "nat"
       ],
@@ -7570,6 +7660,7 @@
       "go_name": "NatDestinationFilter",
       "generated": true,
       "schema_resource": "NatDestinationFilter",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "address",
@@ -7632,6 +7723,7 @@
       "go_name": "NatSourceFilter",
       "generated": true,
       "schema_resource": "NatSourceFilter",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "address",
@@ -7694,6 +7786,7 @@
       "go_name": "Network",
       "generated": true,
       "schema_resource": "Network",
+      "schema_source": "api/fields",
       "api_paths": [
         "networkconf"
       ],
@@ -9379,6 +9472,7 @@
       "go_name": "NetworkIGMPQuerierSwitches",
       "generated": true,
       "schema_resource": "NetworkIGMPQuerierSwitches",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "querier_address",
@@ -9399,6 +9493,7 @@
       "go_name": "NetworkMembersGroup",
       "generated": true,
       "schema_resource": "NetworkMembersGroup",
+      "schema_source": "classes",
       "api_paths": [
         "network-members-group",
         "network-members-groups"
@@ -9435,6 +9530,7 @@
       "go_name": "NetworkNATOutboundIPAddresses",
       "generated": true,
       "schema_resource": "NetworkNATOutboundIPAddresses",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "ip_address",
@@ -9467,6 +9563,7 @@
       "go_name": "NetworkWANDHCPOptions",
       "generated": true,
       "schema_resource": "NetworkWANDHCPOptions",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "optionNumber",
@@ -9487,6 +9584,7 @@
       "go_name": "NetworkWANDHCPv6Options",
       "generated": true,
       "schema_resource": "NetworkWANDHCPv6Options",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "optionNumber",
@@ -9507,6 +9605,7 @@
       "go_name": "NetworkWANProviderCapabilities",
       "generated": true,
       "schema_resource": "NetworkWANProviderCapabilities",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "download_kilobits_per_second",
@@ -9527,6 +9626,7 @@
       "go_name": "OSPFRouter",
       "generated": true,
       "schema_resource": "OSPFRouter",
+      "schema_source": "classes",
       "api_paths": [
         "ospf/router"
       ],
@@ -9646,6 +9746,7 @@
       "go_name": "OSPFRouterAreas",
       "generated": true,
       "schema_resource": "OSPFRouterAreas",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "area_id",
@@ -9678,6 +9779,7 @@
       "go_name": "OSPFRouterInterfaces",
       "generated": true,
       "schema_resource": "OSPFRouterInterfaces",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "authentication_type",
@@ -9740,6 +9842,7 @@
       "go_name": "OSPFRouterMd5AuthenticationKeys",
       "generated": true,
       "schema_resource": "OSPFRouterMd5AuthenticationKeys",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "id",
@@ -9760,6 +9863,7 @@
       "go_name": "PortForward",
       "generated": true,
       "schema_resource": "PortForward",
+      "schema_source": "api/fields",
       "api_paths": [
         "portforward"
       ],
@@ -9891,6 +9995,7 @@
       "go_name": "PortForwardDestinationIPs",
       "generated": true,
       "schema_resource": "PortForwardDestinationIPs",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "destination_ip",
@@ -9911,6 +10016,7 @@
       "go_name": "PortProfile",
       "generated": true,
       "schema_resource": "PortProfile",
+      "schema_source": "api/fields",
       "api_paths": [
         "portconf"
       ],
@@ -10264,6 +10370,7 @@
       "go_name": "PortProfileQOSMarking",
       "generated": true,
       "schema_resource": "PortProfileQOSMarking",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "cos_code",
@@ -10296,6 +10403,7 @@
       "go_name": "PortProfileQOSMatching",
       "generated": true,
       "schema_resource": "PortProfileQOSMatching",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "cos_code",
@@ -10340,6 +10448,7 @@
       "go_name": "PortProfileQOSPolicies",
       "generated": true,
       "schema_resource": "PortProfileQOSPolicies",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "qos_marking",
@@ -10360,6 +10469,7 @@
       "go_name": "PortProfileQOSProfile",
       "generated": true,
       "schema_resource": "PortProfileQOSProfile",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "qos_policies",
@@ -10485,6 +10595,7 @@
       "go_name": "RADIUSProfile",
       "generated": true,
       "schema_resource": "RADIUSProfile",
+      "schema_source": "api/fields",
       "api_paths": [
         "radiusprofile"
       ],
@@ -10634,6 +10745,7 @@
       "go_name": "RADIUSProfileAcctServers",
       "generated": true,
       "schema_resource": "RADIUSProfileAcctServers",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "ip",
@@ -10660,6 +10772,7 @@
       "go_name": "RADIUSProfileAuthServers",
       "generated": true,
       "schema_resource": "RADIUSProfileAuthServers",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "ip",
@@ -10686,6 +10799,7 @@
       "go_name": "RADIUSProfileCaCrts",
       "generated": true,
       "schema_resource": "RADIUSProfileCaCrts",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "x_ca_crt",
@@ -10706,6 +10820,7 @@
       "go_name": "Routing",
       "generated": true,
       "schema_resource": "Routing",
+      "schema_source": "api/fields",
       "api_paths": [
         "routing"
       ],
@@ -10813,6 +10928,7 @@
       "go_name": "ScheduleTask",
       "generated": true,
       "schema_resource": "ScheduleTask",
+      "schema_source": "api/fields",
       "api_paths": [
         "scheduletask"
       ],
@@ -10890,6 +11006,7 @@
       "go_name": "ScheduleTaskUpgradeTargets",
       "generated": true,
       "schema_resource": "ScheduleTaskUpgradeTargets",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "mac",
@@ -10929,6 +11046,7 @@
       "go_name": "Site",
       "generated": true,
       "schema_resource": "Site",
+      "schema_source": "overrides",
       "fields": [
         {
           "wire": "_id",
@@ -10955,6 +11073,7 @@
       "go_name": "SiteHealth",
       "generated": true,
       "schema_resource": "SiteHealth",
+      "schema_source": "overrides",
       "fields": [
         {
           "wire": "drops",
@@ -11239,6 +11358,7 @@
       "go_name": "SiteHealthGwSystemStats",
       "generated": true,
       "schema_resource": "SiteHealthGwSystemStats",
+      "schema_source": "overrides",
       "fields": [
         {
           "wire": "cpu",
@@ -11265,6 +11385,7 @@
       "go_name": "SpatialRecord",
       "generated": true,
       "schema_resource": "SpatialRecord",
+      "schema_source": "api/fields",
       "api_paths": [
         "spatialrecord"
       ],
@@ -11324,6 +11445,7 @@
       "go_name": "SpatialRecordDevices",
       "generated": true,
       "schema_resource": "SpatialRecordDevices",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "mac",
@@ -11344,6 +11466,7 @@
       "go_name": "SpatialRecordPosition",
       "generated": true,
       "schema_resource": "SpatialRecordPosition",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "x",
@@ -11370,6 +11493,7 @@
       "go_name": "TrafficRoute",
       "generated": true,
       "schema_resource": "TrafficRoute",
+      "schema_source": "classes",
       "api_paths": [
         "trafficroutes"
       ],
@@ -11507,6 +11631,7 @@
       "go_name": "TrafficRouteCloudTemplate",
       "generated": true,
       "schema_resource": "TrafficRouteCloudTemplate",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "allow_overrides",
@@ -11557,6 +11682,7 @@
       "go_name": "TrafficRouteDomains",
       "generated": true,
       "schema_resource": "TrafficRouteDomains",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "domain",
@@ -11583,6 +11709,7 @@
       "go_name": "TrafficRouteIPAddresses",
       "generated": true,
       "schema_resource": "TrafficRouteIPAddresses",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "ip_or_subnet",
@@ -11615,6 +11742,7 @@
       "go_name": "TrafficRouteIPRanges",
       "generated": true,
       "schema_resource": "TrafficRouteIPRanges",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "ip_start",
@@ -11641,6 +11769,7 @@
       "go_name": "TrafficRoutePortRanges",
       "generated": true,
       "schema_resource": "TrafficRoutePortRanges",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "port_start",
@@ -11661,6 +11790,7 @@
       "go_name": "TrafficRouteTargetDevices",
       "generated": true,
       "schema_resource": "TrafficRouteTargetDevices",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "client_mac",
@@ -11792,6 +11922,7 @@
       "go_name": "WLAN",
       "generated": true,
       "schema_resource": "WLAN",
+      "schema_source": "api/fields",
       "api_paths": [
         "wlanconf"
       ],
@@ -12457,6 +12588,7 @@
       "go_name": "WLANCapab",
       "generated": true,
       "schema_resource": "WLANCapab",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "port",
@@ -12483,6 +12615,7 @@
       "go_name": "WLANCellularNetworkList",
       "generated": true,
       "schema_resource": "WLANCellularNetworkList",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "country_code",
@@ -12515,6 +12648,7 @@
       "go_name": "WLANCustomServices",
       "generated": true,
       "schema_resource": "WLANCustomServices",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "address",
@@ -12535,6 +12669,7 @@
       "go_name": "WLANFriendlyName",
       "generated": true,
       "schema_resource": "WLANFriendlyName",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "language",
@@ -12555,6 +12690,7 @@
       "go_name": "WLANGroup",
       "generated": true,
       "schema_resource": "WLANGroup",
+      "schema_source": "api/fields",
       "api_paths": [
         "wlangroup"
       ],
@@ -12608,6 +12744,7 @@
       "go_name": "WLANHotspot2",
       "generated": true,
       "schema_resource": "WLANHotspot2",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "capab",
@@ -12772,6 +12909,7 @@
       "go_name": "WLANMdnsProxyCustom",
       "generated": true,
       "schema_resource": "WLANMdnsProxyCustom",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "ap_group_ids",
@@ -12828,6 +12966,7 @@
       "go_name": "WLANNaiRealmList",
       "generated": true,
       "schema_resource": "WLANNaiRealmList",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "auth_ids",
@@ -12872,6 +13011,7 @@
       "go_name": "WLANPredefinedServices",
       "generated": true,
       "schema_resource": "WLANPredefinedServices",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "code",
@@ -12886,6 +13026,7 @@
       "go_name": "WLANPrivatePresharedKeys",
       "generated": true,
       "schema_resource": "WLANPrivatePresharedKeys",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "networkconf_id",
@@ -12906,6 +13047,7 @@
       "go_name": "WLANRoamingConsortiumList",
       "generated": true,
       "schema_resource": "WLANRoamingConsortiumList",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "name",
@@ -12926,6 +13068,7 @@
       "go_name": "WLANSaePsk",
       "generated": true,
       "schema_resource": "WLANSaePsk",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "id",
@@ -12958,6 +13101,7 @@
       "go_name": "WLANScheduleWithDuration",
       "generated": true,
       "schema_resource": "WLANScheduleWithDuration",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "duration_minutes",
@@ -12996,6 +13140,7 @@
       "go_name": "WLANVenueName",
       "generated": true,
       "schema_resource": "WLANVenueName",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "language",
@@ -13022,6 +13167,7 @@
       "go_name": "WireGuardPeer",
       "generated": true,
       "schema_resource": "WireGuardPeer",
+      "schema_source": "classes",
       "fields": [
         {
           "wire": "_id",
@@ -13090,6 +13236,7 @@
       "go_name": "AutoSpeedtest",
       "generated": true,
       "schema_resource": "SettingAutoSpeedtest",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13125,6 +13272,7 @@
       "go_name": "Baresip",
       "generated": true,
       "schema_resource": "SettingBaresip",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13209,6 +13357,7 @@
       "go_name": "Broadcast",
       "generated": true,
       "schema_resource": "SettingBroadcast",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13256,6 +13405,7 @@
       "go_name": "Connectivity",
       "generated": true,
       "schema_resource": "SettingConnectivity",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13309,6 +13459,7 @@
       "go_name": "Country",
       "generated": true,
       "schema_resource": "SettingCountry",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13326,6 +13477,7 @@
       "go_name": "Dashboard",
       "generated": true,
       "schema_resource": "SettingDashboard",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13349,6 +13501,7 @@
       "go_name": "DeviceSupervision",
       "generated": true,
       "schema_resource": "SettingDeviceSupervision",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13384,6 +13537,7 @@
       "go_name": "Doh",
       "generated": true,
       "schema_resource": "SettingDoh",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13413,6 +13567,7 @@
       "go_name": "Dpi",
       "generated": true,
       "schema_resource": "SettingDpi",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13436,6 +13591,7 @@
       "go_name": "ElementAdopt",
       "generated": true,
       "schema_resource": "SettingElementAdopt",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13465,6 +13621,7 @@
       "go_name": "EtherLighting",
       "generated": true,
       "schema_resource": "SettingEtherLighting",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13488,6 +13645,7 @@
       "go_name": "GlobalAp",
       "generated": true,
       "schema_resource": "SettingGlobalAp",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13559,6 +13717,7 @@
       "go_name": "GlobalNat",
       "generated": true,
       "schema_resource": "SettingGlobalNat",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13598,6 +13757,7 @@
       "go_name": "GlobalSwitch",
       "generated": true,
       "schema_resource": "SettingGlobalSwitch",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -13699,6 +13859,7 @@
       "go_name": "GuestAccess",
       "generated": true,
       "schema_resource": "SettingGuestAccess",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14262,6 +14423,7 @@
       "go_name": "IgmpSnooping",
       "generated": true,
       "schema_resource": "SettingIgmpSnooping",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14363,6 +14525,7 @@
       "go_name": "Ips",
       "generated": true,
       "schema_resource": "SettingIps",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14428,6 +14591,7 @@
       "go_name": "IpsSuppression",
       "generated": true,
       "schema_resource": "SettingIpsSuppression",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14467,6 +14631,7 @@
       "go_name": "Lcm",
       "generated": true,
       "schema_resource": "SettingLcm",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14508,6 +14673,7 @@
       "go_name": "Locale",
       "generated": true,
       "schema_resource": "SettingLocale",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14525,6 +14691,7 @@
       "go_name": "Lte",
       "generated": true,
       "schema_resource": "SettingLte",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14542,6 +14709,7 @@
       "go_name": "MagicSiteToSiteVpn",
       "generated": true,
       "schema_resource": "SettingMagicSiteToSiteVpn",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14559,6 +14727,7 @@
       "go_name": "Mdns",
       "generated": true,
       "schema_resource": "SettingMdns",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14588,6 +14757,7 @@
       "go_name": "Mgmt",
       "generated": true,
       "schema_resource": "SettingMgmt",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14719,6 +14889,7 @@
       "go_name": "Netflow",
       "generated": true,
       "schema_resource": "SettingNetflow",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14796,6 +14967,7 @@
       "go_name": "NetworkOptimization",
       "generated": true,
       "schema_resource": "SettingNetworkOptimization",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14813,6 +14985,7 @@
       "go_name": "Ntp",
       "generated": true,
       "schema_resource": "SettingNtp",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14854,6 +15027,7 @@
       "go_name": "Porta",
       "generated": true,
       "schema_resource": "SettingPorta",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -14893,6 +15067,7 @@
       "go_name": "RadioAi",
       "generated": true,
       "schema_resource": "SettingRadioAi",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15012,6 +15187,7 @@
       "go_name": "Radius",
       "generated": true,
       "schema_resource": "SettingRadius",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15071,6 +15247,7 @@
       "go_name": "Rsyslogd",
       "generated": true,
       "schema_resource": "SettingRsyslogd",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15148,6 +15325,7 @@
       "go_name": "SettingDashboardWidgets",
       "generated": true,
       "schema_resource": "SettingDashboardWidgets",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "enabled",
@@ -15168,6 +15346,7 @@
       "go_name": "SettingDohCustomServers",
       "generated": true,
       "schema_resource": "SettingDohCustomServers",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "enabled",
@@ -15194,6 +15373,7 @@
       "go_name": "SettingEtherLightingNetworkOverrides",
       "generated": true,
       "schema_resource": "SettingEtherLightingNetworkOverrides",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "key",
@@ -15214,6 +15394,7 @@
       "go_name": "SettingEtherLightingSpeedOverrides",
       "generated": true,
       "schema_resource": "SettingEtherLightingSpeedOverrides",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "key",
@@ -15234,6 +15415,7 @@
       "go_name": "SettingGlobalSwitchAclL3Isolation",
       "generated": true,
       "schema_resource": "SettingGlobalSwitchAclL3Isolation",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "destination_networks",
@@ -15254,6 +15436,7 @@
       "go_name": "SettingIgmpSnoopingQuerierAddresses",
       "generated": true,
       "schema_resource": "SettingIgmpSnoopingQuerierAddresses",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "mac",
@@ -15286,6 +15469,7 @@
       "go_name": "SettingIpsHoneypot",
       "generated": true,
       "schema_resource": "SettingIpsHoneypot",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "ip_address",
@@ -15312,6 +15496,7 @@
       "go_name": "SettingIpsSuppressionAlerts",
       "generated": true,
       "schema_resource": "SettingIpsSuppressionAlerts",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "category",
@@ -15356,6 +15541,7 @@
       "go_name": "SettingIpsSuppressionTracking",
       "generated": true,
       "schema_resource": "SettingIpsSuppressionTracking",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "direction",
@@ -15382,6 +15568,7 @@
       "go_name": "SettingIpsSuppressionWhitelist",
       "generated": true,
       "schema_resource": "SettingIpsSuppressionWhitelist",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "direction",
@@ -15408,6 +15595,7 @@
       "go_name": "SettingMdnsCustomServices",
       "generated": true,
       "schema_resource": "SettingMdnsCustomServices",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "address",
@@ -15428,6 +15616,7 @@
       "go_name": "SettingMdnsPredefinedServices",
       "generated": true,
       "schema_resource": "SettingMdnsPredefinedServices",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "code",
@@ -15442,6 +15631,7 @@
       "go_name": "SettingMgmtSSHKeys",
       "generated": true,
       "schema_resource": "SettingMgmtSSHKeys",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "comment",
@@ -15486,6 +15676,7 @@
       "go_name": "SettingRadioAiChannelsBlacklist",
       "generated": true,
       "schema_resource": "SettingRadioAiChannelsBlacklist",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "channel",
@@ -15512,6 +15703,7 @@
       "go_name": "SettingRadioAiRadiosConfiguration",
       "generated": true,
       "schema_resource": "SettingRadioAiRadiosConfiguration",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "channel_width",
@@ -15538,6 +15730,7 @@
       "go_name": "SettingTestAndCommitPages",
       "generated": true,
       "schema_resource": "SettingTestAndCommitPages",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "internet",
@@ -15564,6 +15757,7 @@
       "go_name": "SettingUsgDNSVerification",
       "generated": true,
       "schema_resource": "SettingUsgDNSVerification",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "domain",
@@ -15596,6 +15790,7 @@
       "go_name": "SettingUsgGeoIPFiltering",
       "generated": true,
       "schema_resource": "SettingUsgGeoIPFiltering",
+      "schema_source": "api/fields",
       "fields": [
         {
           "wire": "action",
@@ -15628,6 +15823,7 @@
       "go_name": "Snmp",
       "generated": true,
       "schema_resource": "SettingSnmp",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15669,6 +15865,7 @@
       "go_name": "SslInspection",
       "generated": true,
       "schema_resource": "SettingSslInspection",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15686,6 +15883,7 @@
       "go_name": "SuperApplicationDegradation",
       "generated": true,
       "schema_resource": "SettingSuperApplicationDegradation",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15703,6 +15901,7 @@
       "go_name": "SuperCloudaccess",
       "generated": true,
       "schema_resource": "SettingSuperCloudaccess",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15756,6 +15955,7 @@
       "go_name": "SuperEvents",
       "generated": true,
       "schema_resource": "SettingSuperEvents",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15773,6 +15973,7 @@
       "go_name": "SuperFwupdate",
       "generated": true,
       "schema_resource": "SettingSuperFwupdate",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15802,6 +16003,7 @@
       "go_name": "SuperIdentity",
       "generated": true,
       "schema_resource": "SettingSuperIdentity",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15825,6 +16027,7 @@
       "go_name": "SuperMail",
       "generated": true,
       "schema_resource": "SettingSuperMail",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -15842,6 +16045,7 @@
       "go_name": "SuperMgmt",
       "generated": true,
       "schema_resource": "SettingSuperMgmt",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -16099,6 +16303,7 @@
       "go_name": "SuperSdn",
       "generated": true,
       "schema_resource": "SettingSuperSdn",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -16146,6 +16351,7 @@
       "go_name": "SuperSmtp",
       "generated": true,
       "schema_resource": "SettingSuperSmtp",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -16211,6 +16417,7 @@
       "go_name": "Teleport",
       "generated": true,
       "schema_resource": "SettingTeleport",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -16234,6 +16441,7 @@
       "go_name": "TestAndCommit",
       "generated": true,
       "schema_resource": "SettingTestAndCommit",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -16269,6 +16477,7 @@
       "go_name": "TrafficFlow",
       "generated": true,
       "schema_resource": "SettingTrafficFlow",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -16304,6 +16513,7 @@
       "go_name": "Usg",
       "generated": true,
       "schema_resource": "SettingUsg",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -16585,6 +16795,7 @@
       "go_name": "UsgGeo",
       "generated": true,
       "schema_resource": "SettingUsgGeo",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],
@@ -16602,6 +16813,7 @@
       "go_name": "Usw",
       "generated": true,
       "schema_resource": "SettingUsw",
+      "schema_source": "api/fields",
       "embeds": [
         "BaseSetting"
       ],

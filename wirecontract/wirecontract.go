@@ -70,11 +70,21 @@ type Provenance struct {
 // APIPaths are the collection segments the client addresses for the resource,
 // under api/s/<site>/rest|stat/ or v2/api/site/<site>/. Embeds names same-package
 // types whose fields are part of this object.
+//
+// SchemaSource says where a generated type's fields were read from, which is
+// what decides how far its definition can be trusted: "api/fields" for the
+// controller's own field definitions, "classes" for a v2 object read from the
+// controller's compiled classes (which state structure but no validation, so
+// such a type's enum spellings and ranges come only from measurement), and
+// "overrides" for the legacy site documents the controller ships no
+// definition for. A nested type has its resource's source. It is empty for a
+// hand-written type.
 type Type struct {
 	Package        string   `json:"package"`
 	GoName         string   `json:"go_name"`
 	Generated      bool     `json:"generated"`
 	SchemaResource string   `json:"schema_resource,omitempty"`
+	SchemaSource   string   `json:"schema_source,omitempty"`
 	APIPaths       []string `json:"api_paths,omitempty"`
 	Embeds         []string `json:"embeds,omitempty"`
 	Fields         []Field  `json:"fields"`

@@ -26,6 +26,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/BurntSushi/toml"
 	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 	"github.com/ubiquiti-community/go-unifi/internal/capturelock"
 	internalfields "github.com/ubiquiti-community/go-unifi/internal/fields"
@@ -62,6 +63,10 @@ func run() error {
 		Types:       map[string]wirecontract.Type{},
 		Constraints: map[string]json.RawMessage{},
 	}
+	sources, err := schemaSources(root)
+	if err != nil {
+		return err
+	}
 	// One place names the packages the artifact covers. Each contributes its
 	// types and its constraint table, the latter published as its own JSON so the
 	// rules consumers validate against are the bytes this SDK enforces.
@@ -72,7 +77,7 @@ func run() error {
 		if contract.Constraints[pkg], err = json.Marshal(table); err != nil {
 			return err
 		}
-		if err := addPackage(&contract, root, pkg); err != nil {
+		if err := addPackage(&contract, root, pkg, sources[pkg]); err != nil {
 			return fmt.Errorf("%s: %w", pkg, err)
 		}
 	}
@@ -106,14 +111,56 @@ func run() error {
 var segmentPattern = regexp.MustCompile(
 	`"(?:api/s/%s/(?:rest|stat)/|v2/api/site/%s/)([a-z0-9-]+(?:/[a-z0-9-]+)*)`)
 
+// Where a generated resource's definition comes from: the controller's field
+// definitions unless schemaSources says otherwise.
+const (
+	sourceAPIFields = "api/fields"
+	sourceClasses   = "classes"
+	sourceOverrides = "overrides"
+)
+
+// schemaSources returns, per package, the generated resources whose
+// definition does not come from the controller's field definitions. The
+// generator decides that from the same two places: a resource overrides/
+// fields.toml routes with v2_route is read from the controller's classes, and
+// a document under overrides/resources is a hand definition the controller
+// ships nothing for. Both are unifi-package resources; every settings
+// document is split from the controller's own Setting definition.
+func schemaSources(root string) (map[string]map[string]string, error) {
+	var overrides map[string]struct {
+		V2Route string `toml:"v2_route"`
+	}
+	if _, err := toml.DecodeFile(filepath.Join(root, "overrides", "fields.toml"), &overrides); err != nil {
+		return nil, err
+	}
+	unifiSources := map[string]string{}
+	for resource, o := range overrides {
+		if o.V2Route != "" {
+			unifiSources[resource] = sourceClasses
+		}
+	}
+	entries, err := os.ReadDir(filepath.Join(root, "overrides", "resources"))
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range entries {
+		if resource, ok := strings.CutSuffix(e.Name(), ".json"); ok {
+			unifiSources[resource] = sourceOverrides
+		}
+	}
+	return map[string]map[string]string{"unifi": unifiSources}, nil
+}
+
 // addPackage adds every exported struct in one package directory that carries a
-// json tag.
+// json tag. sources names the generated resources whose definition is not the
+// controller's field definitions; a type generated beside its resource has the
+// resource's source.
 //
 // Being tagged is what makes a type a wire object; being generated is neither
 // required nor sufficient. A hand-written type the generated code embeds is on
 // the wire just as much -- every settings document sends BaseSetting.key -- while
 // a generated struct with no tagged field sends nothing.
-func addPackage(contract *wirecontract.Contract, root, pkg string) error {
+func addPackage(contract *wirecontract.Contract, root, pkg string, sources map[string]string) error {
 	dir := filepath.Join(root, filepath.FromSlash(pkg))
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -150,6 +197,13 @@ func addPackage(contract *wirecontract.Contract, root, pkg string) error {
 			}
 			slices.Sort(declared[resource].APIPaths)
 			declared[resource].APIPaths = slices.Compact(declared[resource].APIPaths)
+			source := sources[declared[resource].GoName]
+			if source == "" {
+				source = sourceAPIFields
+			}
+			for i := range declared {
+				declared[i].SchemaSource = source
+			}
 		}
 		for _, declaredType := range declared {
 			contract.Types[pkg+"."+declaredType.GoName] = declaredType
