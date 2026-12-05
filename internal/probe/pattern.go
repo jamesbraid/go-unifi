@@ -200,3 +200,71 @@ func pickRune(ranges []rune, prefer string) rune {
 	}
 	return ranges[0]
 }
+
+// invalidStrings are the strings InvalidString offers, in order: none is a
+// word an enumeration lists, and punctuation and a space break most
+// constrained patterns.
+var invalidStrings = []string{"!!invalid!!", "not a valid value!"}
+
+// InvalidString returns a string the pattern refuses, for a probe that
+// checks whether the controller validates a field. It returns "" with the
+// reason when there is none: the pattern is empty or accepts every string
+// offered, or Go's engine cannot read it (Java lookaround).
+func InvalidString(pattern string) (string, string) {
+	if pattern == "" {
+		return "", "the field has no pattern, so every string is valid"
+	}
+	for _, v := range invalidStrings {
+		match, readable := Matches(pattern, v)
+		if !readable {
+			return "", "Go's engine cannot read the pattern"
+		}
+		if !match {
+			return v, ""
+		}
+	}
+	return "", "the pattern accepts every invalid string offered"
+}
+
+// invalidIntegerCeiling is how far InvalidInteger looks for an upper bound.
+const invalidIntegerCeiling = 1_000_000_000_000
+
+// InvalidInteger returns an integer the pattern refuses: -1 when the
+// pattern refuses negatives, else one past the largest value the pattern
+// accepts below invalidIntegerCeiling, found from valid, a value it
+// accepts. It returns the reason instead when the pattern bounds neither
+// side or Go's engine cannot read it.
+func InvalidInteger(pattern string, valid int64) (int64, string) {
+	if pattern == "" {
+		return 0, "the field has no pattern, so every integer is valid"
+	}
+	match, readable := Matches(pattern, "-1")
+	if !readable {
+		return 0, "Go's engine cannot read the pattern"
+	}
+	if !match {
+		return -1, ""
+	}
+	matches := func(n int64) bool {
+		m, _ := Matches(pattern, fmt.Sprint(n))
+		return m
+	}
+	if !matches(valid) {
+		return 0, fmt.Sprintf("the pattern refuses %d, the value it should accept", valid)
+	}
+	if matches(invalidIntegerCeiling) {
+		return 0, "the pattern bounds neither side"
+	}
+	// lo is accepted and hi refused, so some n in between is accepted with
+	// n+1 refused, whether or not the pattern's range is contiguous.
+	lo, hi := valid, int64(invalidIntegerCeiling)
+	for hi-lo > 1 {
+		mid := lo + (hi-lo)/2
+		if matches(mid) {
+			lo = mid
+		} else {
+			hi = mid
+		}
+	}
+	return hi, ""
+}

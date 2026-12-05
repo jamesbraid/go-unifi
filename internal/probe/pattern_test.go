@@ -74,3 +74,49 @@ func TestSampleRefusesWhatItCannotRead(t *testing.T) {
 		}
 	}
 }
+
+func TestInvalidString(t *testing.T) {
+	for pattern, want := range map[string]string{
+		"auto|manual":     "!!invalid!!",
+		ipv4Pattern:       "!!invalid!!",
+		`[^ ]+|^$`:        "not a valid value!",
+		"":                "",
+		`.*`:              "",
+		domain:            "", // lookaround Go cannot read
+		`[a-z !]+`:        "",
+		`[\d\w-]+|^$`:     "!!invalid!!",
+		"disabled|dhcpv6": "!!invalid!!",
+	} {
+		got, why := InvalidString(pattern)
+		if got != want || (got == "") == (why == "") {
+			t.Errorf("InvalidString(%q) = %q, %q; want %q", pattern, got, why, want)
+		}
+		if got != "" {
+			if m, _ := Matches(pattern, got); m {
+				t.Errorf("InvalidString(%q) = %q, which the pattern accepts", pattern, got)
+			}
+		}
+	}
+}
+
+func TestInvalidInteger(t *testing.T) {
+	const offset = `^0$|^-?([1-9]([0-9]{1,3})?|[1-7][0-9]{4}|[8][0-5][0-9]{3}|86[0-3][0-9]{2}|86400)$`
+	for _, tc := range []struct {
+		pattern string
+		valid   int64
+		want    int64
+		ok      bool
+	}{
+		{`[\d]+`, 1, -1, true},
+		{mtuPattern, 68, -1, true},
+		{"2|5|14|15", 2, -1, true},
+		{offset, 1, 86401, true},
+		{`-?[0-9]+`, 1, 0, false},
+		{"", 1, 0, false},
+	} {
+		got, why := InvalidInteger(tc.pattern, tc.valid)
+		if (why == "") != tc.ok || got != tc.want {
+			t.Errorf("InvalidInteger(%q, %d) = %d, %q; want %d", tc.pattern, tc.valid, got, why, tc.want)
+		}
+	}
+}

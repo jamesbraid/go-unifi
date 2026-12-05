@@ -98,6 +98,37 @@ type ReleaseBehavior struct {
 	// (SensitiveFieldsByCollection) a read returns exactly as written.
 	SecretInClear map[string][]string
 
+	// ControllerPopulates gives, per generated type and branch in
+	// Branches, the wire fields the controller fills in on its own when a
+	// network is created from that branch's minimal body: the defaults it
+	// chose for that kind of network. Storage is a weak signal, since a
+	// branch stores nearly every field; this says what the branch itself
+	// sets. A field is listed when two identical creates read it back with
+	// the same value that is not null, "", false, 0, [] or {}; fields the
+	// body sent, the branch key's fields, and values that differ between
+	// creates (ids, timestamps, generated keys) are never listed. An empty
+	// list means measured and nothing filled in.
+	ControllerPopulates map[string]map[string][]string
+
+	// FieldOutcomes gives, per generated type, branch and wire field, what
+	// the applicability sweep saw, so "stripped" can be told from "never
+	// measured": "stored", "stripped", "refused <status> <code> (sent
+	// <value>)" or "unmeasured: <reason>". A field missing for a branch was
+	// part of the branch's own body or key. A stored field has a second
+	// key, "<field> invalid", for a create with a value its pattern
+	// refuses: "refused ...", "stored", "accepted, not stored as sent" or
+	// "skipped: <reason>". A secret's refusal gives only the length of the
+	// value sent.
+	FieldOutcomes map[string]map[string]map[string]string
+
+	// ValidatedOn gives, per generated type and wire field, the branches
+	// that refused a value the field's pattern rules out, among those that
+	// stored a valid one: where the controller validates the field's value,
+	// a per-branch signal storage cannot give. An empty list means tried
+	// and accepted on every branch that stores the field; a field never
+	// tried (a boolean, no pattern) is absent.
+	ValidatedOn map[string]map[string][]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -391,8 +422,11 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"source.zone_id":                      {"source.matching_target=ANY", "source.matching_target=CLIENT", "source.matching_target=IID", "source.matching_target=IP", "source.matching_target=MAC", "source.matching_target=NETWORK", "source.matching_target=REGION", "source.matching_target=USER_IDENTITY", "source.matching_target=VPN_USER"},
 			},
 		},
-		ReadOnly:      map[string][]string{},
-		SecretInClear: map[string][]string{},
+		ReadOnly:            map[string][]string{},
+		SecretInClear:       map[string][]string{},
+		ControllerPopulates: map[string]map[string][]string{},
+		FieldOutcomes:       map[string]map[string]map[string]string{},
+		ValidatedOn:         map[string]map[string][]string{},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},
@@ -672,8 +706,11 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"source.zone_id":                      {"source.matching_target=ANY", "source.matching_target=CLIENT", "source.matching_target=IID", "source.matching_target=IP", "source.matching_target=MAC", "source.matching_target=NETWORK", "source.matching_target=REGION", "source.matching_target=USER_IDENTITY", "source.matching_target=VPN_USER"},
 			},
 		},
-		ReadOnly:      map[string][]string{},
-		SecretInClear: map[string][]string{},
+		ReadOnly:            map[string][]string{},
+		SecretInClear:       map[string][]string{},
+		ControllerPopulates: map[string]map[string][]string{},
+		FieldOutcomes:       map[string]map[string]map[string]string{},
+		ValidatedOn:         map[string]map[string][]string{},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},

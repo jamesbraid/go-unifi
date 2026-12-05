@@ -201,6 +201,37 @@ type ReleaseBehavior struct {
 	// (SensitiveFieldsByCollection) a read returns exactly as written.
 	SecretInClear map[string][]string
 
+	// ControllerPopulates gives, per generated type and branch in
+	// Branches, the wire fields the controller fills in on its own when a
+	// network is created from that branch's minimal body: the defaults it
+	// chose for that kind of network. Storage is a weak signal, since a
+	// branch stores nearly every field; this says what the branch itself
+	// sets. A field is listed when two identical creates read it back with
+	// the same value that is not null, "", false, 0, [] or {}; fields the
+	// body sent, the branch key's fields, and values that differ between
+	// creates (ids, timestamps, generated keys) are never listed. An empty
+	// list means measured and nothing filled in.
+	ControllerPopulates map[string]map[string][]string
+
+	// FieldOutcomes gives, per generated type, branch and wire field, what
+	// the applicability sweep saw, so "stripped" can be told from "never
+	// measured": "stored", "stripped", "refused <status> <code> (sent
+	// <value>)" or "unmeasured: <reason>". A field missing for a branch was
+	// part of the branch's own body or key. A stored field has a second
+	// key, "<field> invalid", for a create with a value its pattern
+	// refuses: "refused ...", "stored", "accepted, not stored as sent" or
+	// "skipped: <reason>". A secret's refusal gives only the length of the
+	// value sent.
+	FieldOutcomes map[string]map[string]map[string]string
+
+	// ValidatedOn gives, per generated type and wire field, the branches
+	// that refused a value the field's pattern rules out, among those that
+	// stored a valid one: where the controller validates the field's value,
+	// a per-branch signal storage cannot give. An empty list means tried
+	// and accepted on every branch that stores the field; a field never
+	// tried (a boolean, no pattern) is absent.
+	ValidatedOn map[string]map[string][]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -465,6 +496,29 @@ var BehaviorByRelease = []ReleaseBehavior{
 		writeListsByType(&b, "ReadOnly", readOnly)
 		writeListsByType(&b, "SecretInClear", inClear)
 
+		populates, outcomes, validated := map[string]map[string][]string{}, map[string]map[string]map[string]string{}, map[string]map[string][]string{}
+		for name, w := range r.Measured.Writes {
+			populates[name], outcomes[name], validated[name] = w.ControllerPopulates, w.FieldOutcomes, w.ValidatedOn
+		}
+		writeListMapsByType(&b, "ControllerPopulates", populates)
+		b.WriteString("\t\tFieldOutcomes: map[string]map[string]map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(outcomes)) {
+			if len(outcomes[name]) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, branch := range slices.Sorted(maps.Keys(outcomes[name])) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {\n", branch)
+				for _, key := range slices.Sorted(maps.Keys(outcomes[name][branch])) {
+					fmt.Fprintf(&b, "\t\t\t\t\t%q: %q,\n", key, outcomes[name][branch][key])
+				}
+				b.WriteString("\t\t\t\t},\n")
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+		writeListMapsByType(&b, "ValidatedOn", validated)
+
 		b.WriteString("\t\tNeverAssigned: map[string][]string{\n")
 		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
 			never := r.Measured.Writes[name].NeverAssigned
@@ -520,6 +574,24 @@ func BehaviorFor(version string) ReleaseBehavior {
 }
 `)
 	return format.Source(b.Bytes())
+}
+
+// writeListMapsByType renders one ReleaseBehavior field of type
+// map[string]map[string][]string, each list sorted. A type with nothing in
+// it is left out, but an empty list stays: it is a measurement.
+func writeListMapsByType(b *bytes.Buffer, field string, byType map[string]map[string][]string) {
+	fmt.Fprintf(b, "\t\t%s: map[string]map[string][]string{\n", field)
+	for _, name := range slices.Sorted(maps.Keys(byType)) {
+		if len(byType[name]) == 0 {
+			continue
+		}
+		fmt.Fprintf(b, "\t\t\t%q: {\n", name)
+		for _, key := range slices.Sorted(maps.Keys(byType[name])) {
+			fmt.Fprintf(b, "\t\t\t\t%q: {%s},\n", key, quotedList(slices.Sorted(slices.Values(byType[name][key]))))
+		}
+		b.WriteString("\t\t\t},\n")
+	}
+	b.WriteString("\t\t},\n")
 }
 
 // writeListsByType renders one ReleaseBehavior field of type

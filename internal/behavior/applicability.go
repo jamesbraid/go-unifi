@@ -1,9 +1,13 @@
 package behavior
 
 import (
+	"encoding/json"
 	"fmt"
 	"maps"
+	"reflect"
 	"slices"
+	"strings"
+	"unicode/utf8"
 )
 
 // FieldApplicability is what one candidate field did on one branch of an
@@ -36,6 +40,13 @@ type ApplicabilitySweep struct {
 	// Measured holds, per branch the probe measured (its base body was
 	// stored), the outcome of each candidate field.
 	Measured map[string]map[string]FieldApplicability
+	// Populates holds, per branch in Measured, the fields the controller
+	// filled in on the base body (see ControllerPopulated).
+	Populates map[string][]string
+	// Outcomes holds, per branch in Measured, each candidate field's
+	// outcome as WriteContract.FieldOutcomes spells it, including the
+	// fields the branch could not measure.
+	Outcomes map[string]map[string]string
 }
 
 // sweepFields is the set of fields the sweep measured on every branch it
@@ -211,10 +222,69 @@ func MergeApplicability(w WriteContract, s ApplicabilitySweep) WriteContract {
 	}
 	w.ReadOnly = fold(w.ReadOnly, func(a FieldApplicability) *bool { return a.ReadOnly })
 	w.SecretInClear = fold(w.SecretInClear, func(a FieldApplicability) *bool { return a.InClear })
+
+	// The per-branch facts need no agreement between probes: each branch
+	// has one owner, which replaces its entries outright.
+	populates := map[string][]string{}
+	outcomes := map[string]map[string]string{}
+	for _, b := range other {
+		if list, ok := w.ControllerPopulates[b]; ok {
+			populates[b] = list
+		}
+		if o, ok := w.FieldOutcomes[b]; ok {
+			outcomes[b] = o
+		}
+	}
+	for _, b := range measured {
+		populates[b] = slices.Sorted(slices.Values(s.Populates[b]))
+		if populates[b] == nil {
+			populates[b] = []string{}
+		}
+		if len(s.Outcomes[b]) > 0 {
+			outcomes[b] = maps.Clone(s.Outcomes[b])
+		}
+	}
+	w.ControllerPopulates = populates
+	if len(populates) == 0 {
+		w.ControllerPopulates = nil
+	}
+	w.FieldOutcomes = outcomes
+	if len(outcomes) == 0 {
+		w.FieldOutcomes = nil
+	}
+	w.ValidatedOn = validatedOn(outcomes)
 	return w
 }
 
-// ApplicabilityDrift lists how re-recording s would change w's four
+// validatedOn derives ValidatedOn from FieldOutcomes: per field with an
+// invalid-value try that measured something on some branch, the branches
+// that refused it.
+func validatedOn(outcomes map[string]map[string]string) map[string][]string {
+	out := map[string][]string{}
+	for b, byKey := range outcomes {
+		for key, outcome := range byKey {
+			field, ok := strings.CutSuffix(key, InvalidSuffix)
+			if !ok || strings.HasPrefix(outcome, outcomeSkippedPrefix) {
+				continue
+			}
+			if out[field] == nil {
+				out[field] = []string{}
+			}
+			if strings.HasPrefix(outcome, outcomeRefusedPrefix) {
+				out[field] = append(out[field], b)
+			}
+		}
+	}
+	for f := range out {
+		slices.Sort(out[f])
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
+// ApplicabilityDrift lists how re-recording s would change w's
 // applicability fields, one line per difference, empty when w already says
 // what s measured.
 func ApplicabilityDrift(w WriteContract, s ApplicabilitySweep) []string {
@@ -248,5 +318,168 @@ func ApplicabilityDrift(w WriteContract, s ApplicabilitySweep) []string {
 	if !slices.Equal(w.SecretInClear, merged.SecretInClear) {
 		out = append(out, fmt.Sprintf("secret_in_clear: recorded %q, measured %q", w.SecretInClear, merged.SecretInClear))
 	}
+	for _, f := range unionKeys(w.ValidatedOn, merged.ValidatedOn) {
+		was, wasOK := w.ValidatedOn[f]
+		now, nowOK := merged.ValidatedOn[f]
+		switch {
+		case wasOK && !nowOK:
+			out = append(out, fmt.Sprintf("validated_on %s: recorded %q, now untried", f, was))
+		case !wasOK && nowOK:
+			out = append(out, fmt.Sprintf("validated_on %s: unrecorded, measured %q", f, now))
+		case !slices.Equal(was, now):
+			out = append(out, fmt.Sprintf("validated_on %s: recorded %q, measured %q", f, was, now))
+		}
+	}
+	for _, b := range unionKeys(w.ControllerPopulates, merged.ControllerPopulates) {
+		was, wasOK := w.ControllerPopulates[b]
+		now, nowOK := merged.ControllerPopulates[b]
+		switch {
+		case wasOK && !nowOK:
+			out = append(out, fmt.Sprintf("controller_populates %s: recorded %q, now unmeasured", b, was))
+		case !wasOK && nowOK:
+			out = append(out, fmt.Sprintf("controller_populates %s: unrecorded, measured %q", b, now))
+		case !slices.Equal(was, now):
+			out = append(out, fmt.Sprintf("controller_populates %s: recorded %q, measured %q", b, was, now))
+		}
+	}
+	for _, b := range unionKeys(w.FieldOutcomes, merged.FieldOutcomes) {
+		was, wasOK := w.FieldOutcomes[b]
+		now, nowOK := merged.FieldOutcomes[b]
+		// A whole branch appearing or going is one line, not one per field.
+		switch {
+		case wasOK && !nowOK:
+			out = append(out, fmt.Sprintf("field_outcomes %s: recorded %d fields, now unmeasured", b, len(was)))
+			continue
+		case !wasOK && nowOK:
+			out = append(out, fmt.Sprintf("field_outcomes %s: unrecorded, measured %d fields", b, len(now)))
+			continue
+		}
+		for _, f := range unionKeys(was, now) {
+			before, beforeOK := was[f]
+			after, afterOK := now[f]
+			switch {
+			case beforeOK && !afterOK:
+				out = append(out, fmt.Sprintf("field_outcomes %s %s: recorded %q, now not a candidate", b, f, before))
+			case !beforeOK && afterOK:
+				out = append(out, fmt.Sprintf("field_outcomes %s %s: unrecorded, measured %q", b, f, after))
+			case before != after:
+				out = append(out, fmt.Sprintf("field_outcomes %s %s: recorded %q, measured %q", b, f, before, after))
+			}
+		}
+	}
 	return out
+}
+
+// unionKeys returns the keys of a and b, sorted.
+func unionKeys[V any](a, b map[string]V) []string {
+	keys := map[string]bool{}
+	for k := range a {
+		keys[k] = true
+	}
+	for k := range b {
+		keys[k] = true
+	}
+	return slices.Sorted(maps.Keys(keys))
+}
+
+// The outcomes FieldOutcomes records for a field that was not refused.
+const (
+	OutcomeStored   = "stored"
+	OutcomeStripped = "stripped"
+	// OutcomeNotAsSent is an invalid value the controller accepted and
+	// read back as something else.
+	OutcomeNotAsSent = "accepted, not stored as sent"
+)
+
+// InvalidSuffix turns a field name into its FieldOutcomes key for the try
+// of an invalid value ("vlan" + InvalidSuffix).
+const InvalidSuffix = " invalid"
+
+const (
+	outcomeRefusedPrefix = "refused "
+	outcomeSkippedPrefix = "skipped: "
+)
+
+// OutcomeSkipped spells why no invalid value was tried on a branch, or why
+// the try measured nothing.
+func OutcomeSkipped(reason string) string { return outcomeSkippedPrefix + reason }
+
+// outcomeValueLimit is how many characters of a refused value an outcome
+// quotes before cutting it short.
+const outcomeValueLimit = 64
+
+// OutcomeRefused spells a refusal for FieldOutcomes: the status and the
+// controller's code, then the value sent as JSON, cut short past
+// outcomeValueLimit characters. For a secret only the value's length is
+// given, so a recorded artifact never carries a credential.
+func OutcomeRefused(status int, code string, sent any, secret bool) string {
+	head := fmt.Sprintf("%s%d", outcomeRefusedPrefix, status)
+	if code != "" {
+		head += " " + code
+	}
+	text := fmt.Sprint(sent)
+	if raw, err := json.Marshal(sent); err == nil {
+		text = string(raw)
+	}
+	if s, ok := sent.(string); ok && secret {
+		text = s
+	}
+	n := utf8.RuneCountInString(text)
+	if secret {
+		return fmt.Sprintf("%s (sent a %d-character value)", head, n)
+	}
+	if n > outcomeValueLimit {
+		text = string([]rune(text)[:outcomeValueLimit]) + "..."
+	}
+	return fmt.Sprintf("%s (sent %s)", head, text)
+}
+
+// OutcomeUnmeasured spells why a candidate measured nothing on a branch.
+func OutcomeUnmeasured(reason string) string { return "unmeasured: " + reason }
+
+// ControllerPopulated lists, sorted, the fields the controller filled in on
+// a fresh document: present in both reads of two identical creates with
+// the same non-blank value, and not among sent (the base body and the
+// branch key). A field the two reads disagree on is volatile, a value the
+// controller generates per document, and is left out.
+func ControllerPopulated(reads [2]map[string]any, sent map[string]bool) []string {
+	out := []string{}
+	for f, v := range reads[0] {
+		if sent[f] || envelopeKeys[f] || isBlank(v) {
+			continue
+		}
+		if again, ok := reads[1][f]; !ok || !reflect.DeepEqual(v, again) {
+			continue
+		}
+		out = append(out, f)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// envelopeKeys are the document envelope every networkconf object carries:
+// its id, its site, and the controller's hidden and no-edit flags. The
+// controller fills them in on every branch, so they say nothing about what
+// a kind of network is given.
+var envelopeKeys = map[string]bool{
+	"_id": true, "site_id": true,
+	"attr_hidden": true, "attr_hidden_id": true, "attr_no_delete": true, "attr_no_edit": true,
+}
+
+// isBlank reports whether a decoded JSON value carries nothing: null, "",
+// false, zero, an empty list or an empty object.
+func isBlank(v any) bool {
+	switch x := v.(type) {
+	case nil:
+		return true
+	case json.Number:
+		f, err := x.Float64()
+		return err == nil && f == 0
+	}
+	rv := reflect.ValueOf(v)
+	switch rv.Kind() {
+	case reflect.Slice, reflect.Map:
+		return rv.Len() == 0
+	}
+	return rv.IsZero()
 }

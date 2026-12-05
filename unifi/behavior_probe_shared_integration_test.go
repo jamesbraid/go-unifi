@@ -501,6 +501,8 @@ func withoutFactFields(w behavior.WriteContract) behavior.WriteContract {
 	w.AppliesWhen = nil
 	w.ReadOnly = nil
 	w.SecretInClear = nil
+	w.ControllerPopulates = nil
+	w.FieldOutcomes = nil
 	return w
 }
 
@@ -525,5 +527,7 @@ func putWrite(a *behavior.Artifact, resource string, contract behavior.WriteCont
 	contract.AppliesWhen = old.AppliesWhen
 	contract.ReadOnly = old.ReadOnly
 	contract.SecretInClear = old.SecretInClear
+	contract.ControllerPopulates = old.ControllerPopulates
+	contract.FieldOutcomes = old.FieldOutcomes
 	a.Writes[resource] = contract
 }

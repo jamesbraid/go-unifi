@@ -111,8 +111,12 @@ publishes no list.
 
 `branches` and `applies_when` say which fields each branch of an object
 stores. `read_only` lists fields a write leaves alone, and
-`secret_in_clear` lists secrets a read returns as written. For
-`networkconf` all four are measured by the applicability sweeps
+`secret_in_clear` lists secrets a read returns as written.
+`controller_populates` lists, per branch, the fields the controller fills
+in itself on a fresh object, and `validated_on` the branches that refuse a
+value a field's pattern rules out. `field_outcomes` is the per-branch,
+per-field record the others are drawn from. For `networkconf` all of them
+are measured by the applicability sweeps
 (`unifi/network_applicability_integration_test.go`). For v2 polymorphic
 types, `branches` and `applies_when` are declared by the classes'
 `@JsonSubTypes`.

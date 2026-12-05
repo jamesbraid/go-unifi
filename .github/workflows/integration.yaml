@@ -113,15 +113,20 @@ jobs:
       # 2.3-2.9x slower and ran out of time, so [N-Z] is split in two and
       # every limit is to be re-derived from the next measuring run.
       #
-      # unifi_skip is the leg's -skip pattern. The three
-      # TestIntegrationApplicability* sweeps take about 70m together, more
-      # than any shard has room for, so every other leg skips them and they
-      # run on legs of their own: on network, which records the floor, and on
-      # uos-seeded, which records the current release. uos records into the
-      # same floor artifact as network, so it has no applicability leg. Their
-      # limits follow the rules above. unifi_timeout is 105m, 1.5x the 70m,
-      # and clears the longest sweep's 36m UniFi OS boot and 60m of work plus
-      # the 5m margin, 101m. job_minutes is 105 + 15.
+      # unifi_skip is the leg's -skip pattern. The
+      # TestIntegrationApplicability* sweeps are more than any shard has room
+      # for, so every other leg skips them and they run on legs of their own:
+      # on network, which records the floor, and on uos-seeded, which records
+      # the current release. uos records into the same floor artifact as
+      # network, so it has no applicability legs. Their limits follow the
+      # rules above. The ten branches took about 70m together before each
+      # stored field also got an invalid-value create, which is up to twice
+      # the work, so about 140m now: estimated, not yet measured. So each
+      # harness splits the six sweeps over two legs of five branches, about
+      # 70m each. unifi_timeout is 105m, 1.5x the 70m, and clears the
+      # longest sweep's 36m UniFi OS boot and 60m of work plus the 5m
+      # margin, 101m. job_minutes is 105 + 15. Re-derive both from the next
+      # measuring run.
       matrix:
         include:
           - name: UniFi Network
@@ -133,11 +138,20 @@ jobs:
             unifi_timeout: 150m
             with_other: true
             job_minutes: 180
-          - name: UniFi Network (applicability)
+          - name: UniFi Network (applicability 1/2)
             runner: ubuntu-24.04
             harness: network
-            shard: applicability
-            unifi_run: ^TestIntegrationApplicability
+            shard: applicability-1
+            unifi_run: ^TestIntegrationApplicabilityNetwork(WireGuardClient|WireGuardServer|SiteVPN)$
+            unifi_skip: ''
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
+          - name: UniFi Network (applicability 2/2)
+            runner: ubuntu-24.04
+            harness: network
+            shard: applicability-2
+            unifi_run: ^TestIntegrationApplicabilityNetwork(LAN|VLANOnlyAndWAN|OpenVPN)$
             unifi_skip: ''
             unifi_timeout: 105m
             with_other: false
@@ -196,11 +210,20 @@ jobs:
             unifi_timeout: 110m
             with_other: false
             job_minutes: 125
-          - name: UniFi OS Server (seeded applicability)
+          - name: UniFi OS Server (seeded applicability 1/2)
             runner: ubuntu-24.04
             harness: uos-seeded
-            shard: applicability
-            unifi_run: ^TestIntegrationApplicability
+            shard: applicability-1
+            unifi_run: ^TestIntegrationApplicabilityNetwork(WireGuardClient|WireGuardServer|SiteVPN)$
+            unifi_skip: ''
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
+          - name: UniFi OS Server (seeded applicability 2/2)
+            runner: ubuntu-24.04
+            harness: uos-seeded
+            shard: applicability-2
+            unifi_run: ^TestIntegrationApplicabilityNetwork(LAN|VLANOnlyAndWAN|OpenVPN)$
             unifi_skip: ''
             unifi_timeout: 105m
             with_other: false
@@ -306,7 +329,7 @@ jobs:
           : > "$log"
           # A dispatch that names its own pattern (a record run) runs it whole
           # on the first shard, since go test -run cannot intersect it with the
-          # shard's; the other shards, the applicability leg included, have
+          # shard's; the other shards, the applicability legs included, have
           # nothing to do and say so. The first shard drops its -skip too, so
           # a pattern naming an applicability sweep still runs it, once per
           # harness, uos included.

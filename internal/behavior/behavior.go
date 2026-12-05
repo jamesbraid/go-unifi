@@ -326,6 +326,47 @@ type WriteContract struct {
 	// measured. A secret missing here was masked, rewritten or not stored
 	// somewhere, or was never measured.
 	SecretInClear []string `json:"secret_in_clear,omitempty"`
+
+	// ControllerPopulates: per branch in Branches, the wire fields a fresh
+	// network created from the branch's base body comes back holding,
+	// though the create did not send them. These are the defaults the
+	// controller chose for that kind of network, which tells branches
+	// apart where AppliesWhen does not: the controller stores nearly every
+	// field on every branch, but fills in only some on its own.
+	//
+	// A field is listed when two identical creates both read it back with
+	// the same value and that value is not blank (null, "", false, 0, an
+	// empty list or an empty object). The base body's fields and the
+	// branch key's fields are never listed, nor is a field that differs
+	// between the two creates (an id, a timestamp, a generated key). An
+	// empty list means the branch was measured and nothing was filled in.
+	ControllerPopulates map[string][]string `json:"controller_populates,omitempty"`
+
+	// FieldOutcomes: per branch in Branches, what each candidate field did
+	// there, the full record AppliesWhen and ValidatedOn are drawn from. An
+	// outcome is "stored", "stripped" (accepted and dropped), "refused
+	// <status> <code> (sent <value>)", or "unmeasured: <reason>". A field
+	// with no entry on a branch was not a candidate there: it is in the
+	// branch's base body or key.
+	//
+	// A field the branch stored also has a "<field> invalid" entry, for the
+	// create that wrote it a value its validation pattern refuses, of the
+	// same JSON type: "refused ...", "stored" (kept as sent), "accepted,
+	// not stored as sent", or "skipped: <reason>" when no such value exists
+	// (a boolean, a field with no pattern) or the try measured nothing. A
+	// secret's refusal gives the length of the value sent, never the value.
+	FieldOutcomes map[string]map[string]string `json:"field_outcomes,omitempty"`
+
+	// ValidatedOn: per wire field, the branches in Branches that refused a
+	// value the field's pattern rules out, among those that stored a valid
+	// one. It marks where the controller checks the field's value, which
+	// storage does not show: a branch can keep a field it never validates.
+	// A field is present when an invalid value was tried on some branch
+	// (see FieldOutcomes), so an empty list means tried and accepted
+	// everywhere; a field never tried is absent. A branch where the try
+	// was skipped is not listed. Derived from FieldOutcomes when a sweep is
+	// merged, never recorded on its own.
+	ValidatedOn map[string][]string `json:"validated_on,omitempty"`
 }
 
 // EnumVocabulary is what one enum-typed field was measured to take.
@@ -464,6 +505,12 @@ func Write(root string, a Artifact) error {
 		}
 		sort.Strings(w.ReadOnly)
 		sort.Strings(w.SecretInClear)
+		for k := range w.ControllerPopulates {
+			sort.Strings(w.ControllerPopulates[k])
+		}
+		for k := range w.ValidatedOn {
+			sort.Strings(w.ValidatedOn[k])
+		}
 	}
 	for _, w := range a.UOSWrites {
 		sort.Strings(w.RequiredOnCreate)
