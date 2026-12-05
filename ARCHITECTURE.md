@@ -82,6 +82,53 @@ does not follow the usual shape is corrected by re-measuring it, not by
 hand-editing the generated file. See `overrides/README.md` and
 COMPATIBILITY.md for the retention policy.
 
+## Facts from the classes and from probes
+
+### v2 definitions
+
+The v2 objects come from the controller's compiled classes. Obfuscation
+renamed the classes but kept the annotations Spring and Jackson read. A
+route annotation names the endpoint, the method's `@RequestBody` parameter
+and return type name the DTO classes, and the Jackson annotations on those
+classes give the wire names. A polymorphic type's `@JsonSubTypes` gives its
+branches and the fields each branch carries. `overrides/resources/` keeps
+only `Site` and `SiteHealth`, which have neither a field definition nor a
+route.
+
+### Enum spellings and validators
+
+A class names an enum's constants but not how the wire spells them, so a v2
+enum field publishes a validator only once its spellings are measured. The
+enum probes (`unifi/v2_enum_spelling_integration_test.go`) first send a
+value the controller cannot read. Its refusal lists the enum's constants,
+and the probe writes each constant in each candidate spelling. The
+published fact is the value the controller then stored and read back. A
+request built from the controller's own refusal in the same run is a
+measurement, not a guess. A field with any constant left unmeasured
+publishes no list.
+
+### Applicability
+
+`branches` and `applies_when` say which fields each branch of an object
+stores. `read_only` lists fields a write leaves alone, and
+`secret_in_clear` lists secrets a read returns as written. For
+`networkconf` all four are measured by the applicability sweeps
+(`unifi/network_applicability_integration_test.go`). For v2 polymorphic
+types, `branches` and `applies_when` are declared by the classes'
+`@JsonSubTypes`.
+
+### Test contexts
+
+A test's context holds the boot budget plus the test's own work.
+`MutatingHarness` and `PrivateMutatingHarness` take only the work and add
+the boot themselves. A test that boots a controller directly builds its
+context as `StandaloneBoot`, `UOSBoot` or `HarnessBoot()` plus its work.
+`UOSBoot` comes from the health windows of the pinned UniFi OS images, so
+an image bump moves it. `TestHarnessContextsHoldTheirBoots` checks every
+context, and `TestBinaryTimeoutsHoldTheirTests` checks that each package's
+`-timeout` in the integration workflow holds its longest test plus 5
+minutes.
+
 ## CI model
 
 One set of workflows serves both forges. A `.forgejo/workflows` directory
