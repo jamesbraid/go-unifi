@@ -16,6 +16,9 @@ type releaseBehavior struct {
 	Release  string
 	Artifact string
 	Measured behavior.Artifact
+	// Declared is the branches the release's classes declare for its
+	// polymorphic v2 objects, published beside the measured ones.
+	Declared map[string]declaredApplicability
 }
 
 // loadReleaseBehaviors reads the floor's artifact and the captured release's,
@@ -167,9 +170,13 @@ type ReleaseBehavior struct {
 	// only what every release round-trips; this is each release's own.
 	FieldEnums map[string]map[string]EnumVocabulary
 
-	// Branches lists, per generated type, the branches whose applicability
-	// was measured, keyed as RequiredOnCreateWhen is
+	// Branches lists, per generated type, the branches AppliesWhen speaks
+	// for, keyed as RequiredOnCreateWhen is
 	// ("purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual").
+	// A v1 type's come from a measured sweep. A polymorphic v2 type's come
+	// from its classes, one key per subtype with the discriminator's dotted
+	// path ("type=WIRED", "source.matching_target=IP"); a type with two
+	// discriminators has keys for both, and an object matches one of each.
 	Branches map[string][]string
 
 	// AppliesWhen gives, per generated type and wire field, the branches in
@@ -179,6 +186,11 @@ type ReleaseBehavior struct {
 	// or refuses the field is not listed for it. Branch keys can overlap
 	// (a dynamic-routing site-to-site network matches the plain IPsec key
 	// too), so read the most specific key an object matches.
+	//
+	// For a v2 type the lists say which subtypes declare the field, and a
+	// list only names keys of the discriminator above the field. A field
+	// outside every polymorphic object, and the discriminator itself, are
+	// absent: no branch governs them.
 	AppliesWhen map[string]map[string][]string
 
 	// ReadOnly lists, per generated type, fields a branch stores but that
@@ -431,24 +443,27 @@ var BehaviorByRelease = []ReleaseBehavior{
 		}
 		b.WriteString("\t\t},\n")
 
-		writeListsByType(&b, "Branches", r.Measured.Writes, func(w behavior.WriteContract) []string { return w.Branches })
-
+		branches, applies, err := releaseApplicability(r)
+		if err != nil {
+			return nil, err
+		}
+		writeListsByType(&b, "Branches", branches)
 		b.WriteString("\t\tAppliesWhen: map[string]map[string][]string{\n")
-		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
-			applies := r.Measured.Writes[name].AppliesWhen
-			if len(applies) == 0 {
-				continue
-			}
+		for _, name := range slices.Sorted(maps.Keys(applies)) {
 			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
-			for _, field := range slices.Sorted(maps.Keys(applies)) {
-				fmt.Fprintf(&b, "\t\t\t\t%q: {%s},\n", field, quotedList(slices.Sorted(slices.Values(applies[field]))))
+			for _, field := range slices.Sorted(maps.Keys(applies[name])) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {%s},\n", field, quotedList(slices.Sorted(slices.Values(applies[name][field]))))
 			}
 			b.WriteString("\t\t\t},\n")
 		}
 		b.WriteString("\t\t},\n")
 
-		writeListsByType(&b, "ReadOnly", r.Measured.Writes, func(w behavior.WriteContract) []string { return w.ReadOnly })
-		writeListsByType(&b, "SecretInClear", r.Measured.Writes, func(w behavior.WriteContract) []string { return w.SecretInClear })
+		readOnly, inClear := map[string][]string{}, map[string][]string{}
+		for name, w := range r.Measured.Writes {
+			readOnly[name], inClear[name] = w.ReadOnly, w.SecretInClear
+		}
+		writeListsByType(&b, "ReadOnly", readOnly)
+		writeListsByType(&b, "SecretInClear", inClear)
 
 		b.WriteString("\t\tNeverAssigned: map[string][]string{\n")
 		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
@@ -508,18 +523,15 @@ func BehaviorFor(version string) ReleaseBehavior {
 }
 
 // writeListsByType renders one ReleaseBehavior field of type
-// map[string][]string: per generated type, the sorted list pick returns,
-// leaving out a type with nothing in it.
-func writeListsByType(b *bytes.Buffer, field string, writes map[string]behavior.WriteContract,
-	pick func(behavior.WriteContract) []string,
-) {
+// map[string][]string, each list sorted, leaving out a type with nothing in
+// it.
+func writeListsByType(b *bytes.Buffer, field string, byType map[string][]string) {
 	fmt.Fprintf(b, "\t\t%s: map[string][]string{\n", field)
-	for _, name := range slices.Sorted(maps.Keys(writes)) {
-		list := pick(writes[name])
-		if len(list) == 0 {
+	for _, name := range slices.Sorted(maps.Keys(byType)) {
+		if len(byType[name]) == 0 {
 			continue
 		}
-		fmt.Fprintf(b, "\t\t\t%q: {%s},\n", name, quotedList(slices.Sorted(slices.Values(list))))
+		fmt.Fprintf(b, "\t\t\t%q: {%s},\n", name, quotedList(slices.Sorted(slices.Values(byType[name]))))
 	}
 	b.WriteString("\t\t},\n")
 }

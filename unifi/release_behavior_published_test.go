@@ -262,3 +262,20 @@ func TestPublishedDynamicRoutingLocalIPVerdicts(t *testing.T) {
 		}
 	}
 }
+
+// TestPublishedDeclaredBranchesArePerRelease pins the class-declared
+// branches to each release's own classes: 11.0.104's ClientInfo declares a
+// Matter/Thread subtype 10.6.109's does not, and a consumer of the floor
+// must not be told such clients exist there.
+func TestPublishedDeclaredBranchesArePerRelease(t *testing.T) {
+	floor, current := BehaviorFor("10.6.109"), BehaviorFor("11.0.104")
+	if got, want := floor.Branches["ClientInfo"], []string{"type=VPN", "type=WIRED", "type=WIRELESS"}; !slices.Equal(got, want) {
+		t.Errorf("10.6.109 ClientInfo branches = %v, want %v", got, want)
+	}
+	if !slices.Contains(current.Branches["ClientInfo"], "type=MATTER_THREAD") {
+		t.Errorf("11.0.104 ClientInfo branches = %v, want type=MATTER_THREAD among them", current.Branches["ClientInfo"])
+	}
+	if got := current.AppliesWhen["FirewallPolicy"]["destination.ips"]; !slices.Equal(got, []string{"destination.matching_target=IP"}) {
+		t.Errorf("11.0.104 FirewallPolicy destination.ips applies when %v", got)
+	}
+}

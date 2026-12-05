@@ -713,7 +713,7 @@ func main() {
 	// spans; see mergeFieldDirs.
 	genFieldsDir := fieldsDir
 	var lifecycles map[string]map[string]lifecycle
-	var floorVersion string
+	var floorVersion, floorFieldsDir string
 	floorLockPath := filepath.Join(schemasDir, floorLockName)
 	if fileExists(floorLockPath) {
 		floorLock, err := capturelock.LoadFile(floorLockPath)
@@ -727,6 +727,7 @@ func main() {
 		floorVersion = floorLock.Controller.NetworkVersion
 		floorDir := filepath.Join(schemasDir, "floor")
 		floorFields := filepath.Join(floorDir, "fields")
+		floorFieldsDir = floorFields
 		if _, _, err := buildLockedSchemas(schemasDir, floorFields, filepath.Join(floorDir, "metadata"), customDir, v2,
 			floorArtifact, floorLock.Controller.NetworkVersion, &floorLock.Snapshots); err != nil {
 			panic(fmt.Errorf("floor capture: %w", err))
@@ -790,6 +791,18 @@ func main() {
 	releaseBehaviors, err := loadReleaseBehaviors(moduleRoot, floorVersion, lock.Controller.NetworkVersion)
 	if err != nil {
 		panic(err)
+	}
+	// Each release's own capture says which branches its polymorphic v2
+	// objects declare: the floor's side files under schemas/floor, the
+	// captured release's staged under schemas/fields.
+	for i := range releaseBehaviors {
+		dir := fieldsDir
+		if releaseBehaviors[i].Release == floorVersion {
+			dir = floorFieldsDir
+		}
+		if releaseBehaviors[i].Declared, err = loadDeclaredBranches(dir); err != nil {
+			panic(err)
+		}
 	}
 	sharedWrites := sharedWriteContracts(releaseBehaviors)
 
