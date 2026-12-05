@@ -16,20 +16,24 @@ type TrafficRoute struct {
 	ID     string `json:"_id,omitempty"`
 	SiteID string `json:"site_id,omitempty"`
 
-	Hidden   bool   `json:"attr_hidden,omitempty"`
-	HiddenID string `json:"attr_hidden_id,omitempty"`
-	NoDelete bool   `json:"attr_no_delete,omitempty"`
-	NoEdit   bool   `json:"attr_no_edit,omitempty"`
+	Hidden   bool `json:"attr_hidden,omitempty"`
+	NoDelete bool `json:"attr_no_delete,omitempty"`
+	NoEdit   bool `json:"attr_no_edit,omitempty"`
 
-	Description       string                      `json:"description,omitempty"` // .{0,128}
+	CloudTemplate     *TrafficRouteCloudTemplate  `json:"cloud_template,omitempty"`
+	Description       string                      `json:"description,omitempty"`
 	Domains           []TrafficRouteDomains       `json:"domains,omitempty"`
 	Enabled           bool                        `json:"enabled"`
+	HiddenID          string                      `json:"hidden_id,omitempty"`
 	IPAddresses       []TrafficRouteIPAddresses   `json:"ip_addresses,omitempty"`
 	IPRanges          []TrafficRouteIPRanges      `json:"ip_ranges,omitempty"`
 	KillSwitchEnabled bool                        `json:"kill_switch_enabled"`
-	MatchingTarget    string                      `json:"matching_target"` // DOMAIN|IP|INTERNET|REGION
+	MatchingTarget    string                      `json:"matching_target"`
 	NetworkID         string                      `json:"network_id"`
 	NextHop           string                      `json:"next_hop,omitempty"`
+	OriginID          string                      `json:"origin_id,omitempty"`
+	OriginType        string                      `json:"origin_type,omitempty"`
+	Predefined        bool                        `json:"predefined"`
 	Regions           []string                    `json:"regions,omitempty"`
 	TargetDevices     []TrafficRouteTargetDevices `json:"target_devices,omitempty"`
 }
@@ -50,10 +54,36 @@ func (dst *TrafficRoute) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+type TrafficRouteCloudTemplate struct {
+	AllowOverrides  bool   `json:"allow_overrides"`
+	ConfigID        string `json:"config_id,omitempty"`
+	Detached        bool   `json:"detached"`
+	OrchestrationID string `json:"orchestration_id,omitempty"`
+	OrganizationID  string `json:"organization_id,omitempty"`
+	RevisionID      string `json:"revision_id,omitempty"`
+	TemplateID      string `json:"template_id,omitempty"`
+}
+
+func (dst *TrafficRouteCloudTemplate) UnmarshalJSON(b []byte) error {
+	type Alias TrafficRouteCloudTemplate
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+
+	return nil
+}
+
 type TrafficRouteDomains struct {
-	Domain     string                   `json:"domain,omitempty"` // .{1,256}
+	Domain     string                   `json:"domain,omitempty"`
 	PortRanges []TrafficRoutePortRanges `json:"port_ranges,omitempty"`
-	Ports      []int64                  `json:"ports,omitempty"` // [1-9][0-9]{0,4}
+	Ports      []int64                  `json:"ports,omitempty"`
 }
 
 func (dst *TrafficRouteDomains) UnmarshalJSON(b []byte) error {
@@ -83,8 +113,8 @@ func (dst *TrafficRouteDomains) UnmarshalJSON(b []byte) error {
 type TrafficRouteIPAddresses struct {
 	Address    string                   `json:"ip_or_subnet,omitempty"`
 	PortRanges []TrafficRoutePortRanges `json:"port_ranges,omitempty"`
-	Ports      []int64                  `json:"ports,omitempty"`      // [1-9][0-9]{0,4}
-	Version    string                   `json:"ip_version,omitempty"` // v4|v6
+	Ports      []int64                  `json:"ports,omitempty"`
+	Version    string                   `json:"ip_version,omitempty"`
 }
 
 func (dst *TrafficRouteIPAddresses) UnmarshalJSON(b []byte) error {
@@ -114,7 +144,7 @@ func (dst *TrafficRouteIPAddresses) UnmarshalJSON(b []byte) error {
 type TrafficRouteIPRanges struct {
 	Start   string `json:"ip_start,omitempty"`
 	Stop    string `json:"ip_stop,omitempty"`
-	Version string `json:"ip_version,omitempty"` // v4|v6
+	Version string `json:"ip_version,omitempty"`
 }
 
 func (dst *TrafficRouteIPRanges) UnmarshalJSON(b []byte) error {
@@ -134,8 +164,8 @@ func (dst *TrafficRouteIPRanges) UnmarshalJSON(b []byte) error {
 }
 
 type TrafficRoutePortRanges struct {
-	Start *int64 `json:"port_start,omitempty"` // [1-9][0-9]{0,4}
-	Stop  *int64 `json:"port_stop,omitempty"`  // [1-9][0-9]{0,4}
+	Start *int64 `json:"port_start,omitempty"`
+	Stop  *int64 `json:"port_stop,omitempty"`
 }
 
 func (dst *TrafficRoutePortRanges) UnmarshalJSON(b []byte) error {
@@ -176,7 +206,7 @@ func (dst *TrafficRoutePortRanges) UnmarshalJSON(b []byte) error {
 type TrafficRouteTargetDevices struct {
 	ClientMAC string `json:"client_mac,omitempty"`
 	NetworkID string `json:"network_id"`
-	Type      string `json:"type,omitempty"` // ALL_CLIENTS|CLIENT|NETWORK
+	Type      string `json:"type,omitempty"`
 }
 
 func (dst *TrafficRouteTargetDevices) UnmarshalJSON(b []byte) error {

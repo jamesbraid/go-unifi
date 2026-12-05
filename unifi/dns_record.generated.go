@@ -21,23 +21,24 @@ type DNSRecord struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
-	Enabled    bool   `json:"enabled"`
-	Key        string `json:"key"`                // .{1,128}
-	Port       *int64 `json:"port,omitempty"`     // [1-9][0-9]{0,4}
-	Priority   int64  `json:"priority,omitempty"` // .{1,128}
-	RecordType string `json:"record_type"`        // A|AAAA|CNAME|MX|NS|SRV|TXT
-	Ttl        int64  `json:"ttl,omitempty"`
-	Value      string `json:"value"` // .{1,256}
-	Weight     int64  `json:"weight,omitempty"`
+	CloudTemplate *DNSRecordCloudTemplate `json:"cloud_template,omitempty"`
+	Enabled       bool                    `json:"enabled"`
+	Key           string                  `json:"key"`
+	Port          *int64                  `json:"port,omitempty"`
+	Priority      *int64                  `json:"priority,omitempty"`
+	RecordType    string                  `json:"record_type"`
+	Ttl           *int64                  `json:"ttl,omitempty"`
+	Value         string                  `json:"value"`
+	Weight        *int64                  `json:"weight,omitempty"`
 }
 
 func (dst *DNSRecord) UnmarshalJSON(b []byte) error {
 	type Alias DNSRecord
 	aux := &struct {
 		Port     *types.Number `json:"port"`
-		Priority types.Number  `json:"priority"`
-		Ttl      types.Number  `json:"ttl"`
-		Weight   types.Number  `json:"weight"`
+		Priority *types.Number `json:"priority"`
+		Ttl      *types.Number `json:"ttl"`
+		Weight   *types.Number `json:"weight"`
 
 		*Alias
 	}{
@@ -56,14 +57,55 @@ func (dst *DNSRecord) UnmarshalJSON(b []byte) error {
 			dst.Port = &zero
 		}
 	}
-	if val, err := aux.Priority.Int64(); err == nil {
-		dst.Priority = val
+	if aux.Priority != nil {
+		if val, err := aux.Priority.Int64(); err == nil {
+			dst.Priority = &val
+		} else if string(*aux.Priority) == "" {
+			var zero int64
+			dst.Priority = &zero
+		}
 	}
-	if val, err := aux.Ttl.Int64(); err == nil {
-		dst.Ttl = val
+	if aux.Ttl != nil {
+		if val, err := aux.Ttl.Int64(); err == nil {
+			dst.Ttl = &val
+		} else if string(*aux.Ttl) == "" {
+			var zero int64
+			dst.Ttl = &zero
+		}
 	}
-	if val, err := aux.Weight.Int64(); err == nil {
-		dst.Weight = val
+	if aux.Weight != nil {
+		if val, err := aux.Weight.Int64(); err == nil {
+			dst.Weight = &val
+		} else if string(*aux.Weight) == "" {
+			var zero int64
+			dst.Weight = &zero
+		}
+	}
+
+	return nil
+}
+
+type DNSRecordCloudTemplate struct {
+	AllowOverrides  bool   `json:"allow_overrides"`
+	ConfigID        string `json:"config_id,omitempty"`
+	Detached        bool   `json:"detached"`
+	OrchestrationID string `json:"orchestration_id,omitempty"`
+	OrganizationID  string `json:"organization_id,omitempty"`
+	RevisionID      string `json:"revision_id,omitempty"`
+	TemplateID      string `json:"template_id,omitempty"`
+}
+
+func (dst *DNSRecordCloudTemplate) UnmarshalJSON(b []byte) error {
+	type Alias DNSRecordCloudTemplate
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
 	}
 
 	return nil

@@ -51,8 +51,8 @@ func TestValidatorPatternsReadsTheRealTable(t *testing.T) {
 	if len(patterns) < 100 {
 		t.Fatalf("read %d patterns from the real tables; the reader is not working", len(patterns))
 	}
-	if _, ok := patterns["FirewallPolicy.protocol"]; !ok {
-		t.Error("FirewallPolicy.protocol missing; keys are not Type.wire_name")
+	if _, ok := patterns["FirewallRule.protocol"]; !ok {
+		t.Error("FirewallRule.protocol missing; keys are not Type.wire_name")
 	}
 	if _, ok := patterns["settings.SettingGuestAccess.expire"]; !ok {
 		t.Error("settings.SettingGuestAccess.expire missing; the settings table is not being read")

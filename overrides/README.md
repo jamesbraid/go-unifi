@@ -4,13 +4,17 @@ Human-maintained schema inputs, layered on top of the definitions extracted
 from the controller at build time (see `schemas/README.md` for the full
 override-layer story):
 
-- `resources/*.json` — whole-resource wire-format definitions for API
-  objects the controller's own schema files don't describe (the internal
-  v2 endpoints). Same format as the extracted files: wire field name →
-  validation string.
-- `fields.toml` — declarative per-resource REST paths and per-field
-  overrides (shape pins, renames, wire retags, envelope removals, and
-  `add = true` compat fields). See its header comment for semantics.
+- `resources/*.json` — whole-resource wire-format definitions for the two
+  legacy v1 objects no controller schema file or route describes
+  (`Site.json`, `SiteHealth.json`). Same format as the extracted files:
+  wire field name → validation string. The v2 objects (`/v2/api/...`) are
+  not here: `cmd/fields/v2classes.go` reads them from the controller's
+  compiled classes during extraction, and a unit test keeps a hand-written
+  v2 file from coming back.
+- `fields.toml` — declarative per-resource REST paths, the controller
+  route each v2 object's definition is read from (`v2_route`), and
+  per-field overrides (shape pins, renames, wire retags, envelope removals,
+  and `add = true` compat fields). See its header comment for semantics.
 
 Preference ownership (`auto|manual` modes) lives entirely in the
 `ownership` and `uos_pins` sections of `schemas/behavior.json`, written by
@@ -19,20 +23,14 @@ under `BEHAVIOR_WRITE=1` on each harness — never here, never by hand.
 
 ## Provenance
 
-`ApGroups.json` and `NetworkMembersGroup.json` are imported from
+`PowerSupervisor.json` from
 [ubiquiti-community/unifi-api](https://github.com/ubiquiti-community/unifi-api)
-(`cmd/fields/custom/`, MPL-2.0 — same license as this repository), which
-maintains the same style of hand-written v2 definitions. Their
-`NetworkMembersGroup.json` carries an explicit `id` field; here the base
-envelope's `_id` is retagged to `id` via `fields.toml` instead, so the file
-holds only the resource's own fields.
-
-`PowerSupervisor.json` from the same source is deliberately NOT imported:
+is deliberately NOT imported:
 `unifi/power_supervisor.go` is hand-tuned (semantic doc comments, computed
 read-only fields, `PowerSupervisorSource` naming) and generating it today
 would rename its nested types and drop that tuning for no functional gain.
 Revisit if the wire format drifts.
 
-All of these are reverse-engineered observations of the controller's
-internal v2 API — nothing here is extracted from Ubiquiti software. A
-live-controller drift probe keeps them honest.
+`Site.json` and `SiteHealth.json` are reverse-engineered observations of
+the controller's API; nothing in this directory is extracted from Ubiquiti
+software.

@@ -25,7 +25,7 @@ func TestFirewallZoneMarshalDropsReadOnlyFields(t *testing.T) {
 		Hidden:        true,
 		HiddenID:      "hotspot",
 		NoDelete:      true,
-		CloudTemplate: "some-template",
+		CloudTemplate: &FirewallZoneCloudTemplate{TemplateID: "some-template"},
 		DefaultZone:   &defaultZone,
 		ExternalID:    "838e83e6-b4e1-4bc2-b28c-3a6a418ac478",
 		ZoneKey:       "hotspot",
@@ -63,7 +63,7 @@ func TestFirewallZoneUnmarshalKeepsReadOnlyFields(t *testing.T) {
 	const body = `{
 		"_id": "6a644f0126fed89807ac4720",
 		"attr_no_edit": true,
-		"cloud_template": "tmpl",
+		"cloud_template": {"template_id": "tmpl"},
 		"default_zone": true,
 		"external_id": "838e83e6-b4e1-4bc2-b28c-3a6a418ac478",
 		"name": "probe-zone",
@@ -82,8 +82,8 @@ func TestFirewallZoneUnmarshalKeepsReadOnlyFields(t *testing.T) {
 	if zone.ZoneKey != "hotspot" {
 		t.Errorf("ZoneKey = %q, want it preserved on read", zone.ZoneKey)
 	}
-	if zone.CloudTemplate != "tmpl" {
-		t.Errorf("CloudTemplate = %q, want it preserved on read", zone.CloudTemplate)
+	if zone.CloudTemplate == nil || zone.CloudTemplate.TemplateID != "tmpl" {
+		t.Errorf("CloudTemplate = %+v, want it preserved on read", zone.CloudTemplate)
 	}
 	if zone.DefaultZone == nil || !*zone.DefaultZone {
 		t.Errorf("DefaultZone = %v, want it preserved on read", zone.DefaultZone)

@@ -231,7 +231,7 @@ func TestIntegrationFirewallPolicyZoneKindSpotCheck(t *testing.T) {
 	}
 
 	boundary := []string{"all", "tcp", "icmp", "icmpv6", "ipv6", "ah"}
-	versions := slices.Clone(FirewallPolicyVersionValues)
+	versions := slices.Sorted(slices.Values(classEnumConstants(t, "FirewallPolicy", "ip_version")))
 
 	agreed := 0
 	for _, ipVersion := range versions {

@@ -20,6 +20,7 @@ type APGroup struct {
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
 	DeviceMacs  []string `json:"device_macs"`
+	ExternalID  string   `json:"external_id,omitempty"`
 	ForWLANconf bool     `json:"for_wlanconf"`
 	Name        string   `json:"name"`
 }

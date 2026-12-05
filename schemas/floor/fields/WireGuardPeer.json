@@ -1,7 +1,12 @@
 {
-    "network_id": "",
-    "name": "",
-    "interface_ip": "",
-    "public_key": "",
-    "allowed_ips": [""]
+  "allowed_ips": [
+    ""
+  ],
+  "interface_ip": "",
+  "interface_ipv6": "",
+  "name": "",
+  "network_id": "",
+  "preshared_key": "",
+  "public_key": "",
+  "ulp_user_id": ""
 }

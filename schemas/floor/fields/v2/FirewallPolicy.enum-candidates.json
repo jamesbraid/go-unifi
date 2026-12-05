@@ -1,0 +1,304 @@
+{
+  "action": {
+    "constants": [
+      "ALLOW",
+      "BLOCK",
+      "REJECT"
+    ]
+  },
+  "connection_state_type": {
+    "constants": [
+      "ALL",
+      "RESPOND_ONLY",
+      "CUSTOM"
+    ]
+  },
+  "connection_states": {
+    "constants": [
+      "NEW",
+      "INVALID",
+      "ESTABLISHED",
+      "RELATED"
+    ]
+  },
+  "destination.matching_target": {
+    "constants": [
+      "ANY",
+      "APP",
+      "APP_CATEGORY",
+      "NETWORK",
+      "IID",
+      "IP",
+      "WEB",
+      "REGION"
+    ],
+    "subtype_names": [
+      "ANY",
+      "APP",
+      "APP_CATEGORY",
+      "NETWORK",
+      "IID",
+      "IP",
+      "WEB",
+      "REGION"
+    ]
+  },
+  "destination.matching_target_type": {
+    "constants": [
+      "SPECIFIC",
+      "OBJECT"
+    ]
+  },
+  "destination.port_matching_type": {
+    "constants": [
+      "ANY",
+      "SPECIFIC",
+      "OBJECT"
+    ]
+  },
+  "destination.web_matching_type": {
+    "constants": [
+      "ADS",
+      "FAMILY",
+      "WORK",
+      "CUSTOM"
+    ]
+  },
+  "icmp_typename": {
+    "constants": [
+      "ADDRESS_MASK_REPLY",
+      "ADDRESS_MASK_REQUEST",
+      "COMMUNICATION_PROHIBITED",
+      "DESTINATION_UNREACHABLE",
+      "ECHO_REPLY",
+      "ECHO_REQUEST",
+      "FRAGMENTATION_NEEDED",
+      "HOST_PRECEDENCE_VIOLATION",
+      "HOST_PROHIBITED",
+      "HOST_REDIRECT",
+      "HOST_UNKNOWN",
+      "HOST_UNREACHABLE",
+      "IP_HEADER_BAD",
+      "NETWORK_PROHIBITED",
+      "NETWORK_REDIRECT",
+      "NETWORK_UNKNOWN",
+      "NETWORK_UNREACHABLE",
+      "PARAMETER_PROBLEM",
+      "PORT_UNREACHABLE",
+      "PRECEDENCE_CUTOFF",
+      "PROTOCOL_UNREACHABLE",
+      "REDIRECT",
+      "REQUIRED_OPTION_MISSING",
+      "ROUTER_ADVERTISEMENT",
+      "ROUTER_SOLICITATION",
+      "SOURCE_QUENCH",
+      "SOURCE_ROUTE_FAILED",
+      "TIME_EXCEEDED",
+      "TIMESTAMP_REPLY",
+      "TIMESTAMP_REQUEST",
+      "TOS_HOST_REDIRECT",
+      "TOS_HOST_UNREACHABLE",
+      "TOS_NETWORK_REDIRECT",
+      "TOS_NETWORK_UNREACHABLE",
+      "TTL_ZERO_DURING_REASSEMBLY",
+      "TTL_ZERO_DURING_TRANSIT",
+      "ANY"
+    ],
+    "json_value": {
+      "ADDRESS_MASK_REPLY": "address-mask-reply",
+      "ADDRESS_MASK_REQUEST": "address-mask-request",
+      "ANY": "any",
+      "COMMUNICATION_PROHIBITED": "communication-prohibited",
+      "DESTINATION_UNREACHABLE": "destination-unreachable",
+      "ECHO_REPLY": "echo-reply",
+      "ECHO_REQUEST": "echo-request",
+      "FRAGMENTATION_NEEDED": "fragmentation-needed",
+      "HOST_PRECEDENCE_VIOLATION": "host-precedence-violation",
+      "HOST_PROHIBITED": "host-prohibited",
+      "HOST_REDIRECT": "host-redirect",
+      "HOST_UNKNOWN": "host-unknown",
+      "HOST_UNREACHABLE": "host-unreachable",
+      "IP_HEADER_BAD": "ip-header-bad",
+      "NETWORK_PROHIBITED": "network-prohibited",
+      "NETWORK_REDIRECT": "network-redirect",
+      "NETWORK_UNKNOWN": "network-unknown",
+      "NETWORK_UNREACHABLE": "network-unreachable",
+      "PARAMETER_PROBLEM": "parameter-problem",
+      "PORT_UNREACHABLE": "port-unreachable",
+      "PRECEDENCE_CUTOFF": "precedence-cutoff",
+      "PROTOCOL_UNREACHABLE": "protocol-unreachable",
+      "REDIRECT": "redirect",
+      "REQUIRED_OPTION_MISSING": "required-option-missing",
+      "ROUTER_ADVERTISEMENT": "router-advertisement",
+      "ROUTER_SOLICITATION": "router-solicitation",
+      "SOURCE_QUENCH": "source-quench",
+      "SOURCE_ROUTE_FAILED": "source-route-failed",
+      "TIMESTAMP_REPLY": "timestamp-reply",
+      "TIMESTAMP_REQUEST": "timestamp-request",
+      "TIME_EXCEEDED": "time-exceeded",
+      "TOS_HOST_REDIRECT": "TOS-host-redirect",
+      "TOS_HOST_UNREACHABLE": "TOS-host-unreachable",
+      "TOS_NETWORK_REDIRECT": "TOS-network-redirect",
+      "TOS_NETWORK_UNREACHABLE": "TOS-network-unreachable",
+      "TTL_ZERO_DURING_REASSEMBLY": "ttl-zero-during-reassembly",
+      "TTL_ZERO_DURING_TRANSIT": "ttl-zero-during-transit"
+    }
+  },
+  "icmp_v6_typename": {
+    "constants": [
+      "ADDRESS_UNREACHABLE",
+      "BAD_HEADER",
+      "BEYOND_SCOPE",
+      "COMMUNICATION_PROHIBITED",
+      "DESTINATION_UNREACHABLE",
+      "ECHO_REPLY",
+      "ECHO_REQUEST",
+      "FAILED_POLICY",
+      "NEIGHBOR_ADVERTISEMENT",
+      "NEIGHBOR_SOLICITATION",
+      "NO_ROUTE",
+      "PACKET_TOO_BIG",
+      "PARAMETER_PROBLEM",
+      "PORT_UNREACHABLE",
+      "REDIRECT",
+      "REJECT_ROUTE",
+      "ROUTER_ADVERTISEMENT",
+      "ROUTER_SOLICITATION",
+      "TIME_EXCEEDED",
+      "TTL_ZERO_DURING_REASSEMBLY",
+      "TTL_ZERO_DURING_TRANSIT",
+      "UNKNOWN_HEADER_TYPE",
+      "UNKNOWN_OPTION",
+      "ANY"
+    ],
+    "json_value": {
+      "ADDRESS_UNREACHABLE": "address-unreachable",
+      "ANY": "any",
+      "BAD_HEADER": "bad-header",
+      "BEYOND_SCOPE": "beyond-scope",
+      "COMMUNICATION_PROHIBITED": "communication-prohibited",
+      "DESTINATION_UNREACHABLE": "destination-unreachable",
+      "ECHO_REPLY": "echo-reply",
+      "ECHO_REQUEST": "echo-request",
+      "FAILED_POLICY": "failed-policy",
+      "NEIGHBOR_ADVERTISEMENT": "neighbor-advertisement",
+      "NEIGHBOR_SOLICITATION": "neighbor-solicitation",
+      "NO_ROUTE": "no-route",
+      "PACKET_TOO_BIG": "packet-too-big",
+      "PARAMETER_PROBLEM": "parameter-problem",
+      "PORT_UNREACHABLE": "port-unreachable",
+      "REDIRECT": "redirect",
+      "REJECT_ROUTE": "reject-route",
+      "ROUTER_ADVERTISEMENT": "router-advertisement",
+      "ROUTER_SOLICITATION": "router-solicitation",
+      "TIME_EXCEEDED": "time-exceeded",
+      "TTL_ZERO_DURING_REASSEMBLY": "ttl-zero-during-reassembly",
+      "TTL_ZERO_DURING_TRANSIT": "ttl-zero-during-transit",
+      "UNKNOWN_HEADER_TYPE": "unknown-header-type",
+      "UNKNOWN_OPTION": "unknown-option"
+    }
+  },
+  "ip_version": {
+    "constants": [
+      "IPV4",
+      "IPV6",
+      "BOTH"
+    ]
+  },
+  "match_ip_sec_type": {
+    "constants": [
+      "MATCH_IP_SEC",
+      "MATCH_NON_IP_SEC"
+    ]
+  },
+  "origin_type": {
+    "constants": [
+      "ALL",
+      "TRAFFIC_RULE",
+      "CUSTOM_FIREWALL_RULE",
+      "HIDDEN_PREDEFINED_RULE",
+      "PREDEFINED_FIREWALL_RULE",
+      "SIMPLE_APP_BLOCK",
+      "NETWORK_CONFIG",
+      "NAT_RULE",
+      "CONSOLE_SETTING_DIRECT_CONNECTION",
+      "WAN_CONFIG",
+      "PORT_FORWARD",
+      "OBJECT_FIREWALL_RULE"
+    ],
+    "json_value": {
+      "ALL": "all",
+      "CONSOLE_SETTING_DIRECT_CONNECTION": "console_setting_direct_connection",
+      "CUSTOM_FIREWALL_RULE": "custom_firewall_rule",
+      "HIDDEN_PREDEFINED_RULE": "hidden_predefined_rule",
+      "NAT_RULE": "nat_rule",
+      "NETWORK_CONFIG": "network_config",
+      "OBJECT_FIREWALL_RULE": "object_firewall_rule",
+      "PORT_FORWARD": "port_forward",
+      "PREDEFINED_FIREWALL_RULE": "predefined_firewall_rule",
+      "SIMPLE_APP_BLOCK": "simple_app_block",
+      "TRAFFIC_RULE": "traffic_rule",
+      "WAN_CONFIG": "wan_config"
+    }
+  },
+  "schedule.mode": {
+    "constants": [
+      "ALWAYS",
+      "EVERY_DAY",
+      "EVERY_WEEK",
+      "ONE_TIME_ONLY",
+      "CUSTOM"
+    ]
+  },
+  "schedule.repeat_on_days": {
+    "constants": [
+      "SUN",
+      "MON",
+      "TUE",
+      "WED",
+      "THU",
+      "FRI",
+      "SAT"
+    ]
+  },
+  "source.matching_target": {
+    "constants": [
+      "ANY",
+      "CLIENT",
+      "NETWORK",
+      "VPN_USER",
+      "MAC",
+      "IID",
+      "IP",
+      "USER_IDENTITY",
+      "USER_IDENTITY_ONE_CLICK_WIFI",
+      "USER_IDENTITY_ONE_CLICK_VPN",
+      "REGION",
+      "EXTERNAL_SOURCE"
+    ],
+    "subtype_names": [
+      "ANY",
+      "CLIENT",
+      "NETWORK",
+      "VPN_USER",
+      "MAC",
+      "IID",
+      "IP",
+      "USER_IDENTITY",
+      "REGION"
+    ]
+  },
+  "source.matching_target_type": {
+    "constants": [
+      "SPECIFIC",
+      "OBJECT"
+    ]
+  },
+  "source.port_matching_type": {
+    "constants": [
+      "ANY",
+      "SPECIFIC",
+      "OBJECT"
+    ]
+  }
+}

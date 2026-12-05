@@ -30,20 +30,19 @@ type Nat struct {
 	IsPredefined          bool                  `json:"is_predefined"`
 	Logging               bool                  `json:"logging"`
 	OutInterface          string                `json:"out_interface,omitempty"`
-	Port                  *int64                `json:"port,omitempty"` // [1-9][0-9]{0,4}
+	Port                  string                `json:"port,omitempty"`
 	PppoeUseBaseInterface bool                  `json:"pppoe_use_base_interface"`
-	Protocol              string                `json:"protocol"` // all|tcp|udp|tcp_udp
+	Protocol              string                `json:"protocol"`
 	RuleIndex             *int64                `json:"rule_index,omitempty"`
-	SettingPreference     string                `json:"setting_preference,omitempty"` // auto|manual
+	SettingPreference     string                `json:"setting_preference,omitempty"`
 	SourceFilter          *NatSourceFilter      `json:"source_filter,omitempty"`
-	Type                  string                `json:"type,omitempty"`       // DNAT|SNAT|MASQUERADE
-	Version               string                `json:"ip_version,omitempty"` // IPV4|IPV6
+	Type                  string                `json:"type,omitempty"`
+	Version               string                `json:"ip_version,omitempty"`
 }
 
 func (dst *Nat) UnmarshalJSON(b []byte) error {
 	type Alias Nat
 	aux := &struct {
-		Port      *types.Number `json:"port"`
 		RuleIndex *types.Number `json:"rule_index"`
 
 		*Alias
@@ -54,14 +53,6 @@ func (dst *Nat) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
-	}
-	if aux.Port != nil {
-		if val, err := aux.Port.Int64(); err == nil {
-			dst.Port = &val
-		} else if string(*aux.Port) == "" {
-			var zero int64
-			dst.Port = &zero
-		}
 	}
 	if aux.RuleIndex != nil {
 		if val, err := aux.RuleIndex.Int64(); err == nil {
@@ -76,21 +67,20 @@ func (dst *Nat) UnmarshalJSON(b []byte) error {
 }
 
 type NatDestinationFilter struct {
-	Address          string   `json:"address,omitempty"`
-	FilterType       string   `json:"filter_type,omitempty"` // NONE|ADDRESS_AND_PORT|FIREWALL_GROUPS|NETWORK_CONF|IID_AND_PORT
-	FirewallGroupIDs []string `json:"firewall_group_ids,omitempty"`
-	Iid              string   `json:"iid,omitempty"`
-	InvertAddress    bool     `json:"invert_address"`
-	InvertPort       bool     `json:"invert_port"`
-	NetworkConfID    string   `json:"network_conf_id,omitempty"`
-	Port             *int64   `json:"port,omitempty"` // [1-9][0-9]{0,4}
+	Address             string   `json:"address,omitempty"`
+	AddressMatchingType string   `json:"address_matching_type,omitempty"`
+	FilterType          string   `json:"filter_type,omitempty"`
+	FirewallGroupIDs    []string `json:"firewall_group_ids,omitempty"`
+	Iid                 string   `json:"iid,omitempty"`
+	InvertAddress       bool     `json:"invert_address"`
+	InvertPort          bool     `json:"invert_port"`
+	NetworkConfID       string   `json:"network_conf_id,omitempty"`
+	Port                string   `json:"port,omitempty"`
 }
 
 func (dst *NatDestinationFilter) UnmarshalJSON(b []byte) error {
 	type Alias NatDestinationFilter
 	aux := &struct {
-		Port *types.Number `json:"port"`
-
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -99,35 +89,26 @@ func (dst *NatDestinationFilter) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
-	}
-	if aux.Port != nil {
-		if val, err := aux.Port.Int64(); err == nil {
-			dst.Port = &val
-		} else if string(*aux.Port) == "" {
-			var zero int64
-			dst.Port = &zero
-		}
 	}
 
 	return nil
 }
 
 type NatSourceFilter struct {
-	Address          string   `json:"address,omitempty"`
-	FilterType       string   `json:"filter_type,omitempty"` // NONE|ADDRESS_AND_PORT|FIREWALL_GROUPS|NETWORK_CONF|IID_AND_PORT
-	FirewallGroupIDs []string `json:"firewall_group_ids,omitempty"`
-	Iid              string   `json:"iid,omitempty"`
-	InvertAddress    bool     `json:"invert_address"`
-	InvertPort       bool     `json:"invert_port"`
-	NetworkConfID    string   `json:"network_conf_id,omitempty"`
-	Port             *int64   `json:"port,omitempty"` // [1-9][0-9]{0,4}
+	Address             string   `json:"address,omitempty"`
+	AddressMatchingType string   `json:"address_matching_type,omitempty"`
+	FilterType          string   `json:"filter_type,omitempty"`
+	FirewallGroupIDs    []string `json:"firewall_group_ids,omitempty"`
+	Iid                 string   `json:"iid,omitempty"`
+	InvertAddress       bool     `json:"invert_address"`
+	InvertPort          bool     `json:"invert_port"`
+	NetworkConfID       string   `json:"network_conf_id,omitempty"`
+	Port                string   `json:"port,omitempty"`
 }
 
 func (dst *NatSourceFilter) UnmarshalJSON(b []byte) error {
 	type Alias NatSourceFilter
 	aux := &struct {
-		Port *types.Number `json:"port"`
-
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -136,14 +117,6 @@ func (dst *NatSourceFilter) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
-	}
-	if aux.Port != nil {
-		if val, err := aux.Port.Int64(); err == nil {
-			dst.Port = &val
-		} else if string(*aux.Port) == "" {
-			var zero int64
-			dst.Port = &zero
-		}
 	}
 
 	return nil

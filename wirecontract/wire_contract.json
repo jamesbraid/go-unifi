@@ -59,6 +59,12 @@
           "omit_empty": false
         },
         {
+          "wire": "external_id",
+          "go_name": "ExternalID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "for_wlanconf",
           "go_name": "ForWLANconf",
           "go_type": "bool",
@@ -237,10 +243,40 @@
           "omit_empty": true
         },
         {
+          "wire": "device_mac",
+          "go_name": "DeviceMAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "enabled",
           "go_name": "Enabled",
           "go_type": "bool",
           "omit_empty": false
+        },
+        {
+          "wire": "error",
+          "go_name": "Error",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "last_error",
+          "go_name": "LastError",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "redistribute_to_sd_wan",
+          "go_name": "RedistributeToSdWAN",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "redistribute_to_sd_wan_type",
+          "go_name": "RedistributeToSdWANType",
+          "go_type": "string",
+          "omit_empty": true
         },
         {
           "wire": "uploaded_file_name",
@@ -645,6 +681,12 @@
       "schema_resource": "ClientInfo",
       "fields": [
         {
+          "wire": "ai_icon",
+          "go_name": "AiIcon",
+          "go_type": "*ClientInfoAiIcon",
+          "omit_empty": true
+        },
+        {
           "wire": "anomalies",
           "go_name": "Anomalies",
           "go_type": "*int64",
@@ -657,6 +699,12 @@
           "omit_empty": true
         },
         {
+          "wire": "assigned_user",
+          "go_name": "AssignedUser",
+          "go_type": "*ClientInfoAssignedUser",
+          "omit_empty": true
+        },
+        {
           "wire": "assoc_time",
           "go_name": "AssocTime",
           "go_type": "*int64",
@@ -666,6 +714,12 @@
           "wire": "authorized",
           "go_name": "Authorized",
           "go_type": "bool",
+          "omit_empty": true
+        },
+        {
+          "wire": "average_rssi",
+          "go_name": "AverageRssi",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -705,6 +759,18 @@
           "omit_empty": false
         },
         {
+          "wire": "device_supervisor",
+          "go_name": "DeviceSupervisor",
+          "go_type": "*ClientInfoDeviceSupervisor",
+          "omit_empty": true
+        },
+        {
+          "wire": "device_type_id",
+          "go_name": "DeviceTypeID",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
           "wire": "dhcpend_time",
           "go_name": "DhcpendTime",
           "go_type": "*int64",
@@ -717,8 +783,26 @@
           "omit_empty": true
         },
         {
+          "wire": "1x_identity",
+          "go_name": "Dot1XIdentity",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "eagerly_discovered",
+          "go_name": "EagerlyDiscovered",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
           "wire": "essid",
           "go_name": "Essid",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "external_client_id",
+          "go_name": "ExternalClientID",
           "go_type": "string",
           "omit_empty": true
         },
@@ -741,9 +825,21 @@
           "omit_empty": true
         },
         {
+          "wire": "fixed_ap_mac",
+          "go_name": "FixedApMAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "fixed_ip",
           "go_name": "FixedIP",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "graceful_shutdown_triggered_at",
+          "go_name": "GracefulShutdownTriggeredAt",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -843,6 +939,12 @@
           "omit_empty": true
         },
         {
+          "wire": "last_rssi",
+          "go_name": "LastRssi",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
           "wire": "last_seen",
           "go_name": "LastSeen",
           "go_type": "*int64",
@@ -863,6 +965,12 @@
         {
           "wire": "last_uplink_remote_port",
           "go_name": "LastUplinkRemotePort",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "last_uplink_remote_unit_id",
+          "go_name": "LastUplinkRemoteUnitID",
           "go_type": "*int64",
           "omit_empty": true
         },
@@ -891,9 +999,27 @@
           "omit_empty": true
         },
         {
+          "wire": "matter",
+          "go_name": "Matter",
+          "go_type": "*ClientInfoMatter",
+          "omit_empty": true
+        },
+        {
           "wire": "mimo",
           "go_name": "Mimo",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "mld_mac",
+          "go_name": "MldMAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "mlo_details",
+          "go_name": "MloDetails",
+          "go_type": "[]ClientInfoMloDetails",
           "omit_empty": true
         },
         {
@@ -933,6 +1059,12 @@
           "omit_empty": true
         },
         {
+          "wire": "note",
+          "go_name": "Note",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "noted",
           "go_name": "Noted",
           "go_type": "bool",
@@ -941,6 +1073,12 @@
         {
           "wire": "oui",
           "go_name": "Oui",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "peer_id",
+          "go_name": "PeerID",
           "go_type": "string",
           "omit_empty": true
         },
@@ -971,6 +1109,18 @@
         {
           "wire": "rate_imbalance",
           "go_name": "RateImbalance",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "remote_ip",
+          "go_name": "RemoteIP",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "roam_count",
+          "go_name": "RoamCount",
           "go_type": "*int64",
           "omit_empty": true
         },
@@ -1029,9 +1179,21 @@
           "omit_empty": true
         },
         {
+          "wire": "sw_port_unit_id",
+          "go_name": "SwPortUnitID",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
           "wire": "tags",
           "go_name": "Tags",
           "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "token_id",
+          "go_name": "TokenID",
+          "go_type": "string",
           "omit_empty": true
         },
         {
@@ -1083,15 +1245,57 @@
           "omit_empty": true
         },
         {
+          "wire": "uplink_confident",
+          "go_name": "UplinkConfident",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "uplink_id",
+          "go_name": "UplinkID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "uplink_mac",
           "go_name": "UplinkMac",
           "go_type": "string",
           "omit_empty": true
         },
         {
+          "wire": "uplink_name",
+          "go_name": "UplinkName",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "uplink_tbr_mac",
+          "go_name": "UplinkTbrMAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "uplink_tbr_name",
+          "go_name": "UplinkTbrName",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "ups_device",
+          "go_name": "UpsDevice",
+          "go_type": "*ClientInfoUpsDevice",
+          "omit_empty": true
+        },
+        {
           "wire": "uptime",
           "go_name": "Uptime",
           "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "usage_bytes",
+          "go_name": "UsageBytes",
+          "go_type": "float64",
           "omit_empty": true
         },
         {
@@ -1109,6 +1313,24 @@
         {
           "wire": "usergroup_id",
           "go_name": "UsergroupId",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "vlan",
+          "go_name": "VLAN",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "vpn_interface",
+          "go_name": "VPNInterface",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "vpn_type",
+          "go_name": "VPNType",
           "go_type": "string",
           "omit_empty": true
         },
@@ -1162,6 +1384,178 @@
         }
       ]
     },
+    "unifi.ClientInfoAiIcon": {
+      "package": "unifi",
+      "go_name": "ClientInfoAiIcon",
+      "generated": true,
+      "schema_resource": "ClientInfoAiIcon",
+      "fields": [
+        {
+          "wire": "assets",
+          "go_name": "Assets",
+          "go_type": "[]ClientInfoAssets",
+          "omit_empty": true
+        },
+        {
+          "wire": "icon_id",
+          "go_name": "IconID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "manufacturer",
+          "go_name": "Manufacturer",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "model",
+          "go_name": "Model",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoAssets": {
+      "package": "unifi",
+      "go_name": "ClientInfoAssets",
+      "generated": true,
+      "schema_resource": "ClientInfoAssets",
+      "fields": [
+        {
+          "wire": "height",
+          "go_name": "Height",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "url",
+          "go_name": "Url",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "width",
+          "go_name": "Width",
+          "go_type": "*int64",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoAssignedUser": {
+      "package": "unifi",
+      "go_name": "ClientInfoAssignedUser",
+      "generated": true,
+      "schema_resource": "ClientInfoAssignedUser",
+      "fields": [
+        {
+          "wire": "avatar_url",
+          "go_name": "AvatarUrl",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "name",
+          "go_name": "Name",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoBasicInfo": {
+      "package": "unifi",
+      "go_name": "ClientInfoBasicInfo",
+      "generated": true,
+      "schema_resource": "ClientInfoBasicInfo",
+      "fields": [
+        {
+          "wire": "hardware_version",
+          "go_name": "HardwareVersion",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "hardware_version_string",
+          "go_name": "HardwareVersionString",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "node_label",
+          "go_name": "NodeLabel",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "product_id",
+          "go_name": "ProductID",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "product_name",
+          "go_name": "ProductName",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "serial_number",
+          "go_name": "SerialNumber",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "software_version",
+          "go_name": "SoftwareVersion",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "software_version_string",
+          "go_name": "SoftwareVersionString",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "unique_id",
+          "go_name": "UniqueID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "vendor_id",
+          "go_name": "VendorID",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "vendor_name",
+          "go_name": "VendorName",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoBattery": {
+      "package": "unifi",
+      "go_name": "ClientInfoBattery",
+      "generated": true,
+      "schema_resource": "ClientInfoBattery",
+      "fields": [
+        {
+          "wire": "charge_level",
+          "go_name": "ChargeLevel",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "percent_remaining",
+          "go_name": "PercentRemaining",
+          "go_type": "*int64",
+          "omit_empty": true
+        }
+      ]
+    },
     "unifi.ClientInfoDetailedStates": {
       "package": "unifi",
       "go_name": "ClientInfoDetailedStates",
@@ -1172,6 +1566,108 @@
           "wire": "uplink_near_power_limit",
           "go_name": "UplinkNearPowerLimit",
           "go_type": "bool",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoDeviceSupervisor": {
+      "package": "unifi",
+      "go_name": "ClientInfoDeviceSupervisor",
+      "generated": true,
+      "schema_resource": "ClientInfoDeviceSupervisor",
+      "fields": [
+        {
+          "wire": "consecutive_failures",
+          "go_name": "ConsecutiveFailures",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "control_mode",
+          "go_name": "ControlMode",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "last_action_timestamp",
+          "go_name": "LastActionTimestamp",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "last_check_timestamp",
+          "go_name": "LastCheckTimestamp",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "next_allowed_action_timestamp",
+          "go_name": "NextAllowedActionTimestamp",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "power_sources",
+          "go_name": "PowerSources",
+          "go_type": "[]ClientInfoPowerSources",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoEndpoints": {
+      "package": "unifi",
+      "go_name": "ClientInfoEndpoints",
+      "generated": true,
+      "schema_resource": "ClientInfoEndpoints",
+      "fields": [
+        {
+          "wire": "battery",
+          "go_name": "Battery",
+          "go_type": "*ClientInfoBattery",
+          "omit_empty": true
+        },
+        {
+          "wire": "clusters",
+          "go_name": "Clusters",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "device_type_name",
+          "go_name": "DeviceTypeName",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "endpoint_id",
+          "go_name": "EndpointID",
+          "go_type": "*int64",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoFabrics": {
+      "package": "unifi",
+      "go_name": "ClientInfoFabrics",
+      "generated": true,
+      "schema_resource": "ClientInfoFabrics",
+      "fields": [
+        {
+          "wire": "label",
+          "go_name": "Label",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "vendor_id",
+          "go_name": "VendorID",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "vendor_name",
+          "go_name": "VendorName",
+          "go_type": "string",
           "omit_empty": true
         }
       ]
@@ -1237,9 +1733,225 @@
           "omit_empty": true
         },
         {
+          "wire": "os_class",
+          "go_name": "OsClass",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
           "wire": "os_name",
           "go_name": "OsName",
           "go_type": "*int64",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoMatter": {
+      "package": "unifi",
+      "go_name": "ClientInfoMatter",
+      "generated": true,
+      "schema_resource": "ClientInfoMatter",
+      "fields": [
+        {
+          "wire": "basic_info",
+          "go_name": "BasicInfo",
+          "go_type": "*ClientInfoBasicInfo",
+          "omit_empty": true
+        },
+        {
+          "wire": "connection",
+          "go_name": "Connection",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "device_name",
+          "go_name": "DeviceName",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "endpoints",
+          "go_name": "Endpoints",
+          "go_type": "[]ClientInfoEndpoints",
+          "omit_empty": true
+        },
+        {
+          "wire": "fabrics",
+          "go_name": "Fabrics",
+          "go_type": "[]ClientInfoFabrics",
+          "omit_empty": true
+        },
+        {
+          "wire": "node_id",
+          "go_name": "NodeID",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "status",
+          "go_name": "Status",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoMloDetails": {
+      "package": "unifi",
+      "go_name": "ClientInfoMloDetails",
+      "generated": true,
+      "schema_resource": "ClientInfoMloDetails",
+      "fields": [
+        {
+          "wire": "channel",
+          "go_name": "Channel",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "channel_width",
+          "go_name": "ChannelWidth",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "mac",
+          "go_name": "MAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "mimo",
+          "go_name": "Mimo",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "noise",
+          "go_name": "Noise",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "radio",
+          "go_name": "Radio",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "radio_name",
+          "go_name": "RadioName",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "radio_proto",
+          "go_name": "RadioProto",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "rate_imbalance",
+          "go_name": "RateImbalance",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "rssi",
+          "go_name": "Rssi",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "rx_bytes",
+          "go_name": "RxBytes",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "rx_bytes-r",
+          "go_name": "RxBytesR",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "rx_packets",
+          "go_name": "RxPackets",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "rx_rate",
+          "go_name": "RxRate",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "signal",
+          "go_name": "Signal",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "tx_bytes",
+          "go_name": "TxBytes",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "tx_bytes-r",
+          "go_name": "TxBytesR",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "tx_mcs_index",
+          "go_name": "TxMcsIndex",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "tx_packets",
+          "go_name": "TxPackets",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "tx_rate",
+          "go_name": "TxRate",
+          "go_type": "*int64",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoPowerSources": {
+      "package": "unifi",
+      "go_name": "ClientInfoPowerSources",
+      "generated": true,
+      "schema_resource": "ClientInfoPowerSources",
+      "fields": [
+        {
+          "wire": "client_psu_index",
+          "go_name": "ClientPsuIndex",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "power_source_index",
+          "go_name": "PowerSourceIndex",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "power_source_mac",
+          "go_name": "PowerSourceMAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "power_source_type",
+          "go_name": "PowerSourceType",
+          "go_type": "string",
           "omit_empty": true
         }
       ]
@@ -1266,6 +1978,26 @@
           "wire": "view_in_application",
           "go_name": "ViewInApplication",
           "go_type": "bool",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoUpsDevice": {
+      "package": "unifi",
+      "go_name": "ClientInfoUpsDevice",
+      "generated": true,
+      "schema_resource": "ClientInfoUpsDevice",
+      "fields": [
+        {
+          "wire": "mac",
+          "go_name": "MAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "name",
+          "go_name": "Name",
+          "go_type": "string",
           "omit_empty": true
         }
       ]
@@ -1341,6 +2073,12 @@
           "omit_empty": false
         },
         {
+          "wire": "cloud_template",
+          "go_name": "CloudTemplate",
+          "go_type": "*ContentFilteringCloudTemplate",
+          "omit_empty": true
+        },
+        {
           "wire": "enabled",
           "go_name": "Enabled",
           "go_type": "bool",
@@ -1372,6 +2110,56 @@
         }
       ]
     },
+    "unifi.ContentFilteringCloudTemplate": {
+      "package": "unifi",
+      "go_name": "ContentFilteringCloudTemplate",
+      "generated": true,
+      "schema_resource": "ContentFilteringCloudTemplate",
+      "fields": [
+        {
+          "wire": "allow_overrides",
+          "go_name": "AllowOverrides",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "config_id",
+          "go_name": "ConfigID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "detached",
+          "go_name": "Detached",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "orchestration_id",
+          "go_name": "OrchestrationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "organization_id",
+          "go_name": "OrganizationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "revision_id",
+          "go_name": "RevisionID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "template_id",
+          "go_name": "TemplateID",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
     "unifi.ContentFilteringSchedule": {
       "package": "unifi",
       "go_name": "ContentFilteringSchedule",
@@ -1379,8 +2167,50 @@
       "schema_resource": "ContentFilteringSchedule",
       "fields": [
         {
+          "wire": "date",
+          "go_name": "Date",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "date_end",
+          "go_name": "DateEnd",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "date_start",
+          "go_name": "DateStart",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "mode",
           "go_name": "Mode",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "repeat_on_days",
+          "go_name": "RepeatOnDays",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "time_all_day",
+          "go_name": "TimeAllDay",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "time_range_end",
+          "go_name": "TimeRangeEnd",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "time_range_start",
+          "go_name": "TimeRangeStart",
           "go_type": "string",
           "omit_empty": true
         }
@@ -1509,6 +2339,12 @@
           "omit_empty": true
         },
         {
+          "wire": "cloud_template",
+          "go_name": "CloudTemplate",
+          "go_type": "*DNSRecordCloudTemplate",
+          "omit_empty": true
+        },
+        {
           "wire": "enabled",
           "go_name": "Enabled",
           "go_type": "bool",
@@ -1529,7 +2365,7 @@
         {
           "wire": "priority",
           "go_name": "Priority",
-          "go_type": "int64",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -1541,7 +2377,7 @@
         {
           "wire": "ttl",
           "go_name": "Ttl",
-          "go_type": "int64",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -1553,7 +2389,57 @@
         {
           "wire": "weight",
           "go_name": "Weight",
-          "go_type": "int64",
+          "go_type": "*int64",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.DNSRecordCloudTemplate": {
+      "package": "unifi",
+      "go_name": "DNSRecordCloudTemplate",
+      "generated": true,
+      "schema_resource": "DNSRecordCloudTemplate",
+      "fields": [
+        {
+          "wire": "allow_overrides",
+          "go_name": "AllowOverrides",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "config_id",
+          "go_name": "ConfigID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "detached",
+          "go_name": "Detached",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "orchestration_id",
+          "go_name": "OrchestrationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "organization_id",
+          "go_name": "OrganizationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "revision_id",
+          "go_name": "RevisionID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "template_id",
+          "go_name": "TemplateID",
+          "go_type": "string",
           "omit_empty": true
         }
       ]
@@ -4023,6 +4909,18 @@
           "omit_empty": true
         },
         {
+          "wire": "device_mac_additions",
+          "go_name": "DeviceMACAdditions",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "device_mac_removals",
+          "go_name": "DeviceMACRemovals",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
           "wire": "member_device_macs",
           "go_name": "MemberDeviceMacs",
           "go_type": "[]string",
@@ -4556,6 +5454,12 @@
           "omit_empty": true
         },
         {
+          "wire": "cloud_template",
+          "go_name": "CloudTemplate",
+          "go_type": "*FirewallPolicyCloudTemplate",
+          "omit_empty": true
+        },
+        {
           "wire": "connection_state_type",
           "go_name": "ConnectionStateType",
           "go_type": "string",
@@ -4592,6 +5496,12 @@
           "omit_empty": false
         },
         {
+          "wire": "hits",
+          "go_name": "Hits",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
           "wire": "icmp_typename",
           "go_name": "ICMPTypename",
           "go_type": "string",
@@ -4610,6 +5520,12 @@
           "omit_empty": true
         },
         {
+          "wire": "last_hit",
+          "go_name": "LastHit",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
           "wire": "logging",
           "go_name": "Logging",
           "go_type": "bool",
@@ -4622,6 +5538,12 @@
           "omit_empty": false
         },
         {
+          "wire": "match_ip_sec_type",
+          "go_name": "MatchIPSecType",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "match_opposite_protocol",
           "go_name": "MatchOppositeProtocol",
           "go_type": "bool",
@@ -4630,6 +5552,18 @@
         {
           "wire": "name",
           "go_name": "Name",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "origin_id",
+          "go_name": "OriginID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "origin_type",
+          "go_name": "OriginType",
           "go_type": "string",
           "omit_empty": true
         },
@@ -4677,6 +5611,56 @@
         }
       ]
     },
+    "unifi.FirewallPolicyCloudTemplate": {
+      "package": "unifi",
+      "go_name": "FirewallPolicyCloudTemplate",
+      "generated": true,
+      "schema_resource": "FirewallPolicyCloudTemplate",
+      "fields": [
+        {
+          "wire": "allow_overrides",
+          "go_name": "AllowOverrides",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "config_id",
+          "go_name": "ConfigID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "detached",
+          "go_name": "Detached",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "orchestration_id",
+          "go_name": "OrchestrationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "organization_id",
+          "go_name": "OrganizationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "revision_id",
+          "go_name": "RevisionID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "template_id",
+          "go_name": "TemplateID",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
     "unifi.FirewallPolicyDestination": {
       "package": "unifi",
       "go_name": "FirewallPolicyDestination",
@@ -4696,12 +5680,6 @@
           "omit_empty": true
         },
         {
-          "wire": "client_macs",
-          "go_name": "ClientMACs",
-          "go_type": "[]string",
-          "omit_empty": true
-        },
-        {
           "wire": "ip_group_id",
           "go_name": "IPGroupID",
           "go_type": "string",
@@ -4714,14 +5692,20 @@
           "omit_empty": true
         },
         {
-          "wire": "match_mac",
-          "go_name": "MatchMAC",
-          "go_type": "bool",
-          "omit_empty": false
+          "wire": "iid",
+          "go_name": "Iid",
+          "go_type": "string",
+          "omit_empty": true
         },
         {
           "wire": "match_opposite_ips",
           "go_name": "MatchOppositeIPs",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "match_opposite_iid",
+          "go_name": "MatchOppositeIid",
           "go_type": "bool",
           "omit_empty": false
         },
@@ -4774,9 +5758,27 @@
           "omit_empty": true
         },
         {
+          "wire": "regions",
+          "go_name": "Regions",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
           "wire": "web_domains",
           "go_name": "WebDomains",
           "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "web_group_id",
+          "go_name": "WebGroupID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "web_matching_type",
+          "go_name": "WebMatchingType",
+          "go_type": "string",
           "omit_empty": true
         },
         {
@@ -4850,18 +5852,6 @@
       "schema_resource": "FirewallPolicySource",
       "fields": [
         {
-          "wire": "app_category_ids",
-          "go_name": "AppCategoryIDs",
-          "go_type": "[]int64",
-          "omit_empty": true
-        },
-        {
-          "wire": "app_ids",
-          "go_name": "AppIDs",
-          "go_type": "[]int64",
-          "omit_empty": true
-        },
-        {
           "wire": "client_macs",
           "go_name": "ClientMACs",
           "go_type": "[]string",
@@ -4880,6 +5870,30 @@
           "omit_empty": true
         },
         {
+          "wire": "iid",
+          "go_name": "Iid",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "mac",
+          "go_name": "MAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "mac_group_id",
+          "go_name": "MACGroupID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "macs",
+          "go_name": "MACs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
           "wire": "match_mac",
           "go_name": "MatchMAC",
           "go_type": "bool",
@@ -4888,6 +5902,12 @@
         {
           "wire": "match_opposite_ips",
           "go_name": "MatchOppositeIPs",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "match_opposite_iid",
+          "go_name": "MatchOppositeIid",
           "go_type": "bool",
           "omit_empty": false
         },
@@ -4940,8 +5960,32 @@
           "omit_empty": true
         },
         {
-          "wire": "web_domains",
-          "go_name": "WebDomains",
+          "wire": "radius_user_ids",
+          "go_name": "RADIUSUserIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "regions",
+          "go_name": "Regions",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "ulp_user_group_ids",
+          "go_name": "UlpUserGroupIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "ulp_user_ids",
+          "go_name": "UlpUserIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "wireguard_user_ids",
+          "go_name": "WireguardUserIDs",
           "go_type": "[]string",
           "omit_empty": true
         },
@@ -5247,7 +6291,7 @@
         {
           "wire": "cloud_template",
           "go_name": "CloudTemplate",
-          "go_type": "string",
+          "go_type": "*FirewallZoneCloudTemplate",
           "omit_empty": true
         },
         {
@@ -5277,6 +6321,56 @@
         {
           "wire": "zone_key",
           "go_name": "ZoneKey",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.FirewallZoneCloudTemplate": {
+      "package": "unifi",
+      "go_name": "FirewallZoneCloudTemplate",
+      "generated": true,
+      "schema_resource": "FirewallZoneCloudTemplate",
+      "fields": [
+        {
+          "wire": "allow_overrides",
+          "go_name": "AllowOverrides",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "config_id",
+          "go_name": "ConfigID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "detached",
+          "go_name": "Detached",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "orchestration_id",
+          "go_name": "OrchestrationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "organization_id",
+          "go_name": "OrganizationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "revision_id",
+          "go_name": "RevisionID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "template_id",
+          "go_name": "TemplateID",
           "go_type": "string",
           "omit_empty": true
         }
@@ -6424,7 +7518,7 @@
         {
           "wire": "port",
           "go_name": "Port",
-          "go_type": "*int64",
+          "go_type": "string",
           "omit_empty": true
         },
         {
@@ -6484,6 +7578,12 @@
           "omit_empty": true
         },
         {
+          "wire": "address_matching_type",
+          "go_name": "AddressMatchingType",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "filter_type",
           "go_name": "FilterType",
           "go_type": "string",
@@ -6522,7 +7622,7 @@
         {
           "wire": "port",
           "go_name": "Port",
-          "go_type": "*int64",
+          "go_type": "string",
           "omit_empty": true
         }
       ]
@@ -6540,6 +7640,12 @@
           "omit_empty": true
         },
         {
+          "wire": "address_matching_type",
+          "go_name": "AddressMatchingType",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "filter_type",
           "go_name": "FilterType",
           "go_type": "string",
@@ -6578,7 +7684,7 @@
         {
           "wire": "port",
           "go_name": "Port",
-          "go_type": "*int64",
+          "go_type": "string",
           "omit_empty": true
         }
       ]
@@ -8474,6 +9580,12 @@
           "omit_empty": true
         },
         {
+          "wire": "device_mac",
+          "go_name": "DeviceMAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "enabled",
           "go_name": "Enabled",
           "go_type": "bool",
@@ -8490,6 +9602,12 @@
           "go_name": "RedistributeBgpRoutes",
           "go_type": "bool",
           "omit_empty": false
+        },
+        {
+          "wire": "redistribute_bgp_routes_metric_type",
+          "go_name": "RedistributeBgpRoutesMetricType",
+          "go_type": "string",
+          "omit_empty": true
         },
         {
           "wire": "redistribute_connected_routes",
@@ -8570,19 +9688,25 @@
         {
           "wire": "cost",
           "go_name": "Cost",
-          "go_type": "string",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
           "wire": "dead_interval",
           "go_name": "DeadInterval",
-          "go_type": "string",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
           "wire": "hello_interval",
           "go_name": "HelloInterval",
-          "go_type": "string",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "md5_authentication_keys",
+          "go_name": "Md5AuthenticationKeys",
+          "go_type": "[]OSPFRouterMd5AuthenticationKeys",
           "omit_empty": true
         },
         {
@@ -8598,8 +9722,34 @@
           "omit_empty": false
         },
         {
+          "wire": "plain_text_authentication_key",
+          "go_name": "PlainTextAuthenticationKey",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "priority",
           "go_name": "Priority",
+          "go_type": "*int64",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.OSPFRouterMd5AuthenticationKeys": {
+      "package": "unifi",
+      "go_name": "OSPFRouterMd5AuthenticationKeys",
+      "generated": true,
+      "schema_resource": "OSPFRouterMd5AuthenticationKeys",
+      "fields": [
+        {
+          "wire": "id",
+          "go_name": "ID",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "key",
+          "go_name": "Key",
           "go_type": "string",
           "omit_empty": true
         }
@@ -10243,12 +11393,6 @@
           "omit_empty": true
         },
         {
-          "wire": "attr_hidden_id",
-          "go_name": "HiddenID",
-          "go_type": "string",
-          "omit_empty": true
-        },
-        {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
@@ -10258,6 +11402,12 @@
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
+          "omit_empty": true
+        },
+        {
+          "wire": "cloud_template",
+          "go_name": "CloudTemplate",
+          "go_type": "*TrafficRouteCloudTemplate",
           "omit_empty": true
         },
         {
@@ -10277,6 +11427,12 @@
           "go_name": "Enabled",
           "go_type": "bool",
           "omit_empty": false
+        },
+        {
+          "wire": "hidden_id",
+          "go_name": "HiddenID",
+          "go_type": "string",
+          "omit_empty": true
         },
         {
           "wire": "ip_addresses",
@@ -10315,6 +11471,24 @@
           "omit_empty": true
         },
         {
+          "wire": "origin_id",
+          "go_name": "OriginID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "origin_type",
+          "go_name": "OriginType",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "predefined",
+          "go_name": "Predefined",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
           "wire": "regions",
           "go_name": "Regions",
           "go_type": "[]string",
@@ -10324,6 +11498,56 @@
           "wire": "target_devices",
           "go_name": "TargetDevices",
           "go_type": "[]TrafficRouteTargetDevices",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.TrafficRouteCloudTemplate": {
+      "package": "unifi",
+      "go_name": "TrafficRouteCloudTemplate",
+      "generated": true,
+      "schema_resource": "TrafficRouteCloudTemplate",
+      "fields": [
+        {
+          "wire": "allow_overrides",
+          "go_name": "AllowOverrides",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "config_id",
+          "go_name": "ConfigID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "detached",
+          "go_name": "Detached",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "orchestration_id",
+          "go_name": "OrchestrationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "organization_id",
+          "go_name": "OrganizationID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "revision_id",
+          "go_name": "RevisionID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "template_id",
+          "go_name": "TemplateID",
+          "go_type": "string",
           "omit_empty": true
         }
       ]
@@ -11818,6 +13042,18 @@
           "omit_empty": false
         },
         {
+          "wire": "interface_ipv6",
+          "go_name": "InterfaceIPV6",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "legacy_id",
+          "go_name": "LegacyID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "name",
           "go_name": "Name",
           "go_type": "string",
@@ -11830,10 +13066,22 @@
           "omit_empty": true
         },
         {
+          "wire": "preshared_key",
+          "go_name": "PresharedKey",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "public_key",
           "go_name": "PublicKey",
           "go_type": "string",
           "omit_empty": false
+        },
+        {
+          "wire": "ulp_user_id",
+          "go_name": "UlpUserID",
+          "go_type": "string",
+          "omit_empty": true
         }
       ]
     },
@@ -15437,30 +16685,6 @@
           "HasLength": false
         }
       },
-      "BGPConfig": {
-        "description": {
-          "Pattern": ".{0,128}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 128,
-          "HasLength": true
-        },
-        "uploaded_file_name": {
-          "Pattern": ".{0,256}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 256,
-          "HasLength": true
-        }
-      },
       "ChannelPlan": {
         "date": {
           "Pattern": "^$|^(20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])Z?$",
@@ -15612,6 +16836,19 @@
           "HasLength": false
         }
       },
+      "ClientInfoAssets": {
+        "url": {
+          "Pattern": ".{0,512}",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 512,
+          "HasLength": true
+        }
+      },
       "DHCPOption": {
         "code": {
           "Pattern": "^(?!(?:15|42|43|44|51|66|67|252)$)([7-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-4])$",
@@ -15667,71 +16904,6 @@
           "MinLength": 0,
           "MaxLength": 0,
           "HasLength": false
-        }
-      },
-      "DNSRecord": {
-        "key": {
-          "Pattern": ".{1,128}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 1,
-          "MaxLength": 128,
-          "HasLength": true
-        },
-        "port": {
-          "Pattern": "[1-9][0-9]{0,4}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 1,
-          "Max": 99999,
-          "HasBounds": true,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "priority": {
-          "Pattern": ".{1,128}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "record_type": {
-          "Pattern": "A|AAAA|CNAME|MX|NS|SRV|TXT",
-          "Values": [
-            "A",
-            "AAAA",
-            "CNAME",
-            "MX",
-            "NS",
-            "SRV",
-            "TXT"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "value": {
-          "Pattern": ".{1,256}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 1,
-          "MaxLength": 256,
-          "HasLength": true
         }
       },
       "Device": {
@@ -18031,320 +19203,6 @@
           "HasLength": false
         }
       },
-      "FirewallPolicy": {
-        "action": {
-          "Pattern": "ALLOW|BLOCK|REJECT",
-          "Values": [
-            "ALLOW",
-            "BLOCK",
-            "REJECT"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "connection_state_type": {
-          "Pattern": "ALL|RESPOND_ONLY|CUSTOM",
-          "Values": [
-            "ALL",
-            "RESPOND_ONLY",
-            "CUSTOM"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "connection_states": {
-          "Pattern": "NEW|INVALID|ESTABLISHED|RELATED",
-          "Values": [
-            "NEW",
-            "INVALID",
-            "ESTABLISHED",
-            "RELATED"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "icmp_typename": {
-          "Pattern": "ADDRESS_MASK_REPLY|ADDRESS_MASK_REQUEST|COMMUNICATION_PROHIBITED|DESTINATION_UNREACHABLE|ECHO_REPLY|ECHO_REQUEST|FRAGMENTATION_NEEDED|HOST_PRECEDENCE_VIOLATION|HOST_PROHIBITED|HOST_REDIRECT|HOST_UNKNOWN|HOST_UNREACHABLE|IP_HEADER_BAD|NETWORK_PROHIBITED|NETWORK_REDIRECT|NETWORK_UNKNOWN|NETWORK_UNREACHABLE|PARAMETER_PROBLEM|PORT_UNREACHABLE|PRECEDENCE_CUTOFF|PROTOCOL_UNREACHABLE|REDIRECT|REQUIRED_OPTION_MISSING|ROUTER_ADVERTISEMENT|ROUTER_SOLICITATION|SOURCE_QUENCH|SOURCE_ROUTE_FAILED|TIME_EXCEEDED|TIMESTAMP_REPLY|TIMESTAMP_REQUEST|TOS_HOST_REDIRECT|TOS_HOST_UNREACHABLE|TOS_NETWORK_REDIRECT|TOS_NETWORK_UNREACHABLE|TTL_ZERO_DURING_REASSEMBLY|TTL_ZERO_DURING_TRANSIT|ANY",
-          "Values": [
-            "ADDRESS_MASK_REPLY",
-            "ADDRESS_MASK_REQUEST",
-            "COMMUNICATION_PROHIBITED",
-            "DESTINATION_UNREACHABLE",
-            "ECHO_REPLY",
-            "ECHO_REQUEST",
-            "FRAGMENTATION_NEEDED",
-            "HOST_PRECEDENCE_VIOLATION",
-            "HOST_PROHIBITED",
-            "HOST_REDIRECT",
-            "HOST_UNKNOWN",
-            "HOST_UNREACHABLE",
-            "IP_HEADER_BAD",
-            "NETWORK_PROHIBITED",
-            "NETWORK_REDIRECT",
-            "NETWORK_UNKNOWN",
-            "NETWORK_UNREACHABLE",
-            "PARAMETER_PROBLEM",
-            "PORT_UNREACHABLE",
-            "PRECEDENCE_CUTOFF",
-            "PROTOCOL_UNREACHABLE",
-            "REDIRECT",
-            "REQUIRED_OPTION_MISSING",
-            "ROUTER_ADVERTISEMENT",
-            "ROUTER_SOLICITATION",
-            "SOURCE_QUENCH",
-            "SOURCE_ROUTE_FAILED",
-            "TIME_EXCEEDED",
-            "TIMESTAMP_REPLY",
-            "TIMESTAMP_REQUEST",
-            "TOS_HOST_REDIRECT",
-            "TOS_HOST_UNREACHABLE",
-            "TOS_NETWORK_REDIRECT",
-            "TOS_NETWORK_UNREACHABLE",
-            "TTL_ZERO_DURING_REASSEMBLY",
-            "TTL_ZERO_DURING_TRANSIT",
-            "ANY"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "icmp_v6_typename": {
-          "Pattern": "ADDRESS_UNREACHABLE|BAD_HEADER|BEYOND_SCOPE|COMMUNICATION_PROHIBITED|DESTINATION_UNREACHABLE|ECHO_REPLY|ECHO_REQUEST|FAILED_POLICY|NEIGHBOR_ADVERTISEMENT|NEIGHBOR_SOLICITATION|NO_ROUTE|PACKET_TOO_BIG|PARAMETER_PROBLEM|PORT_UNREACHABLE|REDIRECT|REJECT_ROUTE|ROUTER_ADVERTISEMENT|ROUTER_SOLICITATION|TIME_EXCEEDED|TTL_ZERO_DURING_REASSEMBLY|TTL_ZERO_DURING_TRANSIT|UNKNOWN_HEADER_TYPE|UNKNOWN_OPTION|ANY",
-          "Values": [
-            "ADDRESS_UNREACHABLE",
-            "BAD_HEADER",
-            "BEYOND_SCOPE",
-            "COMMUNICATION_PROHIBITED",
-            "DESTINATION_UNREACHABLE",
-            "ECHO_REPLY",
-            "ECHO_REQUEST",
-            "FAILED_POLICY",
-            "NEIGHBOR_ADVERTISEMENT",
-            "NEIGHBOR_SOLICITATION",
-            "NO_ROUTE",
-            "PACKET_TOO_BIG",
-            "PARAMETER_PROBLEM",
-            "PORT_UNREACHABLE",
-            "REDIRECT",
-            "REJECT_ROUTE",
-            "ROUTER_ADVERTISEMENT",
-            "ROUTER_SOLICITATION",
-            "TIME_EXCEEDED",
-            "TTL_ZERO_DURING_REASSEMBLY",
-            "TTL_ZERO_DURING_TRANSIT",
-            "UNKNOWN_HEADER_TYPE",
-            "UNKNOWN_OPTION",
-            "ANY"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "index": {
-          "Pattern": "[1-9][0-9]+",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "ip_version": {
-          "Pattern": "BOTH|IPV4|IPV6",
-          "Values": [
-            "BOTH",
-            "IPV4",
-            "IPV6"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "protocol": {
-          "Pattern": "all|([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])|tcp|udp|tcp_udp|ah|ax\\.25|dccp|ddp|egp|eigrp|encap|esp|etherip|fc|ggp|gre|hip|hmp|icmp|idpr-cmtp|idrp|igmp|igp|ip|ipcomp|ipencap|ipip|isis|iso-tp4|l2tp|manet|mobility-header|mpls-in-ip|ospf|pim|pup|rdp|rohc|rspf|rsvp|sctp|shim6|skip|st|udplite|vmtp|vrrp|wesp|xns-idp|xtp|ipv6|ipv6-frag|ipv6-nonxt|ipv6-opts|ipv6-route|icmpv6",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "FirewallPolicyDestination": {
-        "matching_target": {
-          "Pattern": "ANY|APP|APP_CATEGORY|IID|IP|NETWORK|REGION|WEB",
-          "Values": [
-            "ANY",
-            "APP",
-            "APP_CATEGORY",
-            "IID",
-            "IP",
-            "NETWORK",
-            "REGION",
-            "WEB"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "matching_target_type": {
-          "Pattern": "SPECIFIC|OBJECT",
-          "Values": [
-            "SPECIFIC",
-            "OBJECT"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "port_matching_type": {
-          "Pattern": "ANY|SPECIFIC|OBJECT",
-          "Values": [
-            "ANY",
-            "SPECIFIC",
-            "OBJECT"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "FirewallPolicySchedule": {
-        "mode": {
-          "Pattern": "ALWAYS|EVERY_DAY|EVERY_WEEK|ONE_TIME_ONLY|CUSTOM",
-          "Values": [
-            "ALWAYS",
-            "EVERY_DAY",
-            "EVERY_WEEK",
-            "ONE_TIME_ONLY",
-            "CUSTOM"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "repeat_on_days": {
-          "Pattern": "mon|tue|wed|thu|fri|sat|sun",
-          "Values": [
-            "mon",
-            "tue",
-            "wed",
-            "thu",
-            "fri",
-            "sat",
-            "sun"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "FirewallPolicySource": {
-        "matching_target": {
-          "Pattern": "ANY|CLIENT|EXTERNAL_SOURCE|IID|IP|MAC|NETWORK|REGION|USER_IDENTITY|USER_IDENTITY_ONE_CLICK_VPN|USER_IDENTITY_ONE_CLICK_WIFI|VPN_USER",
-          "Values": [
-            "ANY",
-            "CLIENT",
-            "EXTERNAL_SOURCE",
-            "IID",
-            "IP",
-            "MAC",
-            "NETWORK",
-            "REGION",
-            "USER_IDENTITY",
-            "USER_IDENTITY_ONE_CLICK_VPN",
-            "USER_IDENTITY_ONE_CLICK_WIFI",
-            "VPN_USER"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "matching_target_type": {
-          "Pattern": "SPECIFIC|OBJECT",
-          "Values": [
-            "SPECIFIC",
-            "OBJECT"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "port_matching_type": {
-          "Pattern": "ANY|SPECIFIC|OBJECT",
-          "Values": [
-            "ANY",
-            "SPECIFIC",
-            "OBJECT"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
       "FirewallRule": {
         "action": {
           "Pattern": "drop|reject|accept",
@@ -19077,138 +19935,6 @@
           "Min": 0,
           "Max": 0,
           "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "Nat": {
-        "ip_version": {
-          "Pattern": "IPV4|IPV6",
-          "Values": [
-            "IPV4",
-            "IPV6"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "port": {
-          "Pattern": "[1-9][0-9]{0,4}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 1,
-          "Max": 99999,
-          "HasBounds": true,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "protocol": {
-          "Pattern": "all|tcp|udp|tcp_udp",
-          "Values": [
-            "all",
-            "tcp",
-            "udp",
-            "tcp_udp"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "setting_preference": {
-          "Pattern": "auto|manual",
-          "Values": [
-            "auto",
-            "manual"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "type": {
-          "Pattern": "DNAT|SNAT|MASQUERADE",
-          "Values": [
-            "DNAT",
-            "SNAT",
-            "MASQUERADE"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "NatDestinationFilter": {
-        "filter_type": {
-          "Pattern": "NONE|ADDRESS_AND_PORT|FIREWALL_GROUPS|NETWORK_CONF|IID_AND_PORT",
-          "Values": [
-            "NONE",
-            "ADDRESS_AND_PORT",
-            "FIREWALL_GROUPS",
-            "NETWORK_CONF",
-            "IID_AND_PORT"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "port": {
-          "Pattern": "[1-9][0-9]{0,4}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 1,
-          "Max": 99999,
-          "HasBounds": true,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "NatSourceFilter": {
-        "filter_type": {
-          "Pattern": "NONE|ADDRESS_AND_PORT|FIREWALL_GROUPS|NETWORK_CONF|IID_AND_PORT",
-          "Values": [
-            "NONE",
-            "ADDRESS_AND_PORT",
-            "FIREWALL_GROUPS",
-            "NETWORK_CONF",
-            "IID_AND_PORT"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "port": {
-          "Pattern": "[1-9][0-9]{0,4}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 1,
-          "Max": 99999,
-          "HasBounds": true,
           "MinLength": 0,
           "MaxLength": 0,
           "HasLength": false
@@ -21086,6 +21812,30 @@
           "HasLength": false
         }
       },
+      "NetworkMembersGroup": {
+        "members": {
+          "Pattern": ".{1,100}",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 1,
+          "MaxLength": 100,
+          "HasLength": true
+        },
+        "name": {
+          "Pattern": ".{1,100}",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 1,
+          "MaxLength": 100,
+          "HasLength": true
+        }
+      },
       "NetworkNATOutboundIPAddresses": {
         "ip_address": {
           "Pattern": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
@@ -21177,23 +21927,6 @@
         "upload_kilobits_per_second": {
           "Pattern": "^[1-9][0-9]*$",
           "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "OSPFRouterAreas": {
-        "area_type": {
-          "Pattern": "normal|nssa|stub",
-          "Values": [
-            "normal",
-            "nssa",
-            "stub"
-          ],
           "Int64Values": null,
           "Min": 0,
           "Max": 0,
@@ -22096,143 +22829,6 @@
         "z": {
           "Pattern": "(^([-]?[\\d]+)$)|(^([-]?[\\d]+[.]?[\\d]+)$)",
           "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "TrafficRoute": {
-        "description": {
-          "Pattern": ".{0,128}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 128,
-          "HasLength": true
-        },
-        "matching_target": {
-          "Pattern": "DOMAIN|IP|INTERNET|REGION",
-          "Values": [
-            "DOMAIN",
-            "IP",
-            "INTERNET",
-            "REGION"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "TrafficRouteDomains": {
-        "domain": {
-          "Pattern": ".{1,256}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 1,
-          "MaxLength": 256,
-          "HasLength": true
-        },
-        "ports": {
-          "Pattern": "[1-9][0-9]{0,4}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 1,
-          "Max": 99999,
-          "HasBounds": true,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "TrafficRouteIPAddresses": {
-        "ip_version": {
-          "Pattern": "v4|v6",
-          "Values": [
-            "v4",
-            "v6"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "ports": {
-          "Pattern": "[1-9][0-9]{0,4}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 1,
-          "Max": 99999,
-          "HasBounds": true,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "TrafficRouteIPRanges": {
-        "ip_version": {
-          "Pattern": "v4|v6",
-          "Values": [
-            "v4",
-            "v6"
-          ],
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "TrafficRoutePortRanges": {
-        "port_start": {
-          "Pattern": "[1-9][0-9]{0,4}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 1,
-          "Max": 99999,
-          "HasBounds": true,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        },
-        "port_stop": {
-          "Pattern": "[1-9][0-9]{0,4}",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 1,
-          "Max": 99999,
-          "HasBounds": true,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "TrafficRouteTargetDevices": {
-        "type": {
-          "Pattern": "ALL_CLIENTS|CLIENT|NETWORK",
-          "Values": [
-            "ALL_CLIENTS",
-            "CLIENT",
-            "NETWORK"
-          ],
           "Int64Values": null,
           "Min": 0,
           "Max": 0,

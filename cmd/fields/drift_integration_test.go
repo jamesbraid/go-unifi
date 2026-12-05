@@ -17,8 +17,10 @@ import (
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
 )
 
-// v2Probes maps each hand-written schema in overrides/resources/ to the
-// live endpoint that serves it.
+// v2Probes maps each v2 definition the reader takes from the controller's
+// classes (cmd/fields/v2classes.go) to the live endpoint that serves it. The
+// floor snapshot's copy is compared, because the harness boots the floor
+// release and that snapshot is kept in the tree.
 //
 // Site.json is deliberately absent: every probe here is a bare GET against
 // a single site-scoped v2 collection (the one %s), and api/self/sites is
@@ -33,26 +35,22 @@ import (
 var v2Probes = []struct {
 	schemaFile string
 	path       string
-	// envelope names the key a true-v2 object carries its id under when
-	// overrides/fields.toml renames the generated _id to it. The generator
-	// adds that field itself, so the schema file does not carry it.
-	envelope string
 }{
-	{"FirewallZone.json", "/v2/api/site/%s/firewall/zone", ""},
-	{"FirewallPolicy.json", "/v2/api/site/%s/firewall-policies", ""},
-	{"TrafficRoute.json", "/v2/api/site/%s/trafficroutes", ""},
-	{"Nat.json", "/v2/api/site/%s/nat", ""},
-	{"DnsRecord.json", "/v2/api/site/%s/static-dns", ""},
-	{"OSPFRouter.json", "/v2/api/site/%s/ospf/router", ""},
-	{"BgpConfig.json", "/v2/api/site/%s/bgp/config", ""},
-	{"ApGroups.json", "/v2/api/site/%s/apgroups", ""},
-	{"NetworkMembersGroup.json", "/v2/api/site/%s/network-members-groups", "id"},
-	{"DeviceTag.json", "/v2/api/site/%s/device-tags", ""},
+	{"FirewallZone.json", "/v2/api/site/%s/firewall/zone"},
+	{"FirewallPolicy.json", "/v2/api/site/%s/firewall-policies"},
+	{"TrafficRoute.json", "/v2/api/site/%s/trafficroutes"},
+	{"Nat.json", "/v2/api/site/%s/nat"},
+	{"DnsRecord.json", "/v2/api/site/%s/static-dns"},
+	{"OSPFRouter.json", "/v2/api/site/%s/ospf/router"},
+	{"BgpConfig.json", "/v2/api/site/%s/bgp/config"},
+	{"ApGroups.json", "/v2/api/site/%s/apgroups"},
+	{"NetworkMembersGroup.json", "/v2/api/site/%s/network-members-groups"},
+	{"DeviceTag.json", "/v2/api/site/%s/device-tags"},
 }
 
-// TestIntegrationV2Drift compares the hand-written v2 schemas against what a
-// live controller actually serves. LiveOnly fields fail: they are upstream
-// drift our definitions are missing. SchemaOnly fields only log: absent
+// TestIntegrationV2Drift compares the v2 definitions read from the classes
+// against what a live controller actually serves. LiveOnly fields fail: the
+// controller writes something its DTO classes, as read, do not declare. SchemaOnly fields only log: absent
 // wire fields are normal for unset options.
 func TestIntegrationV2Drift(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), controllertest.HarnessBoot()+20*time.Minute)
@@ -119,7 +117,7 @@ func TestIntegrationV2Drift(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resourcesDir := filepath.Join(findModuleRoot(wd), "overrides", "resources")
+	resourcesDir := filepath.Join(findModuleRoot(wd), "schemas", "floor", "fields")
 
 	for _, probe := range v2Probes {
 		t.Run(probe.schemaFile, func(t *testing.T) {
@@ -161,18 +159,14 @@ func TestIntegrationV2Drift(t *testing.T) {
 				t.Fatalf("collection is empty after seeding; the seed above should have landed an object")
 			}
 
-			if probe.envelope != "" {
-				for _, o := range observed {
-					delete(o, probe.envelope)
-				}
-			}
 			r := driftCompare(observed, schema)
 			if len(r.SchemaOnly) > 0 {
 				t.Logf("schema-only fields (unset live, informational): %v", r.SchemaOnly)
 			}
 			if len(r.LiveOnly) > 0 {
-				t.Errorf("live controller emits fields missing from %s: %v — update overrides/resources/%s",
-					probe.schemaFile, r.LiveOnly, probe.schemaFile)
+				t.Errorf("live controller emits fields missing from %s: %v — the definition reader "+
+					"(cmd/fields/v2classes.go) did not find them in the route's DTO classes",
+					probe.schemaFile, r.LiveOnly)
 			}
 		})
 	}

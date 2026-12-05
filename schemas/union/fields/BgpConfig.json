@@ -1,6 +1,11 @@
 {
-  "description": ".{0,128}",
+  "description": "",
+  "device_mac": "",
   "enabled": "true|false",
+  "error": "true|false",
   "frr_bgpd_config": "",
-  "uploaded_file_name": ".{0,256}"
+  "last_error": "",
+  "redistribute_to_sd_wan": "true|false",
+  "redistribute_to_sd_wan_type": "",
+  "uploaded_file_name": ""
 }

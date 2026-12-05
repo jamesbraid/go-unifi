@@ -1,0 +1,12 @@
+{
+  "redistribute_to_sd_wan_type": {
+    "constants": [
+      "E1",
+      "E2"
+    ],
+    "json_value": {
+      "E1": "e1",
+      "E2": "e2"
+    }
+  }
+}

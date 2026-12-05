@@ -6,9 +6,8 @@ import (
 	"net/http"
 )
 
-// The NetworkMembersGroup type is generated from
-// overrides/resources/NetworkMembersGroup.json (a true-v2 object: wire "id",
-// no envelope fields — see overrides/fields.toml). The client methods stay
+// The NetworkMembersGroup type is generated from the controller's classes (a
+// true-v2 object: wire "id", no envelope fields — see overrides/fields.toml). The client methods stay
 // hand-written: the endpoint uses a plural path for List and a singular one
 // for the per-id operations, which the generated client cannot express.
 

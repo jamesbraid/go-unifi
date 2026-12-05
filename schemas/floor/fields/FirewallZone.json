@@ -1,8 +1,18 @@
 {
-    "cloud_template": "",
-    "default_zone": "true|false",
-    "external_id": "",
-    "name": "",
-    "network_ids": [""],
-    "zone_key": ""
+  "cloud_template": {
+    "allow_overrides": "true|false",
+    "config_id": "",
+    "detached": "true|false",
+    "orchestration_id": "",
+    "organization_id": "",
+    "revision_id": "",
+    "template_id": ""
+  },
+  "default_zone": "true|false",
+  "external_id": "",
+  "name": "",
+  "network_ids": [
+    ""
+  ],
+  "zone_key": ""
 }

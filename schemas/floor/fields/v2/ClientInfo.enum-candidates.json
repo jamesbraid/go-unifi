@@ -1,0 +1,150 @@
+{
+  "channel_width": {
+    "constants": [
+      "HT_20",
+      "HT_40",
+      "HT_80",
+      "HT_160",
+      "EHT_240",
+      "EHT_320",
+      "HT_1080",
+      "HT_2160",
+      "HT_4320"
+    ]
+  },
+  "mimo": {
+    "constants": [
+      "MIMO_1",
+      "MIMO_2",
+      "MIMO_3",
+      "MIMO_4"
+    ]
+  },
+  "mlo_details.channel_width": {
+    "constants": [
+      "HT_20",
+      "HT_40",
+      "HT_80",
+      "HT_160",
+      "EHT_240",
+      "EHT_320",
+      "HT_1080",
+      "HT_2160",
+      "HT_4320"
+    ]
+  },
+  "mlo_details.mimo": {
+    "constants": [
+      "MIMO_1",
+      "MIMO_2",
+      "MIMO_3",
+      "MIMO_4"
+    ]
+  },
+  "mlo_details.radio_proto": {
+    "constants": [
+      "A",
+      "B",
+      "G",
+      "NA",
+      "NG",
+      "AC",
+      "AX",
+      "BE"
+    ]
+  },
+  "radio_proto": {
+    "constants": [
+      "A",
+      "B",
+      "G",
+      "NA",
+      "NG",
+      "AC",
+      "AX",
+      "BE"
+    ]
+  },
+  "status": {
+    "constants": [
+      "ONLINE",
+      "OFFLINE"
+    ],
+    "json_value": {
+      "OFFLINE": "offline",
+      "ONLINE": "online"
+    }
+  },
+  "tags": {
+    "constants": [
+      "CONNECTION_TYPE_GATEWAY",
+      "CONNECTION_TYPE_WIRED_DEVICE",
+      "CONNECTION_TYPE_WIRELESS_DEVICE",
+      "ONLINE_UNIFI_CLIENT_DEVICES",
+      "ONLINE_CLIENT_DEVICES",
+      "ONLINE_WIRED_CLIENT_DEVICE",
+      "ONLINE_WIRELESS_CLIENT_DEVICE",
+      "ONLINE_GUEST_CLIENT",
+      "ONLINE_UNIFI_ACCESS_CLIENT_DEVICE",
+      "ONLINE_UNIFI_APOLLO_CLIENT_DEVICE",
+      "ONLINE_UNIFI_CONNECT_CLIENT_DEVICE",
+      "ONLINE_UNIFI_DRIVE_CLIENT_DEVICE",
+      "ONLINE_UNIFI_LED_CLIENT_DEVICE",
+      "ONLINE_UNIFI_NETWORK_CLIENT_DEVICE",
+      "ONLINE_UNIFI_PROTECT_CLIENT_DEVICE",
+      "ONLINE_UNIFI_REMOTE_CLIENT_DEVICE",
+      "ONLINE_UNIFI_TALK_CLIENT_DEVICE"
+    ],
+    "json_value": {
+      "CONNECTION_TYPE_GATEWAY": "connection_type_gateway_device",
+      "CONNECTION_TYPE_WIRED_DEVICE": "connection_type_wired_device",
+      "CONNECTION_TYPE_WIRELESS_DEVICE": "connection_type_wireless_device",
+      "ONLINE_CLIENT_DEVICES": "connected_client",
+      "ONLINE_GUEST_CLIENT": "connected_guest",
+      "ONLINE_UNIFI_ACCESS_CLIENT_DEVICE": "connected_unifi_access_client",
+      "ONLINE_UNIFI_APOLLO_CLIENT_DEVICE": "connected_unifi_apollo_client",
+      "ONLINE_UNIFI_CLIENT_DEVICES": "connected_unifi_client",
+      "ONLINE_UNIFI_CONNECT_CLIENT_DEVICE": "connected_unifi_connect_client",
+      "ONLINE_UNIFI_DRIVE_CLIENT_DEVICE": "connected_unifi_drive_client",
+      "ONLINE_UNIFI_LED_CLIENT_DEVICE": "connected_unifi_led_client",
+      "ONLINE_UNIFI_NETWORK_CLIENT_DEVICE": "connected_unifi_network_client",
+      "ONLINE_UNIFI_PROTECT_CLIENT_DEVICE": "connected_unifi_protect_client",
+      "ONLINE_UNIFI_REMOTE_CLIENT_DEVICE": "connected_unifi_remote_client",
+      "ONLINE_UNIFI_TALK_CLIENT_DEVICE": "connected_unifi_talk_client",
+      "ONLINE_WIRED_CLIENT_DEVICE": "connected_wired_client",
+      "ONLINE_WIRELESS_CLIENT_DEVICE": "connected_wireless_client"
+    }
+  },
+  "type": {
+    "constants": [
+      "WIRED",
+      "WIRELESS",
+      "VPN",
+      "TELEPORT"
+    ],
+    "subtype_names": [
+      "WIRED",
+      "WIRELESS",
+      "VPN"
+    ]
+  },
+  "vpn_type": {
+    "constants": [
+      "AUTO",
+      "IPSEC_VPN",
+      "OPENVPN_VPN",
+      "OPENVPN_CLIENT",
+      "OPENVPN_SERVER",
+      "PPTP_CLIENT",
+      "PPTP_SERVER",
+      "SDWAN_HUB_SPOKE_TUNNEL",
+      "SDWAN_MESH_TUNNEL",
+      "L2TP_SERVER",
+      "UID_SERVER",
+      "WIREGUARD_TELEPORT_SERVER",
+      "WIREGUARD_SERVER",
+      "WIREGUARD_CLIENT",
+      "WIREGUARD_SITE_TO_SITE"
+    ]
+  }
+}

@@ -29,14 +29,6 @@ func TestNumberOrWordFieldsDecodeBothWireForms(t *testing.T) {
 		decode func(t *testing.T, body string) string
 	}{
 		{
-			name: "FirewallPolicy.Protocol", number: `{"protocol":47}`, word: `{"protocol":"gre"}`,
-			decode: func(t *testing.T, body string) string {
-				var v FirewallPolicy
-				mustUnmarshal(t, body, &v)
-				return v.Protocol
-			},
-		},
-		{
 			name: "FirewallRule.Protocol", number: `{"protocol":47}`, word: `{"protocol":"gre"}`,
 			decode: func(t *testing.T, body string) string {
 				var v FirewallRule

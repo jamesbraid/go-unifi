@@ -8,7 +8,8 @@ import (
 	"github.com/ubiquiti-community/go-unifi/unifi/types"
 )
 
-// DeviceTag is a v2 API object (see overrides/resources/DeviceTag.json).
+// DeviceTag is a v2 API object, its definition read from the controller's
+// classes (see the [DeviceTag] table in overrides/fields.toml).
 // The only published verbs are List, below, and the assignment command;
 // no single-tag get, create, update or delete has ever been measured
 // against a live controller, so the generator emits none of them either

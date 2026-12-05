@@ -56,13 +56,14 @@ func TestFirewallPolicyAppMatchingRoundTrip(t *testing.T) {
 		t.Errorf("app_category_ids = %v", p.Destination.AppCategoryIDs)
 	}
 
-	// String-form numbers must decode too (types.Number tolerance).
-	var src FirewallPolicySource
-	if err := json.Unmarshal([]byte(`{"app_ids": ["589885"], "matching_target": "APP", "zone_id": "z"}`), &src); err != nil {
+	// String-form numbers must decode too (types.Number tolerance). App
+	// matching is a destination target: the source DTO has no app fields.
+	var dst FirewallPolicyDestination
+	if err := json.Unmarshal([]byte(`{"app_ids": ["589885"], "matching_target": "APP", "zone_id": "z"}`), &dst); err != nil {
 		t.Fatalf("unmarshal string-form app_ids: %v", err)
 	}
-	if len(src.AppIDs) != 1 || src.AppIDs[0] != 589885 {
-		t.Errorf("string-form app_ids = %v", src.AppIDs)
+	if len(dst.AppIDs) != 1 || dst.AppIDs[0] != 589885 {
+		t.Errorf("string-form app_ids = %v", dst.AppIDs)
 	}
 
 	// Marshal: populated app fields serialize as JSON number arrays…
@@ -79,7 +80,7 @@ func TestFirewallPolicyAppMatchingRoundTrip(t *testing.T) {
 
 	// …and absent app fields are omitted entirely (omitempty), so non-APP
 	// policies keep their existing wire shape.
-	b2, err := json.Marshal(FirewallPolicySource{ZoneID: "z", MatchingTarget: "ANY"})
+	b2, err := json.Marshal(FirewallPolicyDestination{ZoneID: "z", MatchingTarget: "ANY"})
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}

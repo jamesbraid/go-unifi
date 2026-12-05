@@ -1,0 +1,13 @@
+{
+  "record_type": {
+    "constants": [
+      "A",
+      "AAAA",
+      "CNAME",
+      "MX",
+      "NS",
+      "SRV",
+      "TXT"
+    ]
+  }
+}

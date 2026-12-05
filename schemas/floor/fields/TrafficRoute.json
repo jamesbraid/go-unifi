@@ -1,54 +1,67 @@
 {
-    "description": ".{0,128}",
-    "domains": [
+  "cloud_template": {
+    "allow_overrides": "true|false",
+    "config_id": "",
+    "detached": "true|false",
+    "orchestration_id": "",
+    "organization_id": "",
+    "revision_id": "",
+    "template_id": ""
+  },
+  "description": "",
+  "domains": [
+    {
+      "domain": "",
+      "port_ranges": [
         {
-            "domain": ".{1,256}",
-            "port_ranges": [
-                {
-                    "port_start": "[1-9][0-9]{0,4}",
-                    "port_stop": "[1-9][0-9]{0,4}"
-                }
-            ],
-            "ports": [
-                "[1-9][0-9]{0,4}"
-            ]
+          "port_start": "[0-9]+",
+          "port_stop": "[0-9]+"
         }
-    ],
-    "enabled": "true|false",
-    "ip_addresses": [
+      ],
+      "ports": [
+        "[0-9]+"
+      ]
+    }
+  ],
+  "enabled": "true|false",
+  "hidden_id": "",
+  "ip_addresses": [
+    {
+      "ip_or_subnet": "",
+      "ip_version": "",
+      "port_ranges": [
         {
-            "ip_or_subnet": "",
-            "ip_version": "v4|v6",
-            "port_ranges": [
-                {
-                    "port_start": "[1-9][0-9]{0,4}",
-                    "port_stop": "[1-9][0-9]{0,4}"
-                }
-            ],
-            "ports": [
-                "[1-9][0-9]{0,4}"
-            ]
+          "port_start": "[0-9]+",
+          "port_stop": "[0-9]+"
         }
-    ],
-    "ip_ranges": [
-        {
-            "ip_start": "",
-            "ip_stop": "",
-            "ip_version": "v4|v6"
-        }
-    ],
-    "kill_switch_enabled": "true|false",
-    "matching_target": "DOMAIN|IP|INTERNET|REGION",
-    "network_id": "",
-    "next_hop": "",
-    "regions": [
-        ""
-    ],
-    "target_devices": [
-        {
-            "client_mac": "",
-            "type": "ALL_CLIENTS|CLIENT|NETWORK",
-            "network_id": ""
-        }
-    ]
+      ],
+      "ports": [
+        "[0-9]+"
+      ]
+    }
+  ],
+  "ip_ranges": [
+    {
+      "ip_start": "",
+      "ip_stop": "",
+      "ip_version": ""
+    }
+  ],
+  "kill_switch_enabled": "true|false",
+  "matching_target": "",
+  "network_id": "",
+  "next_hop": "",
+  "origin_id": "",
+  "origin_type": "",
+  "predefined": "true|false",
+  "regions": [
+    ""
+  ],
+  "target_devices": [
+    {
+      "client_mac": "",
+      "network_id": "",
+      "type": ""
+    }
+  ]
 }

@@ -11,16 +11,18 @@ import (
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
 )
 
-// TestIntegrationV2EnumsMatchTheController checks the generated value lists
-// for the v2 resources against the controller itself, the same way the
-// firewall-policy test does: handed a value it cannot deserialize, the
-// controller answers with the enum class and every constant in it.
+// TestIntegrationV2EnumsMatchTheController checks the enum constants the
+// controller's classes give the v2 resources against the controller itself,
+// the same way the firewall-policy test does: handed a value it cannot
+// deserialize, the controller answers with the enum class and every constant
+// in it.
 //
-// These are v2 fields, hand-maintained in overrides/resources, and this
-// oracle is what caught record_type promising PTR and SOA the controller has
-// never accepted, and matching_target missing the REGION the controller
-// grew. Deserialization runs before any site-state validation, so none of
-// these probes needs seeding: a bare controller answers them all.
+// When these fields were written by hand, this oracle caught record_type
+// promising PTR and SOA the controller has never accepted, and
+// matching_target missing the REGION the controller grew. They are read from
+// the classes now, and this checks that read. Deserialization runs before
+// any site-state validation, so none of these probes needs seeding: a bare
+// controller answers them all.
 func TestIntegrationV2EnumsMatchTheController(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
 
@@ -44,35 +46,36 @@ func TestIntegrationV2EnumsMatchTheController(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		name      string
-		path      string
-		payload   map[string]any
-		generated []string
+		name     string
+		path     string
+		payload  map[string]any
+		document string
+		wire     string
 	}{
 		{
 			name: "DNSRecord.record_type", path: "static-dns",
-			payload:   map[string]any{"record_type": "NOT_A_VALID_VALUE_XYZ"},
-			generated: DNSRecordRecordTypeValues,
+			payload:  map[string]any{"record_type": "NOT_A_VALID_VALUE_XYZ"},
+			document: "DnsRecord", wire: "record_type",
 		},
 		{
 			name: "TrafficRoute.matching_target", path: "trafficroutes",
-			payload:   map[string]any{"matching_target": "NOT_A_VALID_VALUE_XYZ"},
-			generated: TrafficRouteMatchingTargetValues,
+			payload:  map[string]any{"matching_target": "NOT_A_VALID_VALUE_XYZ"},
+			document: "TrafficRoute", wire: "matching_target",
 		},
 		{
 			name: "Nat.type", path: "nat",
-			payload:   map[string]any{"type": "NOT_A_VALID_VALUE_XYZ"},
-			generated: NatTypeValues,
+			payload:  map[string]any{"type": "NOT_A_VALID_VALUE_XYZ"},
+			document: "Nat", wire: "type",
 		},
 		{
 			name: "Nat.ip_version", path: "nat",
-			payload:   map[string]any{"type": "SNAT", "ip_version": "NOT_A_VALID_VALUE_XYZ"},
-			generated: NatVersionValues,
+			payload:  map[string]any{"type": "SNAT", "ip_version": "NOT_A_VALID_VALUE_XYZ"},
+			document: "Nat", wire: "ip_version",
 		},
 		{
 			name: "Nat.setting_preference", path: "nat",
-			payload:   map[string]any{"type": "SNAT", "setting_preference": "NOT_A_VALID_VALUE_XYZ"},
-			generated: NatSettingPreferenceValues,
+			payload:  map[string]any{"type": "SNAT", "setting_preference": "NOT_A_VALID_VALUE_XYZ"},
+			document: "Nat", wire: "setting_preference",
 		},
 		{
 			name: "NatSourceFilter.filter_type", path: "nat",
@@ -80,27 +83,27 @@ func TestIntegrationV2EnumsMatchTheController(t *testing.T) {
 				"type":          "SNAT",
 				"source_filter": map[string]any{"filter_type": "NOT_A_VALID_VALUE_XYZ"},
 			},
-			generated: NatSourceFilterFilterTypeValues,
+			document: "Nat", wire: "source_filter.filter_type",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			want := controllerEnum(t, tc.path, tc.payload)
-			got := slices.Clone(tc.generated)
+			got := slices.Clone(classEnumConstants(t, tc.document, tc.wire))
 			slices.Sort(got)
 			if !slices.Equal(got, want) {
-				t.Errorf("the generated values for %s are %v; the controller accepts %v.\n\n"+
-					"This is a v2 field, so its definition is hand-maintained in "+
-					"overrides/resources -- update it there and regenerate.", tc.name, got, want)
+				t.Errorf("the classes give %s the constants %v; the controller accepts %v.\n\n"+
+					"The definition reader (cmd/fields/v2classes.go) picked the wrong enum "+
+					"class for this field.", tc.name, got, want)
 			}
 		})
 	}
 
 	// ospf/router area_type deserializes by toString(), which is lowercase,
 	// so a bad value draws no constant list and the oracle above cannot read
-	// it. Measure by acceptance instead: every generated value must create a
-	// router (deleted again at once -- the controller allows only one), and
-	// the uppercase constant name must stay rejected, or the lowercase list
-	// in overrides/resources/OSPFRouter.json has gone stale.
+	// it. Measure by acceptance instead: every @JsonValue spelling the class
+	// gives must create a router (deleted again at once -- the controller
+	// allows only one), and the uppercase constant name must stay rejected,
+	// or the class read no longer describes what the controller takes.
 	t.Run("OSPFRouterAreas.area_type", func(t *testing.T) {
 		lanID := firstNetworkIDForPurpose(ctx, t, s, c.Site, PurposeCorporate)
 		if lanID == "" {
@@ -134,7 +137,13 @@ func TestIntegrationV2EnumsMatchTheController(t *testing.T) {
 			return status, m
 		}
 
-		for _, v := range OSPFRouterAreasAreaTypeValues {
+		constants, spellings := classEnumCandidates(t, "OSPFRouter", "areas.area_type")
+		if len(spellings) != len(constants) {
+			t.Fatalf("the classes give areas.area_type %d constants but %d @JsonValue spellings: %v",
+				len(constants), len(spellings), spellings)
+		}
+		for _, constant := range constants {
+			v := spellings[constant]
 			if status, body := post(v); status != 200 && status != 201 {
 				t.Errorf("area_type %q was refused (HTTP %d): %v", v, status, body["message"])
 			}

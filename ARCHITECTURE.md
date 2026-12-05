@@ -63,10 +63,14 @@ schema, each tied to evidence:
   `schemas/behavior.json`, written by integration tests that create the
   object twice and diff what comes back; the tests fail when the controller
   stops agreeing with the record.
-- `overrides/resources/*.json` — hand-written schemas for v2 API resources
-  the field spec does not describe. The drift probe
-  (`go test -tags integration ./cmd/fields -run TestIntegrationV2Drift`)
+- v2 API resources, which the field spec does not describe, are read from
+  the controller's compiled classes at extraction (`cmd/fields/v2classes.go`):
+  each `v2_route` in `overrides/fields.toml` names a controller route, and
+  the DTO classes its methods take and return give the fields. The drift
+  probe (`go test -tags integration ./cmd/fields -run TestIntegrationV2Drift`)
   compares them against a live controller and fails on live-only fields.
+- `overrides/resources/*.json` — hand-written schemas for the two legacy v1
+  objects (`Site`, `SiteHealth`) with neither a field spec nor a route.
 
 Both are generator inputs, digested into the lock, and so is
 `schemas/behavior.json`: a re-measure moves the lock's input digest
@@ -118,9 +122,9 @@ wants a schema-bot app or PAT so its PRs trigger CI.
    discovered v1 surface.
 3. The **integration** suite and the drift probe
    (`go test -tags integration ./cmd/fields -run TestIntegrationV2Drift`)
-   run against the new controller on the schema PR. Drift-probe failures
-   are the discovered v2 fields: add them to `overrides/resources/` and
-   regenerate.
+   run against the new controller on the schema PR. A drift-probe failure
+   is a field the controller writes that its DTO classes, as read, do not
+   declare: a gap in `cmd/fields/v2classes.go`, not a field to type in.
 4. Re-measure ownership wherever the controller changed: run the ownership
    integration test (`unifi/preference_ownership_integration_test.go`) with
    `BEHAVIOR_WRITE=1` on the standalone harness, then on the UniFi OS

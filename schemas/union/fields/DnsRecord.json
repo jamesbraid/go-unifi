@@ -1,10 +1,19 @@
 {
+  "cloud_template": {
+    "allow_overrides": "true|false",
+    "config_id": "",
+    "detached": "true|false",
+    "orchestration_id": "",
+    "organization_id": "",
+    "revision_id": "",
+    "template_id": ""
+  },
   "enabled": "true|false",
-  "key": ".{1,128}",
-  "port": "[1-9][0-9]{0,4}",
-  "priority": ".{1,128}",
-  "record_type": "A|AAAA|CNAME|MX|NS|SRV|TXT",
-  "ttl": "",
-  "value": ".{1,256}",
-  "weight": ""
+  "key": "",
+  "port": "[0-9]+",
+  "priority": "[0-9]+",
+  "record_type": "",
+  "ttl": "[0-9]+",
+  "value": "",
+  "weight": "[0-9]+"
 }

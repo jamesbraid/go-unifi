@@ -1,0 +1,45 @@
+{
+  "ip_addresses.ip_version": {
+    "constants": [
+      "V4",
+      "V6"
+    ],
+    "json_value": {
+      "V4": "v4",
+      "V6": "v6"
+    }
+  },
+  "ip_ranges.ip_version": {
+    "constants": [
+      "V4",
+      "V6"
+    ],
+    "json_value": {
+      "V4": "v4",
+      "V6": "v6"
+    }
+  },
+  "matching_target": {
+    "constants": [
+      "DOMAIN",
+      "INTERNET",
+      "IP",
+      "REGION"
+    ]
+  },
+  "origin_type": {
+    "constants": [
+      "OBJECT_PBR"
+    ],
+    "json_value": {
+      "OBJECT_PBR": "object_pbr"
+    }
+  },
+  "target_devices.type": {
+    "constants": [
+      "ALL_CLIENTS",
+      "CLIENT",
+      "NETWORK"
+    ]
+  }
+}

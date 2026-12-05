@@ -6,7 +6,8 @@ import (
 	"net/http"
 )
 
-// ClientInfo is a v2 API object (see overrides/resources/ClientInfo.json).
+// ClientInfo is a v2 API object, its definition read from the controller's
+// classes (see the [ClientInfo] table in overrides/fields.toml).
 // Read via three endpoints -- clients/active, clients/local/{mac} and
 // clients/history -- each with its own fixed query parameters, so all
 // three stay hand-written below; there is no create, update or delete.

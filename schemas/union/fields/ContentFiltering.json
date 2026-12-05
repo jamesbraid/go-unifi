@@ -1,13 +1,43 @@
 {
-  "allow_list": [],
-  "block_list": [],
-  "categories": [],
-  "client_macs": [],
+  "allow_list": [
+    ""
+  ],
+  "block_list": [
+    ""
+  ],
+  "categories": [
+    ""
+  ],
+  "client_macs": [
+    ""
+  ],
+  "cloud_template": {
+    "allow_overrides": "true|false",
+    "config_id": "",
+    "detached": "true|false",
+    "orchestration_id": "",
+    "organization_id": "",
+    "revision_id": "",
+    "template_id": ""
+  },
   "enabled": "true|false",
   "name": "",
-  "network_ids": [],
-  "safe_search": [],
+  "network_ids": [
+    ""
+  ],
+  "safe_search": [
+    ""
+  ],
   "schedule": {
-    "mode": ""
+    "date": "",
+    "date_end": "",
+    "date_start": "",
+    "mode": "",
+    "repeat_on_days": [
+      ""
+    ],
+    "time_all_day": "true|false",
+    "time_range_end": "",
+    "time_range_start": ""
   }
 }

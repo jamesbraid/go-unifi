@@ -3,7 +3,10 @@
 package unifi
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -11,6 +14,7 @@ import (
 	"time"
 
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
+	"github.com/ubiquiti-community/go-unifi/internal/fields"
 )
 
 // enumClassRe pulls the accepted values out of the controller's own
@@ -18,15 +22,56 @@ import (
 // constants: `... not one of the values accepted for Enum class: [A, B]`.
 var enumClassRe = regexp.MustCompile(`not one of the values accepted for Enum class: \[([^\]]*)\]`)
 
-// TestIntegrationFirewallPolicyEnumsMatchTheController checks the generated
-// value lists for the firewall policy against the controller itself.
+// classEnumCandidates reads what the controller's classes say an enum-typed
+// v2 field may carry: the side file the definition reader writes beside each
+// v2 document (cmd/fields/v2classes.go). The floor snapshot's copy is read,
+// because the integration harnesses boot the floor release
+// (schemas/FLOOR_VERSION) and it is the snapshot kept in the tree.
 //
-// These are v2 fields, so their definitions are hand-maintained in
-// overrides/resources rather than extracted from the controller's own schema
-// files -- nothing keeps them honest except a measurement. The controller
-// turns out to be a good oracle for the enum-typed ones: handed a value it
-// cannot deserialize, it answers with the enum class and every constant in
-// it, which is the list this compares against.
+// The definition types these fields as plain strings and publishes no value
+// list; these candidates are what a measurement confirms.
+func classEnumCandidates(t *testing.T, document, path string) (constants []string, jsonValues map[string]string) {
+	t.Helper()
+	root := fields.ModuleRoot()
+	if root == "" {
+		t.Fatal("unable to locate the module root (go.mod)")
+	}
+	file := filepath.Join(root, "schemas", "floor", "fields", "v2", document+".enum-candidates.json")
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatalf("read the class enum candidates: %v", err)
+	}
+	var doc map[string]struct {
+		Constants []string          `json:"constants"`
+		JSONValue map[string]string `json:"json_value"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatalf("decode %s: %v", file, err)
+	}
+	entry, ok := doc[path]
+	if !ok || len(entry.Constants) == 0 {
+		t.Fatalf("%s names no enum constants for %s", file, path)
+	}
+	return entry.Constants, entry.JSONValue
+}
+
+// classEnumConstants is classEnumCandidates' constant names alone.
+func classEnumConstants(t *testing.T, document, path string) []string {
+	t.Helper()
+	constants, _ := classEnumCandidates(t, document, path)
+	return constants
+}
+
+// TestIntegrationFirewallPolicyEnumsMatchTheController checks the enum
+// constants the controller's classes give the firewall policy against the
+// controller itself.
+//
+// These are v2 fields, read from the controller's compiled classes rather
+// than from its own schema files, and a class read is checked by nothing
+// except a measurement. The controller turns out to be a good oracle for the
+// enum-typed ones: handed a value it cannot deserialize, it answers with the
+// enum class and every constant in it, which is the list this compares
+// against.
 func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
 	path := "/v2/api/site/" + c.Site + "/firewall-policies"
@@ -70,26 +115,15 @@ func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 		return values
 	}
 
-	for _, tc := range []struct {
-		field     string
-		generated []string
-	}{
-		{"connection_state_type", FirewallPolicyConnectionStateTypeValues},
-		// FirewallPolicyVersionValues, not ...IPVersionValues: the generated
-		// identifier is composed from the Go field name (Version), not the
-		// wire name. FieldConstraints["FirewallPolicy"]["ip_version"] is the
-		// form that does not require knowing that.
-		{"ip_version", FirewallPolicyVersionValues},
-	} {
-		t.Run(tc.field, func(t *testing.T) {
-			want := controllerEnum(tc.field)
-			got := slices.Clone(tc.generated)
+	for _, field := range []string{"connection_state_type", "ip_version"} {
+		t.Run(field, func(t *testing.T) {
+			want := controllerEnum(field)
+			got := slices.Clone(classEnumConstants(t, "FirewallPolicy", field))
 			slices.Sort(got)
 			if !slices.Equal(got, want) {
-				t.Errorf("the generated values for %s are %v; the controller accepts %v.\n\n"+
-					"This is a v2 field, so its definition is hand-maintained in "+
-					"overrides/resources/FirewallPolicy.json -- update it there and "+
-					"regenerate.", tc.field, got, want)
+				t.Errorf("the classes give %s the constants %v; the controller accepts %v.\n\n"+
+					"The definition reader (cmd/fields/v2classes.go) picked the wrong enum "+
+					"class for this field.", field, got, want)
 			}
 		})
 	}
@@ -99,34 +133,28 @@ func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 	// to share one union list across both, which is how DEVICE (accepted by
 	// neither side) survived in it for so long.
 	for _, tc := range []struct {
-		name      string
-		override  map[string]any
-		generated []string
+		name     string
+		override map[string]any
 	}{
 		{
-			name:      "source.matching_target",
-			override:  map[string]any{"source": map[string]any{"matching_target": "NOT_A_VALID_VALUE_XYZ"}},
-			generated: FirewallPolicySourceMatchingTargetValues,
+			name:     "source.matching_target",
+			override: map[string]any{"source": map[string]any{"matching_target": "NOT_A_VALID_VALUE_XYZ"}},
 		},
 		{
-			name:      "destination.matching_target",
-			override:  map[string]any{"destination": map[string]any{"matching_target": "NOT_A_VALID_VALUE_XYZ"}},
-			generated: FirewallPolicyDestinationMatchingTargetValues,
+			name:     "destination.matching_target",
+			override: map[string]any{"destination": map[string]any{"matching_target": "NOT_A_VALID_VALUE_XYZ"}},
 		},
 		{
-			name:      "source.matching_target_type",
-			override:  map[string]any{"source": map[string]any{"matching_target": "ANY", "matching_target_type": "NOT_A_VALID_VALUE_XYZ"}},
-			generated: FirewallPolicySourceMatchingTargetTypeValues,
+			name:     "source.matching_target_type",
+			override: map[string]any{"source": map[string]any{"matching_target": "ANY", "matching_target_type": "NOT_A_VALID_VALUE_XYZ"}},
 		},
 		{
-			name:      "source.port_matching_type",
-			override:  map[string]any{"source": map[string]any{"matching_target": "ANY", "port_matching_type": "NOT_A_VALID_VALUE_XYZ"}},
-			generated: FirewallPolicySourcePortMatchingTypeValues,
+			name:     "source.port_matching_type",
+			override: map[string]any{"source": map[string]any{"matching_target": "ANY", "port_matching_type": "NOT_A_VALID_VALUE_XYZ"}},
 		},
 		{
-			name:      "connection_states",
-			override:  map[string]any{"connection_state_type": "CUSTOM", "connection_states": []string{"NOT_A_VALID_VALUE_XYZ"}},
-			generated: FirewallPolicyConnectionStatesValues,
+			name:     "connection_states",
+			override: map[string]any{"connection_state_type": "CUSTOM", "connection_states": []string{"NOT_A_VALID_VALUE_XYZ"}},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -139,23 +167,21 @@ func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 			}
 			want := strings.Split(match[1], ", ")
 			slices.Sort(want)
-			got := slices.Clone(tc.generated)
+			got := slices.Clone(classEnumConstants(t, "FirewallPolicy", tc.name))
 			slices.Sort(got)
 			if !slices.Equal(got, want) {
-				t.Errorf("the generated values for %s are %v; the controller accepts %v.\n\n"+
-					"This is a v2 field, so its definition is hand-maintained in "+
-					"overrides/resources/FirewallPolicy.json -- update it there and "+
-					"regenerate.", tc.name, got, want)
+				t.Errorf("the classes give %s the constants %v; the controller accepts %v.\n\n"+
+					"The definition reader (cmd/fields/v2classes.go) picked the wrong enum "+
+					"class for this field.", tc.name, got, want)
 			}
 		})
 	}
 
 	// The ICMP typenames are not enum-typed on the write DTO: any string
 	// deserializes, and an unknown one is silently coerced to ANY on the
-	// stored object. The generated list is the document's own enum -- the
-	// only values a stored policy can carry -- so what is checkable live is
-	// the mechanism: a real constant survives the round trip, an invented
-	// one comes back ANY.
+	// stored object. The stored object's enum is the only set of values a
+	// policy can carry, so what is checkable live is the mechanism: a real
+	// constant survives the round trip, an invented one comes back ANY.
 	t.Run("icmp_typename", func(t *testing.T) {
 		status, body := post(map[string]any{
 			"protocol": "icmp", "ip_version": "IPV4", "icmp_typename": "ECHO_REQUEST",
@@ -179,10 +205,9 @@ func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 	})
 
 	// protocol is not an enum on the wire: it takes protocol names and
-	// numbers, so the generated form is a pattern rather than a value list.
-	// What matters is that the names the definition claims are really
-	// accepted, and that the two ICMP flavours are, since they were missing
-	// until measured.
+	// numbers, and the class declares it a plain string. What matters is
+	// that these names are really accepted, and that the two ICMP flavours
+	// are, since they were missing until measured.
 	t.Run("protocol", func(t *testing.T) {
 		for _, tc := range []struct{ proto, version string }{
 			{"all", "BOTH"}, {"tcp_udp", "IPV4"}, {"icmp", "IPV4"}, {"icmpv6", "IPV6"}, {"6", "IPV4"},

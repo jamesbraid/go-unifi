@@ -17,6 +17,8 @@ ARTIFACT           source-location projection of capture.lock.json (tracked)
 GENERATED_SHA256   complete generated-output digest (tracked)
 behavior.json      measured controller behaviour, a generator input (tracked)
 fields/            extracted structural snapshot plus overlays (gitignored)
+fields/v2/         what the classes say about v2 objects that is not yet
+                   published: enum candidates and subtype branches
 metadata/          extracted sensitivity input (gitignored)
 ```
 
@@ -81,8 +83,8 @@ rotation are release-workflow concerns, not part of this initial contract.
 ## Override layers
 
 Schema adjustments are human-maintained under [overrides/](../overrides/)
-(whole-resource definitions in `resources/`, declarative field pins and
-compat fields in `fields.toml`), with conditional logic in
+(the two legacy whole-resource definitions in `resources/`, declarative
+field pins, compat fields and v2 routes in `fields.toml`), with conditional logic in
 `cmd/fields/main.go` FieldProcessors and hand-written client code in
 `unifi/`. See the comments at the top of `overrides/fields.toml` for the
 selection rules. Hand-written files must not re-declare generated types (the
@@ -91,8 +93,8 @@ generator fails with a collision error naming the offending file).
 ## Live verification
 
 `go test -tags integration ./internal/controllertest/ ./cmd/fields/` boots a
-disposable simulation-mode controller and compares the hand-written v2
-schemas in `overrides/resources/` against what the live API serves. The
+disposable simulation-mode controller and compares the v2 definitions read
+from the controller's classes against what the live API serves. The
 default image is already the published simulation image of the current
 schema build (`admin`/`admin`, no setup wizard), so a bare run tests the
 right version with no setup.

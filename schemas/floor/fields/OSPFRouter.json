@@ -1,31 +1,40 @@
 {
-    "announce_default_route": "true|false",
-    "areas": [
+  "announce_default_route": "true|false",
+  "areas": [
+    {
+      "area_id": "",
+      "area_type": "",
+      "name": "",
+      "network_ids": [
+        ""
+      ]
+    }
+  ],
+  "device_mac": "",
+  "enabled": "true|false",
+  "interfaces": [
+    {
+      "authentication_type": "",
+      "cost": "[0-9]+",
+      "dead_interval": "[0-9]+",
+      "hello_interval": "[0-9]+",
+      "md5_authentication_keys": [
         {
-            "area_id": "",
-            "area_type": "normal|nssa|stub",
-            "name": "",
-            "network_ids": [
-                ""
-            ]
+          "id": "[0-9]+",
+          "key": ""
         }
-    ],
-    "enabled": "true|false",
-    "interfaces": [
-        {
-            "authentication_type": "",
-            "cost": "",
-            "dead_interval": "",
-            "hello_interval": "",
-            "network_id": "",
-            "passive_interface": "true|false",
-            "priority": ""
-        }
-    ],
-    "redistribute_bgp_routes": "true|false",
-    "redistribute_connected_routes": "true|false",
-    "redistribute_connected_routes_metric_type": "",
-    "redistribute_static_routes": "true|false",
-    "redistribute_static_routes_metric_type": "",
-    "router_id": ""
+      ],
+      "network_id": "",
+      "passive_interface": "true|false",
+      "plain_text_authentication_key": "",
+      "priority": "[0-9]+"
+    }
+  ],
+  "redistribute_bgp_routes": "true|false",
+  "redistribute_bgp_routes_metric_type": "",
+  "redistribute_connected_routes": "true|false",
+  "redistribute_connected_routes_metric_type": "",
+  "redistribute_static_routes": "true|false",
+  "redistribute_static_routes_metric_type": "",
+  "router_id": ""
 }

@@ -1,7 +1,8 @@
 {
-    "name": "",
-    "device_macs": [
-        ""
-    ],
-    "for_wlanconf": "true|false"
+  "device_macs": [
+    ""
+  ],
+  "external_id": "",
+  "for_wlanconf": "true|false",
+  "name": ""
 }

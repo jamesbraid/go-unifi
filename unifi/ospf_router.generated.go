@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+
+	"github.com/ubiquiti-community/go-unifi/unifi/types"
 )
 
 type OSPFRouter struct {
@@ -21,9 +23,11 @@ type OSPFRouter struct {
 
 	AnnounceDefaultRoute                  bool                   `json:"announce_default_route"`
 	Areas                                 []OSPFRouterAreas      `json:"areas,omitempty"`
+	DeviceMAC                             string                 `json:"device_mac,omitempty"`
 	Enabled                               bool                   `json:"enabled"`
 	Interfaces                            []OSPFRouterInterfaces `json:"interfaces,omitempty"`
 	RedistributeBgpRoutes                 bool                   `json:"redistribute_bgp_routes"`
+	RedistributeBgpRoutesMetricType       string                 `json:"redistribute_bgp_routes_metric_type,omitempty"`
 	RedistributeConnectedRoutes           bool                   `json:"redistribute_connected_routes"`
 	RedistributeConnectedRoutesMetricType string                 `json:"redistribute_connected_routes_metric_type,omitempty"`
 	RedistributeStaticRoutes              bool                   `json:"redistribute_static_routes"`
@@ -49,7 +53,7 @@ func (dst *OSPFRouter) UnmarshalJSON(b []byte) error {
 
 type OSPFRouterAreas struct {
 	AreaID     string   `json:"area_id,omitempty"`
-	AreaType   string   `json:"area_type,omitempty"` // normal|nssa|stub
+	AreaType   string   `json:"area_type,omitempty"`
 	Name       string   `json:"name,omitempty"`
 	NetworkIDs []string `json:"network_ids,omitempty"`
 }
@@ -71,18 +75,25 @@ func (dst *OSPFRouterAreas) UnmarshalJSON(b []byte) error {
 }
 
 type OSPFRouterInterfaces struct {
-	AuthenticationType string `json:"authentication_type,omitempty"`
-	Cost               string `json:"cost,omitempty"`
-	DeadInterval       string `json:"dead_interval,omitempty"`
-	HelloInterval      string `json:"hello_interval,omitempty"`
-	NetworkID          string `json:"network_id,omitempty"`
-	PassiveInterface   bool   `json:"passive_interface"`
-	Priority           string `json:"priority,omitempty"`
+	AuthenticationType         string                            `json:"authentication_type,omitempty"`
+	Cost                       *int64                            `json:"cost,omitempty"`
+	DeadInterval               *int64                            `json:"dead_interval,omitempty"`
+	HelloInterval              *int64                            `json:"hello_interval,omitempty"`
+	Md5AuthenticationKeys      []OSPFRouterMd5AuthenticationKeys `json:"md5_authentication_keys,omitempty"`
+	NetworkID                  string                            `json:"network_id,omitempty"`
+	PassiveInterface           bool                              `json:"passive_interface"`
+	PlainTextAuthenticationKey string                            `json:"plain_text_authentication_key,omitempty"`
+	Priority                   *int64                            `json:"priority,omitempty"`
 }
 
 func (dst *OSPFRouterInterfaces) UnmarshalJSON(b []byte) error {
 	type Alias OSPFRouterInterfaces
 	aux := &struct {
+		Cost          *types.Number `json:"cost"`
+		DeadInterval  *types.Number `json:"dead_interval"`
+		HelloInterval *types.Number `json:"hello_interval"`
+		Priority      *types.Number `json:"priority"`
+
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -91,6 +102,69 @@ func (dst *OSPFRouterInterfaces) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+	if aux.Cost != nil {
+		if val, err := aux.Cost.Int64(); err == nil {
+			dst.Cost = &val
+		} else if string(*aux.Cost) == "" {
+			var zero int64
+			dst.Cost = &zero
+		}
+	}
+	if aux.DeadInterval != nil {
+		if val, err := aux.DeadInterval.Int64(); err == nil {
+			dst.DeadInterval = &val
+		} else if string(*aux.DeadInterval) == "" {
+			var zero int64
+			dst.DeadInterval = &zero
+		}
+	}
+	if aux.HelloInterval != nil {
+		if val, err := aux.HelloInterval.Int64(); err == nil {
+			dst.HelloInterval = &val
+		} else if string(*aux.HelloInterval) == "" {
+			var zero int64
+			dst.HelloInterval = &zero
+		}
+	}
+	if aux.Priority != nil {
+		if val, err := aux.Priority.Int64(); err == nil {
+			dst.Priority = &val
+		} else if string(*aux.Priority) == "" {
+			var zero int64
+			dst.Priority = &zero
+		}
+	}
+
+	return nil
+}
+
+type OSPFRouterMd5AuthenticationKeys struct {
+	ID  *int64 `json:"id,omitempty"`
+	Key string `json:"key,omitempty"`
+}
+
+func (dst *OSPFRouterMd5AuthenticationKeys) UnmarshalJSON(b []byte) error {
+	type Alias OSPFRouterMd5AuthenticationKeys
+	aux := &struct {
+		ID *types.Number `json:"id"`
+
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+	if aux.ID != nil {
+		if val, err := aux.ID.Int64(); err == nil {
+			dst.ID = &val
+		} else if string(*aux.ID) == "" {
+			var zero int64
+			dst.ID = &zero
+		}
 	}
 
 	return nil

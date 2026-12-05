@@ -19,12 +19,12 @@ type FirewallZone struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
-	CloudTemplate string   `json:"cloud_template,omitempty"`
-	DefaultZone   *bool    `json:"default_zone,omitempty"`
-	ExternalID    string   `json:"external_id,omitempty"`
-	Name          string   `json:"name,omitempty"`
-	NetworkIDs    []string `json:"network_ids"`
-	ZoneKey       string   `json:"zone_key,omitempty"`
+	CloudTemplate *FirewallZoneCloudTemplate `json:"cloud_template,omitempty"`
+	DefaultZone   *bool                      `json:"default_zone,omitempty"`
+	ExternalID    string                     `json:"external_id,omitempty"`
+	Name          string                     `json:"name,omitempty"`
+	NetworkIDs    []string                   `json:"network_ids"`
+	ZoneKey       string                     `json:"zone_key,omitempty"`
 }
 
 // MarshalJSON fixes up the write shape of this type.
@@ -65,6 +65,32 @@ func (FirewallZone) readOnlyWire() []string {
 
 func (dst *FirewallZone) UnmarshalJSON(b []byte) error {
 	type Alias FirewallZone
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+
+	return nil
+}
+
+type FirewallZoneCloudTemplate struct {
+	AllowOverrides  bool   `json:"allow_overrides"`
+	ConfigID        string `json:"config_id,omitempty"`
+	Detached        bool   `json:"detached"`
+	OrchestrationID string `json:"orchestration_id,omitempty"`
+	OrganizationID  string `json:"organization_id,omitempty"`
+	RevisionID      string `json:"revision_id,omitempty"`
+	TemplateID      string `json:"template_id,omitempty"`
+}
+
+func (dst *FirewallZoneCloudTemplate) UnmarshalJSON(b []byte) error {
+	type Alias FirewallZoneCloudTemplate
 	aux := &struct {
 		*Alias
 	}{

@@ -11,8 +11,10 @@ import (
 type DeviceTag struct {
 	ID string `json:"_id,omitempty"`
 
-	MemberDeviceMacs []string `json:"member_device_macs"`
-	Name             string   `json:"name"`
+	DeviceMACAdditions []string `json:"device_mac_additions,omitempty"`
+	DeviceMACRemovals  []string `json:"device_mac_removals,omitempty"`
+	MemberDeviceMacs   []string `json:"member_device_macs"`
+	Name               string   `json:"name"`
 }
 
 func (dst *DeviceTag) UnmarshalJSON(b []byte) error {

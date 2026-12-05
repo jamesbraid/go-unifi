@@ -3,7 +3,11 @@
     ""
   ],
   "interface_ip": "",
+  "interface_ipv6": "",
+  "legacy_id": "",
   "name": "",
   "network_id": "",
-  "public_key": ""
+  "preshared_key": "",
+  "public_key": "",
+  "ulp_user_id": ""
 }

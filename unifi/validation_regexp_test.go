@@ -2,7 +2,6 @@ package unifi
 
 import (
 	"regexp"
-	"strings"
 	"testing"
 )
 
@@ -68,44 +67,4 @@ func TestFieldValidationPatternsCompile(t *testing.T) {
 		t.Fatal("no patterns were checked")
 	}
 	t.Logf("checked %d patterns; %d need lookaround Go does not have", checked, len(seen))
-}
-
-// TestProtocolNamesAreMatchedLiterally guards the one protocol name carrying
-// a character the regex would otherwise read as syntax.
-//
-// The firewall policy protocol pattern is assembled from names measured
-// against the controller, and one of them is "ax.25". Joined unescaped, its
-// dot matches any character, so the pattern accepted axX25 -- a strict
-// superset of what the controller takes, and a value it rejects.
-func TestProtocolNamesAreMatchedLiterally(t *testing.T) {
-	pattern, ok := FieldValidationPatterns["FirewallPolicy"]["protocol"]
-	if !ok {
-		t.Fatal("FirewallPolicy.protocol has no published pattern")
-	}
-	re, err := regexp.Compile("^(?:" + pattern + ")$")
-	if err != nil {
-		t.Fatalf("compile: %v", err)
-	}
-
-	for _, accepted := range []string{"ax.25", "all", "tcp", "icmp", "icmpv6", "6", "58"} {
-		if !re.MatchString(accepted) {
-			t.Errorf("%q is rejected; it was measured as accepted by the controller", accepted)
-		}
-	}
-	for _, refused := range []string{"axX25", "ax25", "not-a-protocol", "icmpvX"} {
-		if re.MatchString(refused) {
-			t.Errorf("%q matches; a name's punctuation must be matched literally, not as regex syntax", refused)
-		}
-	}
-
-	// Every literal name in the alternation should be matched as itself.
-	for _, token := range strings.Split(pattern, "|") {
-		if strings.ContainsAny(token, "()[]{}*+?^$") {
-			continue // the numeric range, not a name
-		}
-		name := strings.ReplaceAll(token, `\.`, ".")
-		if !re.MatchString(name) {
-			t.Errorf("the pattern does not match its own name token %q", name)
-		}
-	}
 }

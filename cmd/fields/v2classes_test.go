@@ -3,10 +3,12 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	cf "github.com/Slummp/classfileparser"
 	"github.com/stretchr/testify/require"
+	"github.com/ubiquiti-community/go-unifi/internal/fields"
 )
 
 // Class files are awkward to commit, so these tests build the decoded form
@@ -69,6 +71,38 @@ func TestV2ResourcesDeriveTheDocumentName(t *testing.T) {
 
 	_, err = v2Resources(map[string]resourceOverride{"Nat": {V2Document: "Nat"}})
 	require.ErrorContains(t, err, "without v2_route")
+}
+
+// The checked-in table must resolve, and route every v2 document the
+// generator used to read from overrides/resources.
+func TestV2ResourcesFromFieldsToml(t *testing.T) {
+	got, err := v2Resources(resourceOverrides())
+	require.NoError(t, err)
+	var docs []string
+	for _, r := range got {
+		docs = append(docs, r.Document)
+	}
+	require.Equal(t, []string{
+		"ApGroups", "BgpConfig", "ClientInfo", "ContentFiltering", "DeviceTag", "DnsRecord",
+		"FirewallPolicy", "FirewallZone", "Nat", "NetworkMembersGroup", "OSPFRouter",
+		"TrafficRoute", "WireGuardPeer",
+	}, slices.Sorted(slices.Values(docs)))
+}
+
+// Every v2 object is read from the controller's classes. A definition typed
+// into overrides/resources would replace what the classes say, so only the
+// two legacy v1 objects with neither a field spec nor a route may live there.
+func TestOverridesResourcesHoldOnlyLegacyDefinitions(t *testing.T) {
+	root := fields.ModuleRoot()
+	require.NotEmpty(t, root)
+	entries, err := os.ReadDir(filepath.Join(root, "overrides", "resources"))
+	require.NoError(t, err)
+	var names []string
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	require.Equal(t, []string{"Site.json", "SiteHealth.json"}, names,
+		"a v2 object's definition comes from its v2_route in overrides/fields.toml, not a hand-written file")
 }
 
 func TestExtractSchemasRefusesAHandWrittenV2Definition(t *testing.T) {

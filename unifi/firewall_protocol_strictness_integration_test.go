@@ -11,13 +11,13 @@ import (
 )
 
 // TestIntegrationFirewallProtocolStrictness measures how strict each firewall
-// surface is about a protocol name, because the two published patterns differ
-// and only one of them is ours.
+// surface is about a protocol name.
 //
-// FirewallPolicy's pattern is assembled in overrides/resources: its names were
-// measured against the controller, and joining ax.25 unescaped let the dot
-// match anything, so the published pattern accepted a value the controller
-// refuses. v1.111.0 escaped it.
+// FirewallPolicy publishes no protocol pattern: its definition is read from
+// the controller's classes, which declare protocol a plain string. The
+// pattern it carried while written by hand joined ax.25 unescaped, so the dot
+// matched anything and the pattern accepted a value the controller refuses;
+// the controller's own strictness is what this measures.
 //
 // FirewallRule, DeviceQOSMatching and PortProfileQOSMatching carry the same
 // name with the dot still unescaped, and that is NOT the same defect: those

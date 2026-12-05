@@ -7,7 +7,8 @@ import (
 	"net/http"
 )
 
-// WireGuardPeer is a v2 API object (see overrides/resources/WireGuardPeer.json).
+// WireGuardPeer is a v2 API object, its definition read from the controller's
+// classes (see the [WireGuardPeer] table in overrides/fields.toml).
 //
 // WireGuard peers ("clients" in the UI) of a WireGuard server network
 // (vpn_type=wireguard-server). The controller only exposes batch

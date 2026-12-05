@@ -17,43 +17,42 @@ import (
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
 )
 
-// firewallPolicyProtocolDomain returns the protocol names FirewallPolicy's
-// own validation pattern declares legal, walking the pattern's alternation
-// the same way TestProtocolNamesAreMatchedLiterally
-// (validation_regexp_test.go) does: split on "|", skip the one branch that is
-// a regex rather than a name (the numeric protocol-number range), and unescape
-// the single literal that needs it ("ax\\.25").
+// firewallPolicyProtocolDomain returns the protocol names the published
+// capability matrix already records for FirewallPolicy: every name in a
+// "protocol=<name>" key of the active behaviour artifact.
 //
-// protocol is not enum-typed on the wire -- FieldValidationPatterns, not a
-// generated Values slice, is where its legal names live -- so this, not a
-// list this project maintains, is the domain the matrix below sweeps. A
-// controller that adds a name to the pattern grows this domain with it.
+// protocol is not enum-typed on the wire, and the controller's classes
+// declare it a plain string, so no definition names its legal values. The
+// names the matrix has measured are the domain it re-measures. The list was
+// first taken from the protocol pattern the hand-written FirewallPolicy
+// definition carried, which listed the names the controller accepts; that
+// definition is read from the classes now, and the pattern went with it.
 //
-// The pattern's other branch -- a bare protocol NUMBER, 0-255 -- is not a
-// name and is not returned here; firewallPolicyNumericProtocolDomain sweeps
-// that branch instead, into the same matrix under a differently-named key.
-// The two are NOT aliases of each other: this session measured the
-// controller accepting protocol=58 under IPV4 while refusing protocol=icmpv6
-// (58's own name) under the same version, so a name-only matrix is
-// incomplete in a way that matters, not just in a way that is theoretically
-// possible.
-func firewallPolicyProtocolDomain(t *testing.T) []string {
+// A bare protocol NUMBER, 0-255, is not a name and is not returned here;
+// firewallPolicyNumericProtocolDomain sweeps that branch instead, into the
+// same matrix under a differently-named key. The two are NOT aliases of each
+// other: this session measured the controller accepting protocol=58 under
+// IPV4 while refusing protocol=icmpv6 (58's own name) under the same version,
+// so a name-only matrix is incomplete in a way that matters, not just in a
+// way that is theoretically possible.
+func firewallPolicyProtocolDomain(t *testing.T, root string) []string {
 	t.Helper()
-	pattern, ok := FieldValidationPatterns["FirewallPolicy"]["protocol"]
-	if !ok {
-		t.Fatal("FirewallPolicy.protocol has no published validation pattern; the protocol domain cannot be derived")
+	art, _, err := behavior.Load(root)
+	if err != nil {
+		t.Fatalf("load %s: %v", behavior.Path, err)
 	}
-	var names []string
-	for _, tok := range strings.Split(pattern, "|") {
-		if strings.ContainsAny(tok, "()[]{}*+?^$") {
-			continue // the numeric protocol-number range, not a name
+	seen := map[string]bool{}
+	for key := range art.Capabilities["FirewallPolicy"] {
+		for part := range strings.SplitSeq(key, ",") {
+			if name, ok := strings.CutPrefix(part, "protocol="); ok {
+				seen[name] = true
+			}
 		}
-		names = append(names, strings.ReplaceAll(tok, `\.`, "."))
 	}
-	if len(names) == 0 {
-		t.Fatal("no literal protocol names found in FirewallPolicy.protocol's pattern")
+	if len(seen) == 0 {
+		t.Fatal("the behaviour artifact records no FirewallPolicy protocol names; the protocol domain cannot be derived")
 	}
-	return names
+	return slices.Sorted(maps.Keys(seen))
 }
 
 // firewallCapabilityKey spells a (protocol, ip_version) branch the same way
@@ -283,8 +282,9 @@ func TestIntegrationFirewallPolicyCapabilityMatrix(t *testing.T) {
 		t.Fatal("no firewall zones; the matrix cannot be measured without an address for source and destination")
 	}
 
-	protocols := firewallPolicyProtocolDomain(t)
-	versions := slices.Clone(FirewallPolicyVersionValues) // BOTH, IPV4, IPV6 -- the controller's own enum
+	protocols := firewallPolicyProtocolDomain(t, root)
+	// BOTH, IPV4, IPV6 -- the controller's own enum.
+	versions := slices.Sorted(slices.Values(classEnumConstants(t, "FirewallPolicy", "ip_version")))
 
 	n := 0
 	create := func(protocol, ipVersion string, overrides map[string]any) (int, string, map[string]any) {

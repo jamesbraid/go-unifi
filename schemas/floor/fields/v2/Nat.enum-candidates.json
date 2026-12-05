@@ -1,0 +1,39 @@
+{
+  "destination_filter.filter_type": {
+    "constants": [
+      "NONE",
+      "FIREWALL_GROUPS",
+      "NETWORK_CONF",
+      "ADDRESS_AND_PORT",
+      "IID_AND_PORT"
+    ]
+  },
+  "ip_version": {
+    "constants": [
+      "IPV4",
+      "IPV6"
+    ]
+  },
+  "setting_preference": {
+    "constants": [
+      "AUTO",
+      "MANUAL"
+    ]
+  },
+  "source_filter.filter_type": {
+    "constants": [
+      "NONE",
+      "FIREWALL_GROUPS",
+      "NETWORK_CONF",
+      "ADDRESS_AND_PORT",
+      "IID_AND_PORT"
+    ]
+  },
+  "type": {
+    "constants": [
+      "MASQUERADE",
+      "SNAT",
+      "DNAT"
+    ]
+  }
+}

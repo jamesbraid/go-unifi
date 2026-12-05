@@ -19,10 +19,15 @@ type BGPConfig struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
-	Config           string `json:"frr_bgpd_config"`
-	Description      string `json:"description,omitempty"` // .{0,128}
-	Enabled          bool   `json:"enabled"`
-	UploadedFileName string `json:"uploaded_file_name"` // .{0,256}
+	Config                  string `json:"frr_bgpd_config"`
+	Description             string `json:"description,omitempty"`
+	DeviceMAC               string `json:"device_mac,omitempty"`
+	Enabled                 bool   `json:"enabled"`
+	Error                   bool   `json:"error"`
+	LastError               string `json:"last_error,omitempty"`
+	RedistributeToSdWAN     bool   `json:"redistribute_to_sd_wan"`
+	RedistributeToSdWANType string `json:"redistribute_to_sd_wan_type,omitempty"`
+	UploadedFileName        string `json:"uploaded_file_name"`
 }
 
 func (dst *BGPConfig) UnmarshalJSON(b []byte) error {

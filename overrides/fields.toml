@@ -2,7 +2,9 @@
 # schema. Three kinds of entry:
 #
 #   [Resource]                REST path when it differs from the lowercased
-#                             schema file name
+#                             schema file name; for a v2 object, v2_route,
+#                             the controller route whose DTO classes give
+#                             its definition (see cmd/fields/v2classes.go)
 #   [Resource.field.<wire>]   shape pins for a schema-defined field (matched
 #                             by wire/JSON name on the top-level struct)
 #   [Resource.field.<wire>]   with add = true: compat or manual fields the
@@ -19,19 +21,26 @@
 # renames, or nested fields stays in the FieldProcessor cases in main.go —
 # see the "Override layers" section of schemas/README.md.
 #
-# When maintaining the v2 definitions in resources/, Ubiquiti's official
-# Integration API spec (https://developer.ui.com/network/<ver>/openapi.json)
-# is a useful *semantic* reference for the firewall zone/policy domains — but
-# it describes a different API (/proxy/network/integration, camelCase wire
-# names), so shapes cannot be copied from it verbatim.
+# A v2 object's v2_route names the controller's own mapping for its
+# collection, without the /v2 prefix the client adds. The write DTO is read
+# from the POST and PUT bodies on the collection, an item, /batch and
+# /create; the read DTO from the GET responses. Placeholders match by
+# position, so {site} matches {siteName} and {siteId}. The table is keyed by
+# the generated struct name; v2_document names the snapshot document where
+# cleanName changes it.
 
 [DNSRecord]
 path = "static-dns"
+v2_route = "/api/site/{site}/static-dns"
+v2_document = "DnsRecord"
 
-# Definition imported from ubiquiti-community/unifi-api (see the README in
-# this directory). cleanName would render device_macs as DeviceMACs; pin the
-# name the hand-written type established so consumers don't break. Both
-# fields always serialize (an empty device list must reach the wire as []).
+[APGroup]
+v2_route = "/api/site/{site}/apgroups"
+v2_document = "ApGroups"
+
+# cleanName would render device_macs as DeviceMACs; pin the name the
+# hand-written type established so consumers don't break. Both fields always
+# serialize (an empty device list must reach the wire as []).
 [APGroup.field.device_macs]
 name = "DeviceMacs"
 omitempty = false
@@ -54,8 +63,7 @@ readonly = true
 readonly = true
 
 # True-v2 object: the wire uses "id" (not "_id") and carries no site_id or
-# attr_* envelope. Definition imported from ubiquiti-community/unifi-api
-# (see resources/../README.md).
+# attr_* envelope.
 # The collection is asymmetric, measured on 10.4.57: create, read-one, update
 # and delete are served by the singular path, and only the list is served by
 # the plural one. The client used the plural path throughout, so every verb
@@ -63,9 +71,12 @@ readonly = true
 [NetworkMembersGroup]
 path = "network-members-group"
 list_path = "network-members-groups"
+v2_route = "/api/site/{site}/network-members-group"
 
+# The DTO declares its own id, so the envelope's _id goes rather than being
+# retagged onto the same wire name.
 [NetworkMembersGroup.field._id]
-json = "id"
+remove = true
 
 [NetworkMembersGroup.field.site_id]
 remove = true
@@ -104,20 +115,57 @@ omitempty = false
 
 [FirewallPolicy]
 path = "firewall-policies"
+v2_route = "/api/site/{site}/firewall-policies"
 
 [OSPFRouter]
 path = "ospf/router"
+v2_route = "/api/site/{site}/ospf/router"
 
 [TrafficRoute]
 path = "trafficroutes"
+v2_route = "/api/site/{site}/trafficroutes"
+
+# The route's DTO declares hidden_id and no attr_hidden_id, so the envelope's
+# attr_hidden_id is not on this object's wire, and its Go name belongs to the
+# real field.
+[TrafficRoute.field.attr_hidden_id]
+remove = true
 
 [BGPConfig]
 path = "bgp/config"
+v2_route = "/api/site/{site}/bgp/config"
+v2_document = "BgpConfig"
+
+[Nat]
+v2_route = "/api/site/{site}/nat"
 
 # Published in v1.33.43+ from a hand-written schema; the controller does not
 # describe this resource in its field spec.
 [ContentFiltering]
 path = "content-filtering"
+v2_route = "/api/site/{site}/content-filtering"
+
+# The lists always serialize, empty ones included, as they did when this
+# object's definition was written by hand: omitting an always-present array
+# on a v2 create is the failure measured on firewall zones (see
+# FirewallZone.field.network_ids below).
+[ContentFiltering.field.allow_list]
+omitempty = false
+
+[ContentFiltering.field.block_list]
+omitempty = false
+
+[ContentFiltering.field.categories]
+omitempty = false
+
+[ContentFiltering.field.client_macs]
+omitempty = false
+
+[ContentFiltering.field.network_ids]
+omitempty = false
+
+[ContentFiltering.field.safe_search]
+omitempty = false
 
 # The zone's read and write shapes differ, which is why several fields below
 # are read-only. Measured against 10.4.57 on 2026-07-25 by posting each field
@@ -129,6 +177,7 @@ path = "content-filtering"
 # and expect them to be unwritable.
 [FirewallZone]
 path = "firewall/zone"
+v2_route = "/api/site/{site}/firewall/zone"
 
 # Everything the controller reports but refuses on a write. readonly keeps
 # them unmarshalling while dropping them from the generated MarshalJSON, so a
@@ -386,6 +435,9 @@ omitempty = false
 # True-v2 object, no envelope: WireGuard peers ("clients" in the UI) of a
 # WireGuard server network. The controller only exposes batch
 # create/update/delete endpoints, so the CRUD stays hand-written.
+[WireGuardPeer]
+v2_route = "/api/site/{site}/wireguard/{network}/users"
+
 [WireGuardPeer.field.site_id]
 remove = true
 
@@ -417,6 +469,9 @@ omitempty = false
 omitempty = false
 
 # True-v2 object, no envelope.
+[DeviceTag]
+v2_route = "/api/site/{site}/device-tags"
+
 [DeviceTag.field.site_id]
 remove = true
 
@@ -448,6 +503,9 @@ omitempty = false
 # own field (same wire name, same shape, so it is not repeated in
 # ClientInfo.json); only its Go name needs pinning back to what already
 # shipped.
+[ClientInfo]
+v2_route = "/api/site/{site}/clients/active"
+
 [ClientInfo.field._id]
 remove = true
 
@@ -520,6 +578,12 @@ name = "VirtualNetworkOverrideId"
 
 [ClientInfo.field.wlanconf_id]
 name = "WlanconfId"
+
+# The 802.1X identity a wired or wireless client authenticated with. Its
+# wire name starts with a digit, which no Go identifier can, so it needs a
+# name of its own.
+[ClientInfo.field.1x_identity]
+name = "Dot1XIdentity"
 
 # A bare "true|false" validation defaults to a plain bool with no omitempty
 # (see FirewallZone.field.default_zone above for the pointer-shaped version
@@ -600,15 +664,12 @@ omitempty = true
 [ClientInfoUnifiDeviceInfo.field.view_in_application]
 omitempty = true
 
-# icon_resolutions is a 2D array ([][]*int64), which the schema-derived
-# array shape (a single IsArray flag, one level deep) cannot represent; add
-# it as a raw Go type instead. Standard encoding/json decodes it natively,
-# same as the hand-written struct did, so no custom unmarshal is needed.
+# icon_resolutions is a List<List<Integer>> in the controller's classes,
+# which the generator types as [][]int64. The element keeps the pointer the
+# hand-written struct published ([][]*int64); standard encoding/json decodes
+# either natively.
 [ClientInfoUnifiDeviceInfo.field.icon_resolutions]
-add = true
-name = "IconResolutions"
-type = "[][]*int64"
-omitempty = true
+type = "[]*int64"
 
 [SiteHealth.field._id]
 remove = true

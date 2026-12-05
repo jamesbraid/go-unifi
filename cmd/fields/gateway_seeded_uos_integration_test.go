@@ -40,8 +40,8 @@ import (
 // The 10 policies are all predefined=true (two per IP version of "Block All
 // Other Traffic", plus established/related, invalid-traffic and IPv6 neighbour
 // discovery pairs). They are NOT conversions of user rules — a fresh site has
-// none to convert. Their fields already match overrides/resources/
-// FirewallPolicy.json exactly (zero live-only fields, 2026-08-01), so promoting
+// none to convert. Their fields matched the hand-written FirewallPolicy
+// definition exactly (zero live-only fields, 2026-08-01), so promoting
 // FirewallPolicy into a gateway-gated drift comparison is a clean follow-up.
 //
 // This test replaced one that proved a controller bug instead: before the
@@ -240,7 +240,7 @@ func TestIntegrationSeededUOSBgpConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(filepath.Join(findModuleRoot(wd), "overrides", "resources", "BgpConfig.json"))
+	raw, err := os.ReadFile(filepath.Join(findModuleRoot(wd), "schemas", "floor", "fields", "BgpConfig.json"))
 	if err != nil {
 		t.Fatalf("schema: %v", err)
 	}
@@ -254,7 +254,7 @@ func TestIntegrationSeededUOSBgpConfig(t *testing.T) {
 		t.Logf("schema-only fields (unset live, informational): %v", r.SchemaOnly)
 	}
 	if len(r.LiveOnly) > 0 {
-		t.Errorf("live controller emits fields missing from BgpConfig.json: %v — update overrides/resources/BgpConfig.json",
-			r.LiveOnly)
+		t.Errorf("live controller emits fields missing from BgpConfig.json: %v — the definition reader "+
+			"(cmd/fields/v2classes.go) did not find them in the route's DTO classes", r.LiveOnly)
 	}
 }

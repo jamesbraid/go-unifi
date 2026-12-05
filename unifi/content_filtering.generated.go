@@ -19,15 +19,16 @@ type ContentFiltering struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
-	AllowList  []string                  `json:"allow_list"`
-	BlockList  []string                  `json:"block_list"`
-	Categories []string                  `json:"categories"`
-	ClientMACs []string                  `json:"client_macs"`
-	Enabled    bool                      `json:"enabled"`
-	Name       string                    `json:"name"`
-	NetworkIDs []string                  `json:"network_ids"`
-	SafeSearch []string                  `json:"safe_search"`
-	Schedule   *ContentFilteringSchedule `json:"schedule,omitempty"`
+	AllowList     []string                       `json:"allow_list"`
+	BlockList     []string                       `json:"block_list"`
+	Categories    []string                       `json:"categories"`
+	ClientMACs    []string                       `json:"client_macs"`
+	CloudTemplate *ContentFilteringCloudTemplate `json:"cloud_template,omitempty"`
+	Enabled       bool                           `json:"enabled"`
+	Name          string                         `json:"name"`
+	NetworkIDs    []string                       `json:"network_ids"`
+	SafeSearch    []string                       `json:"safe_search"`
+	Schedule      *ContentFilteringSchedule      `json:"schedule,omitempty"`
 }
 
 func (dst *ContentFiltering) UnmarshalJSON(b []byte) error {
@@ -46,8 +47,41 @@ func (dst *ContentFiltering) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+type ContentFilteringCloudTemplate struct {
+	AllowOverrides  bool   `json:"allow_overrides"`
+	ConfigID        string `json:"config_id,omitempty"`
+	Detached        bool   `json:"detached"`
+	OrchestrationID string `json:"orchestration_id,omitempty"`
+	OrganizationID  string `json:"organization_id,omitempty"`
+	RevisionID      string `json:"revision_id,omitempty"`
+	TemplateID      string `json:"template_id,omitempty"`
+}
+
+func (dst *ContentFilteringCloudTemplate) UnmarshalJSON(b []byte) error {
+	type Alias ContentFilteringCloudTemplate
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+
+	return nil
+}
+
 type ContentFilteringSchedule struct {
-	Mode string `json:"mode,omitempty"`
+	Date           string   `json:"date,omitempty"`
+	DateEnd        string   `json:"date_end,omitempty"`
+	DateStart      string   `json:"date_start,omitempty"`
+	Mode           string   `json:"mode,omitempty"`
+	RepeatOnDays   []string `json:"repeat_on_days,omitempty"`
+	TimeAllDay     bool     `json:"time_all_day"`
+	TimeRangeEnd   string   `json:"time_range_end,omitempty"`
+	TimeRangeStart string   `json:"time_range_start,omitempty"`
 }
 
 func (dst *ContentFilteringSchedule) UnmarshalJSON(b []byte) error {

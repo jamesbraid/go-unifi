@@ -1,0 +1,193 @@
+{
+  "destination.matching_target": {
+    "ANY": [
+      "destination.match_opposite_ports",
+      "destination.matching_target",
+      "destination.matching_target_type",
+      "destination.port",
+      "destination.port_group_id",
+      "destination.port_matching_type",
+      "destination.zone_id"
+    ],
+    "APP": [
+      "destination.app_ids",
+      "destination.match_opposite_ports",
+      "destination.matching_target",
+      "destination.matching_target_type",
+      "destination.port",
+      "destination.port_group_id",
+      "destination.port_matching_type",
+      "destination.zone_id"
+    ],
+    "APP_CATEGORY": [
+      "destination.app_category_ids",
+      "destination.match_opposite_ports",
+      "destination.matching_target",
+      "destination.matching_target_type",
+      "destination.port",
+      "destination.port_group_id",
+      "destination.port_matching_type",
+      "destination.zone_id"
+    ],
+    "IID": [
+      "destination.iid",
+      "destination.match_opposite_iid",
+      "destination.match_opposite_ports",
+      "destination.matching_target",
+      "destination.matching_target_type",
+      "destination.port",
+      "destination.port_group_id",
+      "destination.port_matching_type",
+      "destination.zone_id"
+    ],
+    "IP": [
+      "destination.ip_group_id",
+      "destination.ips",
+      "destination.match_opposite_ips",
+      "destination.match_opposite_ports",
+      "destination.matching_target",
+      "destination.matching_target_type",
+      "destination.port",
+      "destination.port_group_id",
+      "destination.port_matching_type",
+      "destination.zone_id"
+    ],
+    "NETWORK": [
+      "destination.match_opposite_networks",
+      "destination.match_opposite_ports",
+      "destination.matching_target",
+      "destination.matching_target_type",
+      "destination.network_ids",
+      "destination.port",
+      "destination.port_group_id",
+      "destination.port_matching_type",
+      "destination.zone_id"
+    ],
+    "REGION": [
+      "destination.match_opposite_ports",
+      "destination.matching_target",
+      "destination.matching_target_type",
+      "destination.port",
+      "destination.port_group_id",
+      "destination.port_matching_type",
+      "destination.regions",
+      "destination.zone_id"
+    ],
+    "WEB": [
+      "destination.match_opposite_ports",
+      "destination.matching_target",
+      "destination.matching_target_type",
+      "destination.port",
+      "destination.port_group_id",
+      "destination.port_matching_type",
+      "destination.web_domains",
+      "destination.web_group_id",
+      "destination.web_matching_type",
+      "destination.zone_id"
+    ]
+  },
+  "source.matching_target": {
+    "ANY": [
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.zone_id"
+    ],
+    "CLIENT": [
+      "source.client_macs",
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.zone_id"
+    ],
+    "IID": [
+      "source.iid",
+      "source.mac",
+      "source.match_mac",
+      "source.match_opposite_iid",
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.zone_id"
+    ],
+    "IP": [
+      "source.ip_group_id",
+      "source.ips",
+      "source.mac",
+      "source.match_mac",
+      "source.match_opposite_ips",
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.zone_id"
+    ],
+    "MAC": [
+      "source.mac_group_id",
+      "source.macs",
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.zone_id"
+    ],
+    "NETWORK": [
+      "source.mac",
+      "source.match_mac",
+      "source.match_opposite_networks",
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.network_ids",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.zone_id"
+    ],
+    "REGION": [
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.regions",
+      "source.zone_id"
+    ],
+    "USER_IDENTITY": [
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.ulp_user_group_ids",
+      "source.ulp_user_ids",
+      "source.zone_id"
+    ],
+    "VPN_USER": [
+      "source.match_opposite_ports",
+      "source.matching_target",
+      "source.matching_target_type",
+      "source.port",
+      "source.port_group_id",
+      "source.port_matching_type",
+      "source.radius_user_ids",
+      "source.wireguard_user_ids",
+      "source.zone_id"
+    ]
+  }
+}

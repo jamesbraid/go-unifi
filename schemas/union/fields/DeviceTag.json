@@ -1,4 +1,10 @@
 {
+  "device_mac_additions": [
+    ""
+  ],
+  "device_mac_removals": [
+    ""
+  ],
   "member_device_macs": [
     ""
   ],

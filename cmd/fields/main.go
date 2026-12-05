@@ -977,15 +977,6 @@ func main() {
 				}
 				return nil
 			}
-		case "DNSRecord":
-			resource.FieldProcessor = func(name string, f *FieldInfo) error {
-				switch name {
-				case "Priority", "Ttl", "Weight":
-					f.FieldType = fields.Int
-					f.CustomUnmarshalType = fields.Number
-				}
-				return nil
-			}
 		}
 
 		// After the resource's own processor, so one that installs its own

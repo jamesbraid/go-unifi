@@ -1,8 +1,26 @@
 {
+  "1x_identity": "",
+  "ai_icon": {
+    "assets": [
+      {
+        "height": "[0-9]+",
+        "url": ".{0,512}",
+        "width": "[0-9]+"
+      }
+    ],
+    "icon_id": "",
+    "manufacturer": "",
+    "model": ""
+  },
   "anomalies": "[0-9]+",
   "ap_mac": "",
+  "assigned_user": {
+    "avatar_url": "",
+    "name": ""
+  },
   "assoc_time": "[0-9]+",
   "authorized": "true|false",
+  "average_rssi": "[0-9]+",
   "blocked": "true|false",
   "bssid": "",
   "ccq": "[0-9]+",
@@ -11,9 +29,27 @@
   "detailed_states": {
     "uplink_near_power_limit": "true|false"
   },
+  "device_supervisor": {
+    "consecutive_failures": "[0-9]+",
+    "control_mode": "",
+    "last_action_timestamp": "[0-9]+",
+    "last_check_timestamp": "[0-9]+",
+    "next_allowed_action_timestamp": "[0-9]+",
+    "power_sources": [
+      {
+        "client_psu_index": "[0-9]+",
+        "power_source_index": "[0-9]+",
+        "power_source_mac": "",
+        "power_source_type": ""
+      }
+    ]
+  },
+  "device_type_id": "[0-9]+",
   "dhcpend_time": "[0-9]+",
   "display_name": "",
+  "eagerly_discovered": "true|false",
   "essid": "",
+  "external_client_id": "",
   "fingerprint": {
     "computed_dev_id": "[0-9]+",
     "computed_engine": "[0-9]+",
@@ -24,11 +60,14 @@
     "dev_id_override": "[0-9]+",
     "dev_vendor": "[0-9]+",
     "has_override": "true|false",
+    "os_class": "[0-9]+",
     "os_name": "[0-9]+"
   },
   "first_seen": "[0-9]+",
   "fixed_ap_enabled": "true|false",
+  "fixed_ap_mac": "",
   "fixed_ip": "",
+  "graceful_shutdown_triggered_at": "[0-9]+",
   "gw_mac": "",
   "hostname": "",
   "id": "",
@@ -49,15 +88,81 @@
     ""
   ],
   "last_radio": "",
+  "last_rssi": "[0-9]+",
   "last_seen": "[0-9]+",
   "last_uplink_mac": "",
   "last_uplink_name": "",
   "last_uplink_remote_port": "[0-9]+",
+  "last_uplink_remote_unit_id": "[0-9]+",
   "latest_assoc_time": "[0-9]+",
   "local_dns_record": "",
   "local_dns_record_enabled": "true|false",
   "mac": "",
+  "matter": {
+    "basic_info": {
+      "hardware_version": "[0-9]+",
+      "hardware_version_string": "",
+      "node_label": "",
+      "product_id": "[0-9]+",
+      "product_name": "",
+      "serial_number": "",
+      "software_version": "[0-9]+",
+      "software_version_string": "",
+      "unique_id": "",
+      "vendor_id": "[0-9]+",
+      "vendor_name": ""
+    },
+    "connection": "",
+    "device_name": "",
+    "endpoints": [
+      {
+        "battery": {
+          "charge_level": "",
+          "percent_remaining": "[0-9]+"
+        },
+        "clusters": [
+          ""
+        ],
+        "device_type_name": "",
+        "endpoint_id": "[0-9]+"
+      }
+    ],
+    "fabrics": [
+      {
+        "label": "",
+        "vendor_id": "[0-9]+",
+        "vendor_name": ""
+      }
+    ],
+    "node_id": "[0-9]+",
+    "status": ""
+  },
   "mimo": "",
+  "mld_mac": "",
+  "mlo_details": [
+    {
+      "channel": "[0-9]+",
+      "channel_width": "",
+      "mac": "",
+      "mimo": "",
+      "noise": "[0-9]+",
+      "radio": "",
+      "radio_name": "",
+      "radio_proto": "",
+      "rate_imbalance": "[0-9]+",
+      "rssi": "[0-9]+",
+      "rx_bytes": "[0-9]+",
+      "rx_bytes-r": "[0-9]+",
+      "rx_packets": "[0-9]+",
+      "rx_rate": "[0-9]+",
+      "signal": "[0-9]+",
+      "tx_bytes": "[0-9]+",
+      "tx_bytes-r": "[0-9]+",
+      "tx_mcs_index": "[0-9]+",
+      "tx_packets": "[0-9]+",
+      "tx_rate": "[0-9]+"
+    }
+  ],
   "model_name": "",
   "name": "",
   "network_id": "",
@@ -66,13 +171,17 @@
   ],
   "network_name": "",
   "noise": "[0-9]+",
+  "note": "",
   "noted": "true|false",
   "oui": "",
+  "peer_id": "",
   "powersave_enabled": "true|false",
   "radio": "",
   "radio_name": "",
   "radio_proto": "",
   "rate_imbalance": "[0-9]+",
+  "remote_ip": "",
+  "roam_count": "[0-9]+",
   "rssi": "[0-9]+",
   "rx_bytes": "[0-9]+",
   "rx_bytes-r": "[0-9]+",
@@ -81,9 +190,11 @@
   "signal": "[0-9]+",
   "status": "",
   "sw_port": "[0-9]+",
+  "sw_port_unit_id": "[0-9]+",
   "tags": [
     ""
   ],
+  "token_id": "",
   "tx_bytes": "[0-9]+",
   "tx_bytes-r": "[0-9]+",
   "tx_mcs_index": "[0-9]+",
@@ -93,19 +204,37 @@
   "unifi_device": "true|false",
   "unifi_device_info": {
     "icon_filename": "",
+    "icon_resolutions": [
+      [
+        "[0-9]+"
+      ]
+    ],
     "view_in_application": "true|false"
   },
+  "uplink_confident": "true|false",
+  "uplink_id": "",
   "uplink_mac": "",
+  "uplink_name": "",
+  "uplink_tbr_mac": "",
+  "uplink_tbr_name": "",
+  "ups_device": {
+    "mac": "",
+    "name": ""
+  },
   "uptime": "[0-9]+",
+  "usage_bytes": "[0-9]+\\.[0-9]+",
   "use_fixedip": "true|false",
   "user_id": "",
   "usergroup_id": "",
   "virtual_network_override_enabled": "true|false",
   "virtual_network_override_id": "",
+  "vlan": "[0-9]+",
+  "vpn_interface": "",
+  "vpn_type": "",
   "wifi_experience_average": "[0-9]+",
   "wifi_experience_score": "[0-9]+",
   "wifi_tx_attempts": "[0-9]+",
-  "wifi_tx_retries_percentage": "^([\\d]+[.]?[\\d]*)$",
+  "wifi_tx_retries_percentage": "[0-9]+\\.[0-9]+",
   "wired_rate_mbps": "[0-9]+",
   "wlanconf_id": ""
 }
