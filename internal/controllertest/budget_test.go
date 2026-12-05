@@ -5,7 +5,9 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -51,12 +53,85 @@ var budgetExempt = map[string]string{
 // that starts devices needs a work budget of at least the herder's startup
 // wait, which runs after the controller is up.
 func TestHarnessContextsHoldTheirBoots(t *testing.T) {
+	checked := 0
+	eachTestFunc(t, func(rel string, fn *ast.FuncDecl) {
+		problems, _ := checkBudgets(fn)
+		for _, problem := range problems {
+			t.Errorf("%s: %s: %s", rel, fn.Name.Name, problem)
+		}
+		checked++
+	})
+	if checked == 0 {
+		t.Fatal("found no test functions to check")
+	}
+}
+
+// binaryTimeouts names, per package directory, the integration workflow
+// value that sets that package's go test -timeout.
+var binaryTimeouts = map[string]*regexp.Regexp{
+	"internal/controllertest": regexp.MustCompile(`OTHER_TIMEOUT: (\S+)`),
+	"cmd/fields":              regexp.MustCompile(`OTHER_TIMEOUT: (\S+)`),
+	"unifi":                   regexp.MustCompile(`unifi_timeout: (\S+)`),
+}
+
+// binaryMargin is how far a package's -timeout must clear the longest
+// single test budget in it, so a test that uses its whole budget still
+// reports its own failure instead of the binary's timeout panic.
+const binaryMargin = 5 * time.Minute
+
+// TestBinaryTimeoutsHoldTheirTests applies the same rule one level up: a
+// package's go test -timeout in the integration workflow must hold the
+// longest single test budget in that package, taken on UniFi OS where boots
+// are longest. A -timeout shorter than one test's budget kills that test
+// with a panic that names no failure, and takes the rest of the package
+// with it.
+func TestBinaryTimeoutsHoldTheirTests(t *testing.T) {
+	longest := map[string]time.Duration{}
+	which := map[string]string{}
+	eachTestFunc(t, func(rel string, fn *ast.FuncDecl) {
+		_, d := checkBudgets(fn)
+		dir := filepath.ToSlash(filepath.Dir(rel))
+		if d > longest[dir] {
+			longest[dir], which[dir] = d, fn.Name.Name
+		}
+	})
+	root, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(root, ".github", "workflows", "integration.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for dir, re := range binaryTimeouts {
+		matches := re.FindAllStringSubmatch(string(raw), -1)
+		if len(matches) == 0 {
+			t.Errorf("integration.yaml sets no -timeout for %s (looked for %s)", dir, re)
+			continue
+		}
+		for _, m := range matches {
+			limit, err := time.ParseDuration(m[1])
+			if err != nil {
+				t.Errorf("%s -timeout %q: %v", dir, m[1], err)
+				continue
+			}
+			if limit < longest[dir]+binaryMargin {
+				t.Errorf("%s runs under -timeout %v, but %s alone may take %v; the -timeout must be at least %v",
+					dir, limit, which[dir], longest[dir], longest[dir]+binaryMargin)
+			}
+		}
+	}
+}
+
+// eachTestFunc calls fn for every non-exempt function in the module's test
+// files, with the file's module-relative path.
+func eachTestFunc(t *testing.T, fn func(rel string, decl *ast.FuncDecl)) {
+	t.Helper()
 	root, err := filepath.Abs("../..")
 	if err != nil {
 		t.Fatal(err)
 	}
 	fset := token.NewFileSet()
-	checked := 0
 	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -76,35 +151,36 @@ func TestHarnessContextsHoldTheirBoots(t *testing.T) {
 		}
 		rel, _ := filepath.Rel(root, path)
 		for _, decl := range f.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Body == nil {
+			d, ok := decl.(*ast.FuncDecl)
+			if !ok || d.Body == nil {
 				continue
 			}
-			if _, ok := budgetExempt[fn.Name.Name]; ok {
+			if _, ok := budgetExempt[d.Name.Name]; ok {
 				continue
 			}
-			for _, problem := range checkBudgets(fn) {
-				t.Errorf("%s: %s: %s", rel, fn.Name.Name, problem)
-			}
-			checked++
+			fn(rel, d)
 		}
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if checked == 0 {
-		t.Fatal("found no test functions to check")
-	}
 }
 
-// checkBudgets returns what is wrong with one function's contexts.
-func checkBudgets(fn *ast.FuncDecl) []string {
+// checkBudgets returns what is wrong with one function's contexts, and the
+// longest context it builds, taking HarnessBoot() as the UniFi OS boot.
+func checkBudgets(fn *ast.FuncDecl) ([]string, time.Duration) {
 	locals := map[string]ast.Expr{}   // name := expr, for durations held in a variable
 	timeouts := map[string]ast.Expr{} // ctx name -> its context.WithTimeout duration
 	var problems []string
 	startsDevices := false
 	var work []time.Duration
+	var longest time.Duration
+	total := func(d time.Duration) {
+		if d > longest {
+			longest = d
+		}
+	}
 	type boot struct{ fn, ctx string }
 	var boots []boot
 
@@ -141,6 +217,7 @@ func checkBudgets(fn *ast.FuncDecl) []string {
 					return true
 				}
 				work = append(work, d)
+				total(UOSBoot + d)
 			case "StartDevices", "AdoptGateway":
 				startsDevices = true
 			default:
@@ -189,6 +266,11 @@ func checkBudgets(fn *ast.FuncDecl) []string {
 		}
 		if d >= 0 {
 			work = append(work, d)
+			boot := StandaloneBoot
+			if want != "StandaloneBoot" {
+				boot = UOSBoot
+			}
+			total(boot + d)
 		}
 	}
 
@@ -199,7 +281,7 @@ func checkBudgets(fn *ast.FuncDecl) []string {
 			}
 		}
 	}
-	return problems
+	return problems, longest
 }
 
 // addends flattens a + b + c into its terms.

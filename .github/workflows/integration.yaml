@@ -214,6 +214,15 @@ jobs:
           SHARD: ${{ matrix.shard }}
           UNIFI_RUN: ${{ matrix.unifi_run }}
           UNIFI_TIMEOUT: ${{ matrix.unifi_timeout }}
+          # The -timeout for internal/controllertest and cmd/fields, which go
+          # test applies to each package's binary. It must hold the longest
+          # single test budget in either package plus a margin, or a slow boot
+          # ends in a timeout panic that names no failure and abandons the
+          # rest of the package. The seeded console's restart test budgets two
+          # UniFi OS boots and its work, 48m, which a slow runner reached.
+          # TestBinaryTimeoutsHoldTheirTests fails when a test outgrows this.
+          # The job's timeout-minutes stays the outer limit.
+          OTHER_TIMEOUT: 55m
           WITH_OTHER: ${{ matrix.with_other }}
           RECORD: ${{ inputs.record || 'false' }}
           RUN_PATTERN: ${{ inputs.run || 'TestIntegration' }}
@@ -259,7 +268,7 @@ jobs:
           status=0
           if [ "${WITH_OTHER}" = true ]; then
             UNIFI_TEST_REQUIRE=1 \
-              go test -count=1 -tags integration -p 1 -timeout 20m -v \
+              go test -count=1 -tags integration -p 1 -timeout "${OTHER_TIMEOUT}" -v \
               ./internal/controllertest/ ./cmd/fields/ -run "${RUN_PATTERN}" \
               2>&1 | tee -a "$log" || status=1
           fi
