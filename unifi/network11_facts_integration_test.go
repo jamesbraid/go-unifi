@@ -274,7 +274,7 @@ func TestIntegrationLocaleWrite(t *testing.T) {
 	}
 	if behaviorWriteRequested() {
 		platform, outcome := "standalone", "accepted"
-		if onUOSHarness() {
+		if onUOSHarness() || onSeededHarness() {
 			platform = "unifi-os"
 		}
 		if st/100 != 2 {
@@ -330,10 +330,10 @@ func TestIntegrationSiteVPNDynamicRoutingLocalIP(t *testing.T) {
 	}
 	// Which addresses count as the site's own: a second static WAN's,
 	// named with and without its own interface, and a LAN gateway address.
-	wan2, err := ensureStaticWAN(ctx, t, s, c.Site)
-	if err != nil {
-		t.Fatalf("seed a second static WAN: %v", err)
-	}
+	// ensureStaticWAN always uses the same /24, which a second WAN may not
+	// share (api.err.DuplicateWanIpInOtherConfiguration), so the second one
+	// gets its own.
+	wan2 := secondStaticWAN(ctx, t, s, c.Site)
 	lanGateway := strings.SplitN(corporateSubnet(ctx, t, s, c.Site), "/", 2)[0]
 
 	cases := []struct {
@@ -911,4 +911,22 @@ func storedUdapiCaps(ctx context.Context, t *testing.T, s *controllertest.Sessio
 		case <-time.After(5 * time.Second):
 		}
 	}
+}
+
+// secondStaticWAN seeds a static WAN in slot WAN2 on its own /24 and returns
+// its stored address and interface spelling.
+func secondStaticWAN(ctx context.Context, t *testing.T, s *controllertest.Session, site string) staticWANInfo {
+	t.Helper()
+	status, body := attemptStaticWANGroup(ctx, s, site, "dynroute-wan2", 150, "WAN2")
+	if status/100 != 2 {
+		t.Fatalf("seed a second static WAN: HTTP %d %s", status, jsonText(body))
+	}
+	id := objectID(firstData(t, body))
+	t.Cleanup(func() { deleteNetwork(context.WithoutCancel(ctx), t, s, site, id) })
+	stored := fetchNetwork(ctx, t, s, site, id)
+	ip, _ := stored["wan_ip"].(string)
+	if ip == "" {
+		t.Fatalf("the second static WAN stored no wan_ip: %v", stored)
+	}
+	return staticWANInfo{ID: id, IP: ip, Interface: "wan2"}
 }
