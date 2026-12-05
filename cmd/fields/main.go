@@ -1007,6 +1007,12 @@ func main() {
 		if err := resource.applyOverrides(); err != nil {
 			panic(err)
 		}
+		if sensitive == nil {
+			sensitive = sensitiveIndex{}
+		}
+		if err := addSensitiveOverrides(sensitive, resource); err != nil {
+			panic(err)
+		}
 		generatedResources[resource.StructName] = true
 
 		// Capture the schema's validation patterns before the template

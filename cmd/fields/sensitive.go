@@ -77,3 +77,28 @@ func loadSensitiveMetadata(path string) (sensitiveIndex, error) {
 // certificates, ...). ipsec_key_exchange is a protocol setting, which is why
 // the key match is suffix-anchored.
 var secretNameRe = regexp.MustCompile(`(?i)passw|passphrase|secret|token|psk|sim_pin|private_key|auth_?key|_key$`)
+
+// addSensitiveOverrides adds the fields overrides/fields.toml marks
+// sensitive on the resource's top-level type to the index, under the
+// resource's collection. A marked name the secret-name rule would not
+// match is an error rather than a silent drop: renderSensitiveFile filters
+// by that rule, so the mark would otherwise set nothing.
+func addSensitiveOverrides(index sensitiveIndex, r *ResourceInfo) error {
+	override, ok := resourceOverrides()[r.StructName]
+	if !ok {
+		return nil
+	}
+	for name, fo := range override.Field {
+		if !fo.Sensitive {
+			continue
+		}
+		if !secretNameRe.MatchString(name) {
+			return fmt.Errorf("%s field %q is marked sensitive, but the secret-name rule does not match it, so it would never be redacted", r.StructName, name)
+		}
+		if index[r.Collection] == nil {
+			index[r.Collection] = map[string]bool{}
+		}
+		index[r.Collection][name] = true
+	}
+	return nil
+}

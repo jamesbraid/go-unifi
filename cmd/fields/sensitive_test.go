@@ -88,3 +88,29 @@ func TestSecretNameRe(t *testing.T) {
 		})
 	}
 }
+
+// TestSensitiveOverrideMarksAV2Field pins the override mark for v2 objects,
+// which sensitive_metadata.json does not describe: a marked secret joins the
+// index under the resource's collection, and a mark the secret-name rule
+// would filter out again is refused rather than setting nothing.
+func TestSensitiveOverrideMarksAV2Field(t *testing.T) {
+	r := resourceWithFields("Peer", map[string]*FieldInfo{})
+	r.Collection = "peer"
+
+	withOverrides(t, map[string]resourceOverride{
+		"Peer": {Field: map[string]fieldOverride{
+			"preshared_key": {Sensitive: true},
+			"name":          {},
+		}},
+	}, func() {
+		index := sensitiveIndex{}
+		require.NoError(t, addSensitiveOverrides(index, r))
+		require.Equal(t, sensitiveIndex{"peer": {"preshared_key": true}}, index)
+	})
+
+	withOverrides(t, map[string]resourceOverride{
+		"Peer": {Field: map[string]fieldOverride{"name": {Sensitive: true}}},
+	}, func() {
+		require.ErrorContains(t, addSensitiveOverrides(sensitiveIndex{}, r), "secret-name rule does not match")
+	})
+}

@@ -34,6 +34,12 @@ type fieldOverride struct {
 	UnmarshalWhole bool   `toml:"unmarshal_whole"`
 	Doc            string `toml:"doc"`
 	NilAsEmpty     bool   `toml:"nil_as_empty"`
+	// Sensitive marks a field as secret material for the redaction list
+	// and SensitiveFieldsByCollection. The controller's
+	// sensitive_metadata.json is the source for every v1 collection; it
+	// describes no v2 object, so a v2 field the controller was measured
+	// returning in clear text is marked here instead.
+	Sensitive bool `toml:"sensitive"`
 }
 
 // resourceOverride is one [Resource] table from overrides/fields.toml.

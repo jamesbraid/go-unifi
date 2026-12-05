@@ -52,6 +52,10 @@ var sensitiveWireFields = map[string]bool{
 // Terraform specification. Anonymization-only entries (name, hostname,
 // serial, ...) are deliberately absent.
 //
+// sensitive_metadata.json describes no v2 object, so a v2 collection here
+// comes from a sensitive mark in overrides/fields.toml, set for a field the
+// controller was measured returning in clear text.
+//
 // Keys are the controller's collection names -- the lowercased schema file
 // base names such as "networkconf" or "setting" -- not Go type names. Values
 // are leaf wire names: a nested declaration like "auth_servers.x_secret" is
