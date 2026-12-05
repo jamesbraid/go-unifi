@@ -139,6 +139,18 @@ type ReleaseBehavior struct {
 	// site holds for fields whose default decides what a write must carry.
 	FactoryDefaults map[string]map[string]string
 
+	// RequiresDeviceCapability gives, per generated type, the capability an
+	// adopted device must have stored before a write is accepted.
+	RequiresDeviceCapability map[string]string
+
+	// RefusedOnPlatform gives, per generated type and product ("standalone",
+	// "unifi-os"), the reply a write got, or "accepted".
+	RefusedOnPlatform map[string]map[string]string
+
+	// SourceVerdictsWhen gives, per generated type, branch and field, what a
+	// create got for each kind of value.
+	SourceVerdictsWhen map[string]map[string]map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -251,6 +263,50 @@ var BehaviorByRelease = []ReleaseBehavior{
 			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
 			for _, f := range slices.Sorted(maps.Keys(defaults)) {
 				fmt.Fprintf(&b, "\t\t\t\t%q: %q,\n", f, defaults[f])
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tRequiresDeviceCapability: map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			if c := r.Measured.Writes[name].RequiresDeviceCapability; c != "" {
+				fmt.Fprintf(&b, "\t\t\t%q: %q,\n", name, c)
+			}
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tRefusedOnPlatform: map[string]map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			by := r.Measured.Writes[name].RefusedOnPlatform
+			if len(by) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, p := range slices.Sorted(maps.Keys(by)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: %q,\n", p, by[p])
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
+
+		b.WriteString("\t\tSourceVerdictsWhen: map[string]map[string]map[string]map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			when := r.Measured.Writes[name].SourceVerdictsWhen
+			if len(when) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, branch := range slices.Sorted(maps.Keys(when)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {\n", branch)
+				for _, field := range slices.Sorted(maps.Keys(when[branch])) {
+					fmt.Fprintf(&b, "\t\t\t\t\t%q: {\n", field)
+					for _, src := range slices.Sorted(maps.Keys(when[branch][field])) {
+						fmt.Fprintf(&b, "\t\t\t\t\t\t%q: %q,\n", src, when[branch][field][src])
+					}
+					b.WriteString("\t\t\t\t\t},\n")
+				}
+				b.WriteString("\t\t\t\t},\n")
 			}
 			b.WriteString("\t\t\t},\n")
 		}

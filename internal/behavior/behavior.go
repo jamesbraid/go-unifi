@@ -251,6 +251,23 @@ type WriteContract struct {
 	// FactoryDefaults: the values a fresh site holds, as read before any
 	// write, for fields whose default decides what a write must carry.
 	FactoryDefaults map[string]string `json:"factory_defaults,omitempty"`
+
+	// RequiresDeviceCapability names the capability an adopted device must
+	// have stored before the controller accepts a write, when it has one:
+	// bgp/config refuses every write until a gateway's stored udapi_caps
+	// carries the routing bit. Empty means no such gate was measured.
+	RequiresDeviceCapability string `json:"requires_device_capability,omitempty"`
+
+	// RefusedOnPlatform: per product ("standalone", "unifi-os"), the reply a
+	// write got, or "accepted". A setting a UniFi OS console owns is refused
+	// there on every Network release, so this is a platform rule, not a
+	// release one.
+	RefusedOnPlatform map[string]string `json:"refused_on_platform,omitempty"`
+
+	// SourceVerdictsWhen: on a branch (keyed as RequiredOnCreateWhen is), per
+	// field, what a create got for each kind of value: the site's static WAN
+	// address, an address the site does not own, "any", and so on.
+	SourceVerdictsWhen map[string]map[string]map[string]string `json:"source_verdicts_when,omitempty"`
 }
 
 // IntRange is the smallest and largest value an integer field accepts.

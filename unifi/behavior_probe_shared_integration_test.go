@@ -489,6 +489,9 @@ func withoutFactFields(w behavior.WriteContract) behavior.WriteContract {
 	w.NeverAssigned = nil
 	w.RequiredOnUpdateWhen = nil
 	w.FactoryDefaults = nil
+	w.RequiresDeviceCapability = ""
+	w.RefusedOnPlatform = nil
+	w.SourceVerdictsWhen = nil
 	return w
 }
 
@@ -503,5 +506,8 @@ func putWrite(a *behavior.Artifact, resource string, contract behavior.WriteCont
 	contract.NeverAssigned = old.NeverAssigned
 	contract.RequiredOnUpdateWhen = old.RequiredOnUpdateWhen
 	contract.FactoryDefaults = old.FactoryDefaults
+	contract.RequiresDeviceCapability = old.RequiresDeviceCapability
+	contract.RefusedOnPlatform = old.RefusedOnPlatform
+	contract.SourceVerdictsWhen = old.SourceVerdictsWhen
 	a.Writes[resource] = contract
 }

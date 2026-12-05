@@ -39,6 +39,18 @@ type ReleaseBehavior struct {
 	// site holds for fields whose default decides what a write must carry.
 	FactoryDefaults map[string]map[string]string
 
+	// RequiresDeviceCapability gives, per generated type, the capability an
+	// adopted device must have stored before a write is accepted.
+	RequiresDeviceCapability map[string]string
+
+	// RefusedOnPlatform gives, per generated type and product ("standalone",
+	// "unifi-os"), the reply a write got, or "accepted".
+	RefusedOnPlatform map[string]map[string]string
+
+	// SourceVerdictsWhen gives, per generated type, branch and field, what a
+	// create got for each kind of value.
+	SourceVerdictsWhen map[string]map[string]map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -137,6 +149,9 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"querier_mode":     "PRIMARY_AND_FAILOVER",
 			},
 		},
+		RequiresDeviceCapability: map[string]string{},
+		RefusedOnPlatform:        map[string]map[string]string{},
+		SourceVerdictsWhen:       map[string]map[string]map[string]map[string]string{},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},
@@ -223,6 +238,9 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"querier_mode":     "PRIMARY_AND_FAILOVER",
 			},
 		},
+		RequiresDeviceCapability: map[string]string{},
+		RefusedOnPlatform:        map[string]map[string]string{},
+		SourceVerdictsWhen:       map[string]map[string]map[string]map[string]string{},
 		NeverAssigned: map[string][]string{
 			"Nat": {"rule_index"},
 		},
