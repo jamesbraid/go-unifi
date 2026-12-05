@@ -272,6 +272,29 @@ func TestIntegrationLocaleWrite(t *testing.T) {
 		"attr_no_edit":   fmt.Sprint(original["attr_no_edit"]),
 		"timezone write": verdict(st, reply),
 	}
+	if behaviorWriteRequested() {
+		platform, outcome := "standalone", "accepted"
+		if onUOSHarness() {
+			platform = "unifi-os"
+		}
+		if st/100 != 2 {
+			outcome = strings.TrimPrefix(verdict(st, reply), "rejected ")
+		}
+		root, _, _ := behaviorGate(ctx, t, s, c.Site)
+		mergeBehaviorArtifact(t, root, running, func(a *behavior.Artifact) {
+			if a.Writes == nil {
+				a.Writes = map[string]behavior.WriteContract{}
+			}
+			w := a.Writes["SettingLocale"]
+			if w.RefusedOnPlatform == nil {
+				w.RefusedOnPlatform = map[string]string{}
+			}
+			w.RefusedOnPlatform[platform] = outcome
+			a.Writes["SettingLocale"] = w
+		})
+		t.Logf("recorded SettingLocale on %s: %s", platform, outcome)
+	}
+
 	// Measured 2026-11-28 (forge run 2711): a platform rule, not a release
 	// one. Inside UniFi OS the console owns the timezone and the write is
 	// refused even on Network 10.6.109, though the read carries no
@@ -305,29 +328,64 @@ func TestIntegrationSiteVPNDynamicRoutingLocalIP(t *testing.T) {
 			"ipsec_dynamic_routing": true, "remote_vpn_subnets": []string{},
 		}
 	}
+	// Which addresses count as the site's own: a second static WAN's,
+	// named with and without its own interface, and a LAN gateway address.
+	wan2, err := ensureStaticWAN(ctx, t, s, c.Site)
+	if err != nil {
+		t.Fatalf("seed a second static WAN: %v", err)
+	}
+	lanGateway := strings.SplitN(corporateSubnet(ctx, t, s, c.Site), "/", 2)[0]
+
 	cases := []struct {
 		name    string
+		source  string // the SourceVerdictsWhen key this case records
 		localIP any
+		iface   string
 	}{
-		{"local ip omitted", nil},
-		{"local ip any", "any"},
-		{"local ip not owned", "198.51.100.7"},
-		{"local ip is the static WAN", wan.IP},
+		{"local ip omitted", "omitted", nil, ""},
+		{"local ip any", "any", "any", ""},
+		{"local ip not owned", "unowned address", "198.51.100.7", ""},
+		{"local ip is the static WAN", "static WAN address", wan.IP, ""},
+		{"local ip is a second static WAN, interface the first", "another WAN's address", wan2.IP, ""},
+		{"local ip and interface are the second static WAN", "static WAN address on its own interface", wan2.IP, wan2.Interface},
+		{"local ip is a LAN gateway", "LAN gateway address", lanGateway, ""},
 	}
 	got := map[string]string{}
+	sources := map[string]string{}
 	for i, tc := range cases {
 		doc := base("dynroute-"+fmt.Sprint(i), fmt.Sprintf("203.0.113.%d", 70+i))
 		if tc.localIP != nil {
 			doc["ipsec_local_ip"] = tc.localIP
+		}
+		if tc.iface != "" {
+			doc["ipsec_interface"] = tc.iface
 		}
 		body, status, err := s.PostJSON(ctx, "/api/s/"+c.Site+"/rest/networkconf", doc)
 		if status == 0 {
 			t.Fatalf("transport: %v", err)
 		}
 		got[tc.name] = verdict(status, body)
+		sources[tc.source] = strings.TrimPrefix(got[tc.name], "rejected ")
 		if status/100 == 2 {
 			deleteNetwork(ctx, t, s, c.Site, objectID(firstData(t, body)))
 		}
+	}
+
+	if behaviorWriteRequested() {
+		const branch = "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn"
+		root, _, _ := behaviorGate(ctx, t, s, c.Site)
+		mergeBehaviorArtifact(t, root, running, func(a *behavior.Artifact) {
+			if a.Writes == nil {
+				a.Writes = map[string]behavior.WriteContract{}
+			}
+			w := a.Writes["Network"]
+			if w.SourceVerdictsWhen == nil {
+				w.SourceVerdictsWhen = map[string]map[string]map[string]string{}
+			}
+			w.SourceVerdictsWhen[branch] = map[string]map[string]string{"ipsec_local_ip": sources}
+			a.Writes["Network"] = w
+		})
+		t.Logf("recorded Network %s ipsec_local_ip verdicts: %v", branch, sources)
 	}
 	// Measured 2026-11-28 (forge runs 2711, 2725): every release refuses
 	// "any" and an address the site does not own, and stores the site's own
@@ -365,13 +423,17 @@ func TestIntegrationBGPConfigServed(t *testing.T) {
 
 	body, status, _ := s.GetJSON(ctx, path)
 	got := map[string]string{"GET with no gateway": fmt.Sprintf("HTTP %d %s", status, v1ErrCode(body))}
-	reply, st, _ := s.PostJSON(ctx, path, map[string]any{"frr_bgpd_config": "router bgp 65001\n", "uploaded_file_name": "probe.conf"})
+	reply, st, _ := s.PostJSON(ctx, path, map[string]any{
+		"frr_bgpd_config": "router bgp 65001\n", "uploaded_file_name": "probe.conf",
+	})
 	got["POST with no gateway"] = verdict(st, reply)
 	// Measured 2026-11-28 (forge run 2725): on every lane the collection
 	// reads (HTTP 200) and a write without a BGP-capable gateway is refused
 	// as not found (HTTP 404). Served for reading, refused for writing.
 	checkFacts(t, "BGPConfigServed", running, got, map[string]map[string]string{
-		"network": {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"}, "uos": {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"}, "uos-seeded": {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"},
+		"network":    {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"},
+		"uos":        {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"},
+		"uos-seeded": {"GET with no gateway": "HTTP 200", "POST with no gateway": "rejected 404"},
 	})
 }
 
@@ -755,4 +817,98 @@ func plainNumber(v any) string {
 		return strconv.FormatInt(int64(f), 10)
 	}
 	return fmt.Sprint(v)
+}
+
+// corporateSubnet returns the site's first corporate network's ip_subnet,
+// the LAN gateway address with its prefix length.
+func corporateSubnet(ctx context.Context, t *testing.T, s *controllertest.Session, site string) string {
+	t.Helper()
+	nets, err := listNetworks(ctx, s, site)
+	if err != nil {
+		t.Fatalf("list networkconf: %v", err)
+	}
+	for _, n := range nets {
+		if p, _ := n["purpose"].(string); p == PurposeCorporate {
+			if subnet, _ := n["ip_subnet"].(string); subnet != "" {
+				return subnet
+			}
+		}
+	}
+	t.Fatalf("site %s has no corporate network with an ip_subnet", site)
+	return ""
+}
+
+// TestIntegrationBGPConfigGate measures what opens bgp/config to writes: a
+// write with no gateway adopted, the adopted gateway's stored udapi_caps,
+// and the same write once it is adopted. The emulated UXG-Enterprise
+// reports udapi_version and the UNIFI_UDAPI_CAP_ROUTES_BGP bit (1<<22), as
+// the real one does on firmware 4.1.8 and later.
+func TestIntegrationBGPConfigGate(t *testing.T) {
+	ctx, c, s := controllertest.PrivateMutatingHarness(t, 20*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
+	path := "/v2/api/site/" + c.Site + "/bgp/config"
+	write := func() string {
+		body, status, err := s.PostJSON(ctx, path, map[string]any{
+			"enabled": true, "description": "gate-probe",
+			"frr_bgpd_config": "router bgp 65000\n", "uploaded_file_name": "bgp.conf",
+		})
+		if status == 0 {
+			t.Fatalf("transport: %v", err)
+		}
+		return verdict(status, body)
+	}
+
+	got := map[string]string{"POST with no gateway": write()}
+
+	device := controllertest.AdoptGateway(ctx, t, c, s)
+	caps := storedUdapiCaps(ctx, t, s, c.Site, device.MAC)
+	got["gateway udapi_caps routing bit"] = fmt.Sprint(caps&(1<<22) != 0)
+	got["POST with the gateway adopted"] = write()
+
+	if behaviorWriteRequested() {
+		gated := strings.HasPrefix(got["POST with no gateway"], "rejected") &&
+			got["gateway udapi_caps routing bit"] == "true" &&
+			got["POST with the gateway adopted"] == "stored"
+		if !gated {
+			t.Errorf("not recording a capability gate: the measurements do not show one (%v)", got)
+		} else {
+			root, _, _ := behaviorGate(ctx, t, s, c.Site)
+			mergeBehaviorArtifact(t, root, running, func(a *behavior.Artifact) {
+				if a.Writes == nil {
+					a.Writes = map[string]behavior.WriteContract{}
+				}
+				w := a.Writes["BGPConfig"]
+				w.RequiresDeviceCapability = "udapi_caps bit 22 (UNIFI_UDAPI_CAP_ROUTES_BGP) stored for an adopted device"
+				a.Writes["BGPConfig"] = w
+			})
+			t.Logf("recorded the BGPConfig capability gate")
+		}
+	}
+	checkFacts(t, "BGPConfigGate", running, got, map[string]map[string]string{})
+}
+
+// storedUdapiCaps waits for the controller to store an adopted device's
+// udapi_caps and returns it. The capability set lands with an inform after
+// adoption, so an immediate read can show none.
+func storedUdapiCaps(ctx context.Context, t *testing.T, s *controllertest.Session, site, mac string) int64 {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Minute)
+	for {
+		body, status, _ := s.GetJSON(ctx, "/api/s/"+site+"/stat/device/"+mac)
+		if status == 200 {
+			if v, ok := firstData(t, body)["udapi_caps"].(float64); ok {
+				t.Logf("%s stored udapi_caps %d", mac, int64(v))
+				return int64(v)
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Logf("%s stored no udapi_caps within 3m", mac)
+			return 0
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatalf("waiting for udapi_caps: %v", ctx.Err())
+		case <-time.After(5 * time.Second):
+		}
+	}
 }
