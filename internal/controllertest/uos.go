@@ -132,6 +132,26 @@ const (
 	// Renovate keeps it moving instead.
 	uosSeededImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:6f3277296df59ee35ad12aa8c5aca079a7347459c919376fb2974ff0e9a7f81e" // renovate: datasource=docker
 
+	// The pinned images' own HEALTHCHECK settings. Docker counts no failed
+	// probe during the start period, and calls the container unhealthy only
+	// after that many consecutive failures once it ends, so an image's health
+	// window is its start period plus retries x (interval + timeout). Each
+	// start waits its own image's window, and UOSBoot covers the longer one.
+	// They are copied from the image, not chosen:
+	// TestIntegrationControllerBoots inspects the pulled image and fails when
+	// a pin bump changes them.
+	uosSimStartPeriod   = 10 * time.Minute
+	uosSimProbeInterval = 10 * time.Second
+	uosSimProbeTimeout  = 8 * time.Second
+	uosSimProbeRetries  = 6
+	uosSimHealthWindow  = uosSimStartPeriod + uosSimProbeRetries*(uosSimProbeInterval+uosSimProbeTimeout)
+
+	uosSeededStartPeriod   = 30 * time.Minute
+	uosSeededProbeInterval = 10 * time.Second
+	uosSeededProbeTimeout  = 20 * time.Second
+	uosSeededProbeRetries  = 6
+	uosSeededHealthWindow  = uosSeededStartPeriod + uosSeededProbeRetries*(uosSeededProbeInterval+uosSeededProbeTimeout)
+
 	// uosConsolePort is the console's HTTPS port, which fronts both SSO and
 	// the proxied Network API on the seeded image.
 	uosConsolePort = "443/tcp"
@@ -189,7 +209,7 @@ func StartUOS(ctx context.Context, t testing.TB) *Controller {
 		Image:              image,
 		Env:                uosEnv,
 		ExposedPorts:       []string{uosNetworkPort},
-		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(uosStartup),
+		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(uosSimHealthWindow),
 		HostConfigModifier: uosHostConfig,
 	}
 
@@ -272,7 +292,7 @@ func StartUOSSeeded(ctx context.Context, t testing.TB) *Controller {
 		// one network keeps ContainerIP unambiguous.
 		ExposedPorts:       []string{uosConsolePort},
 		Networks:           []string{net.Name},
-		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(uosStartup),
+		WaitingFor:         wait.ForHealthCheck().WithStartupTimeout(uosSeededHealthWindow),
 		HostConfigModifier: uosHostConfig,
 	}
 

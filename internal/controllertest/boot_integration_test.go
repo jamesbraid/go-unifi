@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/testcontainers/testcontainers-go"
 )
 
 // TestIntegrationControllerBoots proves the harness end to end: container
@@ -23,6 +25,7 @@ func TestIntegrationControllerBoots(t *testing.T) {
 
 	c := StartForHarness(ctx, t)
 	s := c.NewSession(ctx, t)
+	checkImageHealthWindow(ctx, t)
 
 	// On the seeded lane every request below must ride on the API key alone.
 	// A session cookie in the jar would mean an SSO login happened and the
@@ -119,4 +122,45 @@ func sysinfoVersion(body map[string]any) string {
 	}
 	version, _ := entry["version"].(string)
 	return version
+}
+
+// checkImageHealthWindow compares the booted UniFi OS image's own HEALTHCHECK
+// with the settings uos.go copies from it. Every boot budget derives from
+// those settings, so an image whose health window grew would otherwise have
+// its slow boots cut off before Docker's own verdict, by budgets that look
+// generous in the code.
+func checkImageHealthWindow(ctx context.Context, t *testing.T) {
+	t.Helper()
+	var (
+		image                               string
+		startPeriod, interval, probeTimeout time.Duration
+		retries                             int
+	)
+	switch harness := os.Getenv("UNIFI_TEST_HARNESS"); {
+	case strings.EqualFold(harness, "uos"):
+		image = uosImageFromEnv()
+		startPeriod, interval, probeTimeout, retries = uosSimStartPeriod, uosSimProbeInterval, uosSimProbeTimeout, uosSimProbeRetries
+	case strings.EqualFold(harness, "uos-seeded"):
+		image = uosSeededImageFromEnv()
+		startPeriod, interval, probeTimeout, retries = uosSeededStartPeriod, uosSeededProbeInterval, uosSeededProbeTimeout, uosSeededProbeRetries
+	default:
+		return
+	}
+	cli, err := testcontainers.NewDockerClientWithOpts(ctx)
+	if err != nil {
+		t.Fatalf("docker client: %v", err)
+	}
+	defer cli.Close()
+	res, err := cli.ImageInspect(ctx, image)
+	if err != nil {
+		t.Fatalf("inspect %s: %v", image, err)
+	}
+	if res.Config == nil || res.Config.Healthcheck == nil {
+		t.Fatalf("%s declares no HEALTHCHECK, but the boot budget is derived from one", image)
+	}
+	hc := res.Config.Healthcheck
+	if hc.StartPeriod != startPeriod || hc.Interval != interval || hc.Timeout != probeTimeout || hc.Retries != retries {
+		t.Errorf("%s declares HEALTHCHECK start-period=%v interval=%v timeout=%v retries=%d; uos.go copies start-period=%v interval=%v timeout=%v retries=%d. Update the constants beside the pin.",
+			image, hc.StartPeriod, hc.Interval, hc.Timeout, hc.Retries, startPeriod, interval, probeTimeout, retries)
+	}
 }

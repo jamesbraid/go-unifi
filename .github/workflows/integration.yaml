@@ -93,27 +93,23 @@ jobs:
       # if any unifi integration test matches no shard of a harness, or more
       # than one, so a new or renamed test cannot drop out of every lane.
       #
-      # The split and the limits are derived, not guessed. The cut is the
+      # The split and the limits are derived, not guessed. Each cut is the
       # letter boundary that best balances the measured per-test unifi
-      # times of run 2917, the first sharded sweep, with controllertest and
-      # cmd/fields counted on shard 1:
-      #   UniFi OS: [A-M] 3989s + 399s = 4388s   [N-Z] 4700s
-      #   seeded:   [A-M] 4309s + 794s = 5103s   [N-Z] 5541s
-      # (2917 ran [A-H]/[I-Z], an earlier cut from 2904 and 2906's averages,
-      # which left [I-Z] at 74% of its limit.) Run 2924, the first on this
-      # cut, measured the unifi binaries at:
-      #   UniFi OS: [A-M] 3547s (54%)   [N-Z] 5826s (69%)
-      #   seeded:   [A-M] 4022s (61%)   [N-Z] 5936s (71%)
-      # with controllertest and cmd/fields at 398s/186s (UniFi OS) and
-      # 445s/95s (seeded). A shard that hits its estimate sits at about 67%
-      # of a 1.5x limit, so these are ordinary variance; the line that
-      # matters is 80%. Each -timeout is 1.5x the
-      # slower harness's shard time: 1.5x 4309s = 110m, 1.5x 5541s = 140m,
-      # and 1.5x controllertest's 685s = 20m for the shared limit of the two
-      # small packages, which go test applies to each package's binary.
-      # job_minutes adds about 15m of setup. Re-derive from each measuring
-      # run. A shard that reaches 80% of its limit is split again, not given
-      # a larger limit.
+      # times. Each unifi_timeout is 1.5x its shard's measured unifi time,
+      # and it must also hold the shard's longest single test budget plus
+      # 5m, which TestBinaryTimeoutsHoldTheirTests enforces (UniFi OS boots
+      # alone are budgeted 36m, from the seeded image's health window).
+      # job_minutes is the leg's outer limit: at least its unifi_timeout plus
+      # about 15m of setup, and never more than the 180m a job may run. The
+      # per-package -timeouts guard one package each and may add up to more.
+      # A shard that reaches 80% of its limit is split again, not given a
+      # larger limit.
+      #
+      # On unloaded runners the UniFi OS shards took about 60-70m for
+      # [A-M] (plus controllertest and cmd/fields), 45m for [N-R] and 55m
+      # for [S-Z]. Under host load in December 2026 the [N-Z] shards ran
+      # 2.3-2.9x slower and ran out of time, so [N-Z] is split in two and
+      # every limit is to be re-derived from the next measuring run.
       matrix:
         include:
           - name: UniFi Network
@@ -124,38 +120,54 @@ jobs:
             unifi_timeout: 150m
             with_other: true
             job_minutes: 180
-          - name: UniFi OS Server (1/2)
+          - name: UniFi OS Server (1/3)
             runner: ubuntu-24.04
             harness: uos
             shard: '1'
             unifi_run: ^TestIntegration[A-M]
-            unifi_timeout: 110m
+            unifi_timeout: 130m
             with_other: true
-            job_minutes: 155
-          - name: UniFi OS Server (2/2)
+            job_minutes: 180
+          - name: UniFi OS Server (2/3)
             runner: ubuntu-24.04
             harness: uos
             shard: '2'
-            unifi_run: ^TestIntegration[N-Z]
-            unifi_timeout: 140m
+            unifi_run: ^TestIntegration[N-R]
+            unifi_timeout: 110m
             with_other: false
-            job_minutes: 155
-          - name: UniFi OS Server (seeded 1/2)
+            job_minutes: 125
+          - name: UniFi OS Server (3/3)
+            runner: ubuntu-24.04
+            harness: uos
+            shard: '3'
+            unifi_run: ^TestIntegration[S-Z]
+            unifi_timeout: 110m
+            with_other: false
+            job_minutes: 125
+          - name: UniFi OS Server (seeded 1/3)
             runner: ubuntu-24.04
             harness: uos-seeded
             shard: '1'
             unifi_run: ^TestIntegration[A-M]
             unifi_timeout: 110m
             with_other: true
-            job_minutes: 155
-          - name: UniFi OS Server (seeded 2/2)
+            job_minutes: 180
+          - name: UniFi OS Server (seeded 2/3)
             runner: ubuntu-24.04
             harness: uos-seeded
             shard: '2'
-            unifi_run: ^TestIntegration[N-Z]
-            unifi_timeout: 140m
+            unifi_run: ^TestIntegration[N-R]
+            unifi_timeout: 110m
             with_other: false
-            job_minutes: 155
+            job_minutes: 125
+          - name: UniFi OS Server (seeded 3/3)
+            runner: ubuntu-24.04
+            harness: uos-seeded
+            shard: '3'
+            unifi_run: ^TestIntegration[S-Z]
+            unifi_timeout: 110m
+            with_other: false
+            job_minutes: 125
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -219,10 +231,10 @@ jobs:
           # single test budget in either package plus a margin, or a slow boot
           # ends in a timeout panic that names no failure and abandons the
           # rest of the package. The seeded console's restart test budgets two
-          # UniFi OS boots and its work, 48m, which a slow runner reached.
+          # UniFi OS boots and its work, 84m.
           # TestBinaryTimeoutsHoldTheirTests fails when a test outgrows this.
           # The job's timeout-minutes stays the outer limit.
-          OTHER_TIMEOUT: 55m
+          OTHER_TIMEOUT: 90m
           WITH_OTHER: ${{ matrix.with_other }}
           RECORD: ${{ inputs.record || 'false' }}
           RUN_PATTERN: ${{ inputs.run || 'TestIntegration' }}
@@ -259,7 +271,7 @@ jobs:
           # shard's; the second shard has nothing to do and says so.
           unifi_run="${UNIFI_RUN}"
           if [ "${RUN_PATTERN}" != TestIntegration ]; then
-            if [ "${SHARD}" = 2 ]; then
+            if [ "${SHARD}" != 1 ] && [ "${SHARD}" != all ]; then
               echo "dispatched with run=${RUN_PATTERN}: shard 1 runs it whole"
               exit 0
             fi

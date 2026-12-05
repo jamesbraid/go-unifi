@@ -20,11 +20,15 @@ const (
 	// fresh runner; 1.5x that, rounded up.
 	imagePullAllowance = 3 * time.Minute
 
-	// standaloneStartup and uosStartup are the health-check waits the
-	// containers are started with. The slowest healthy UniFi OS boot
-	// measured on a loaded runner took 555s.
+	// standaloneStartup is the health-check wait the standalone controller
+	// is started with.
 	standaloneStartup = 5 * time.Minute
-	uosStartup        = 15 * time.Minute
+
+	// uosStartup is the longest health-check wait of the pinned UniFi OS
+	// images, each of which waits its own image's health window (see
+	// uosSimHealthWindow in uos.go). Under load a seeded console needs most
+	// of the 25 minutes the image gives its seed.
+	uosStartup = max(uosSimHealthWindow, uosSeededHealthWindow)
 
 	// StandaloneBoot is what Start can take before it returns.
 	StandaloneBoot = imagePullAllowance + standaloneStartup
