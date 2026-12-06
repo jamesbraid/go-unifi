@@ -327,37 +327,67 @@ jobs:
           fi
           log="integration-${HARNESS}-${SHARD}.log"
           : > "$log"
-          # A dispatch that names its own pattern (a record run) runs it whole
-          # on the first shard, since go test -run cannot intersect it with the
-          # shard's; the other shards, the applicability legs included, have
-          # nothing to do and say so. The first shard drops its -skip too, so
-          # a pattern naming an applicability sweep still runs it, once per
-          # harness, uos included.
+          # A dispatch that names its own pattern (a record run) spreads it
+          # over the legs. go test -run cannot intersect two patterns, so
+          # each leg lists the unifi tests the pattern names, keeps those
+          # its own unifi_run matches and unifi_skip does not, and runs
+          # exactly those. The legs' patterns are plain regexes that read
+          # the same to grep -E as to Go. A pattern naming an applicability
+          # sweep runs on the applicability legs only, so on uos, which has
+          # none, not at all: uos records into the floor artifact network's
+          # legs already cover. internal/controllertest and cmd/fields run
+          # the pattern on shard 1 (or all) when that leg has with_other,
+          # and only when it names a test there. A leg the pattern leaves
+          # nothing to run says so and passes.
           unifi_run="${UNIFI_RUN}"
           unifi_skip="${UNIFI_SKIP}"
+          with_other="${WITH_OTHER}"
+          run_unifi=true
           if [ "${RUN_PATTERN}" != TestIntegration ]; then
             if [ "${SHARD}" != 1 ] && [ "${SHARD}" != all ]; then
-              echo "dispatched with run=${RUN_PATTERN}: shard 1 runs it whole"
-              exit 0
+              with_other=false
             fi
-            unifi_run="${RUN_PATTERN}"
-            unifi_skip=""
+            if [ "${with_other}" = true ]; then
+              other="$(go test -tags integration -list "${RUN_PATTERN}" \
+                ./internal/controllertest/ ./cmd/fields/)"
+              if ! grep -q '^Test' <<<"${other}"; then
+                with_other=false
+              fi
+            fi
+            listed="$(go test -tags integration -list "${RUN_PATTERN}" ./unifi/)"
+            names="$(grep -E '^Test' <<<"${listed}" | grep -E -- "${UNIFI_RUN}" || true)"
+            if [ -n "${UNIFI_SKIP}" ] && [ -n "${names}" ]; then
+              names="$(grep -vE -- "${UNIFI_SKIP}" <<<"${names}" || true)"
+            fi
+            if [ -z "${names}" ]; then
+              run_unifi=false
+              if [ "${with_other}" != true ]; then
+                echo "dispatched with run=${RUN_PATTERN}: no test on ${HARNESS} shard ${SHARD} matches it"
+                exit 0
+              fi
+            else
+              unifi_run="^($(paste -sd '|' - <<<"${names}"))\$"
+              unifi_skip=""
+              echo "dispatched with run=${RUN_PATTERN}: ${HARNESS} shard ${SHARD} runs ${unifi_run}"
+            fi
           fi
           skip=()
           if [ -n "${unifi_skip}" ]; then
             skip=(-skip "${unifi_skip}")
           fi
           status=0
-          if [ "${WITH_OTHER}" = true ]; then
+          if [ "${with_other}" = true ]; then
             UNIFI_TEST_REQUIRE=1 \
               go test -count=1 -tags integration -p 1 -timeout "${OTHER_TIMEOUT}" -v \
               ./internal/controllertest/ ./cmd/fields/ -run "${RUN_PATTERN}" \
               2>&1 | tee -a "$log" || status=1
           fi
-          UNIFI_TEST_REQUIRE=1 \
-            go test -count=1 -tags integration -timeout "${UNIFI_TIMEOUT}" -v \
-            ./unifi/ -run "${unifi_run}" "${skip[@]}" \
-            2>&1 | tee -a "$log" || status=1
+          if [ "${run_unifi}" = true ]; then
+            UNIFI_TEST_REQUIRE=1 \
+              go test -count=1 -tags integration -timeout "${UNIFI_TIMEOUT}" -v \
+              ./unifi/ -run "${unifi_run}" "${skip[@]}" \
+              2>&1 | tee -a "$log" || status=1
+          fi
           # A leg where nothing ran proves nothing. Skips are allowed only
           # beside tests that passed.
           passed="$(grep -c '^--- PASS' "$log" || true)"
