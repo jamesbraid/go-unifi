@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/ubiquiti-community/go-unifi/wirecontract"
 )
 
 // TestVersionSpanMatchesTheLocks pins the span a consumer reads to choose
@@ -277,5 +279,177 @@ func TestPublishedDeclaredBranchesArePerRelease(t *testing.T) {
 	}
 	if got := current.AppliesWhen["FirewallPolicy"]["destination.ips"]; !slices.Equal(got, []string{"destination.matching_target=IP"}) {
 		t.Errorf("11.0.104 FirewallPolicy destination.ips applies when %v", got)
+	}
+}
+
+// TestPublishedV2EnumVocabularies pins enum spellings measured 2026-12-05 on
+// both releases, each a field a consumer validates before a write. DNS
+// records take all seven record types and NAT all three types as spelled.
+// Firewall policy schedule days are lowercase on the wire: "MON" is stored
+// but reads back as "mon", so only the lowercase spellings are published as
+// the validator. Traffic route ip_version takes only "v4" and "v6".
+func TestPublishedV2EnumVocabularies(t *testing.T) {
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		enums := BehaviorFor(r).FieldEnums
+		for _, tc := range []struct {
+			resource, path string
+			roundTrip      []string
+		}{
+			{"DNSRecord", "record_type", []string{"A", "AAAA", "CNAME", "MX", "NS", "SRV", "TXT"}},
+			{"Nat", "type", []string{"DNAT", "MASQUERADE", "SNAT"}},
+			{"FirewallPolicy", "action", []string{"ALLOW", "BLOCK", "REJECT"}},
+			{"TrafficRoute", "ip_addresses[].ip_version", []string{"v4", "v6"}},
+		} {
+			v := enums[tc.resource][tc.path]
+			for _, s := range tc.roundTrip {
+				if v.Accepted[s] != s {
+					t.Errorf("%s %s.%s: %q reads back as %q, want it to round-trip", r, tc.resource, tc.path, s, v.Accepted[s])
+				}
+			}
+			if len(v.Unmeasured) > 0 {
+				t.Errorf("%s %s.%s leaves %v unmeasured", r, tc.resource, tc.path, v.Unmeasured)
+			}
+		}
+		days := enums["FirewallPolicy"]["schedule.repeat_on_days"]
+		if days.Accepted["MON"] != "mon" || days.Accepted["mon"] != "mon" {
+			t.Errorf("%s schedule.repeat_on_days MON -> %q, mon -> %q, want both read back as mon", r, days.Accepted["MON"], days.Accepted["mon"])
+		}
+		if !slices.Contains(enums["TrafficRoute"]["ip_addresses[].ip_version"].Refused, "V4") {
+			t.Errorf("%s TrafficRoute ip_version does not publish V4 as refused", r)
+		}
+	}
+	if got := FieldValidationPatterns["FirewallPolicySchedule"]["repeat_on_days"]; got != "fri|mon|sat|sun|thu|tue|wed" {
+		t.Errorf("FirewallPolicySchedule.repeat_on_days validator = %q", got)
+	}
+	if got := FieldValidationPatterns["DNSRecord"]["record_type"]; got != "A|AAAA|CNAME|MX|NS|SRV|TXT" {
+		t.Errorf("DNSRecord.record_type validator = %q", got)
+	}
+}
+
+// TestPublishedOSPFAuthenticationIsOpen pins the OSPF interface
+// authentication_type as unpublished. Measured 2026-12-05 on both releases,
+// off is stored and the uppercase constants are refused, but md5 and
+// plain_text need an authentication key the probe does not send, so whether
+// they are taken is unknown. A validator of "off" alone would reject them.
+func TestPublishedOSPFAuthenticationIsOpen(t *testing.T) {
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		v := BehaviorFor(r).FieldEnums["OSPFRouter"]["interfaces[].authentication_type"]
+		if v.Accepted["off"] != "off" {
+			t.Errorf("%s OSPF authentication_type off reads back as %q", r, v.Accepted["off"])
+		}
+		if !slices.Equal(v.Unmeasured, []string{"MD5", "PLAIN_TEXT"}) {
+			t.Errorf("%s OSPF authentication_type unmeasured = %v, want [MD5 PLAIN_TEXT]", r, v.Unmeasured)
+		}
+	}
+	if got, ok := FieldValidationPatterns["OSPFRouterInterfaces"]["authentication_type"]; ok {
+		t.Errorf("OSPFRouterInterfaces.authentication_type has validator %q", got)
+	}
+}
+
+// TestPublishedNatProtocolIsAnOpenSet pins the NAT protocol verdicts,
+// measured 2026-12-05 on both releases. Every protocol name the firewall
+// declares is stored, the IPv6-only ones under IPV6, and so is every bare
+// number tried, 256 included. A list could not describe that, so the facts
+// are value verdicts and no validator is published.
+func TestPublishedNatProtocolIsAnOpenSet(t *testing.T) {
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		b := BehaviorFor(r)
+		got := b.ValueVerdicts["Nat"]["protocol"]
+		for _, p := range []string{"all", "tcp", "udp", "tcp_udp", "icmp", "icmpv6", "gre", "0", "6", "17", "255", "256"} {
+			if got[p] != "stored" {
+				t.Errorf("%s Nat protocol %q = %q, want stored", r, p, got[p])
+			}
+		}
+		if _, ok := b.FieldEnums["Nat"]["protocol"]; ok {
+			t.Errorf("%s publishes Nat protocol as a closed vocabulary", r)
+		}
+	}
+	if got, ok := FieldValidationPatterns["Nat"]["protocol"]; ok {
+		t.Errorf("Nat.protocol has validator %q", got)
+	}
+}
+
+// TestPublishedWireGuardPresharedKey pins the WireGuard peer preshared_key
+// facts, measured 2026-12-05 on both releases. Every key shape tried is
+// stored, the controller does not check it is 32 bytes of base64, and an
+// empty key reads back as no key. A read leaves the key out while none is
+// set. On 11.0.104 an empty, omitted or null key clears a set one; the
+// clearing table is the captured release's, so it is read from the wire
+// contract.
+func TestPublishedWireGuardPresharedKey(t *testing.T) {
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		b := BehaviorFor(r)
+		got := b.ValueVerdicts["WireGuardPeer"]["preshared_key"]
+		for _, shape := range []string{"32-byte base64", "16-byte base64", "48-byte base64", "32-byte base64url", "44 characters, not base64"} {
+			if got[shape] != "stored" {
+				t.Errorf("%s preshared_key %s = %q, want stored", r, shape, got[shape])
+			}
+		}
+		if got["empty string"] != "stored, read back as key absent" {
+			t.Errorf("%s preshared_key empty string = %q", r, got["empty string"])
+		}
+		if !slices.Equal(b.AbsentWhenUnset["WireGuardPeer"], []string{"preshared_key"}) {
+			t.Errorf("%s WireGuardPeer absent when unset = %v", r, b.AbsentWhenUnset["WireGuardPeer"])
+		}
+	}
+
+	c, err := wirecontract.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var empty map[string]map[string]string
+	if err := json.Unmarshal(c.Behavior["unifi.WireGuardPeer"]["empty"], &empty); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"empty": "EMPTY-CLEARS", "omit": "OMIT-CLEARS", "null": "NULL-CLEARS"}
+	if got := empty["preshared_key"]; !maps.Equal(got, want) {
+		t.Errorf("%s WireGuardPeer preshared_key clearing = %v, want %v", c.Provenance.BehaviorControllerVersion, got, want)
+	}
+}
+
+// TestPublishedWireGuardClientApplicability pins what the applicability
+// sweeps measured 2026-12-05 on the WireGuard client branches, which
+// 11.0.104 had no measurement of before. A manual-mode client refuses
+// wireguard_client_preshared_key_enabled without a key on both releases.
+// The controller fills in the routing table and the WireGuard id on its own,
+// a file-mode client also gets an ip_subnet, and Network 11 also assigns a
+// firewall zone. A file-mode client validates the peer port.
+func TestPublishedWireGuardClientApplicability(t *testing.T) {
+	const (
+		manual = "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual"
+		file   = "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file"
+	)
+	for _, tc := range []struct {
+		release              string
+		manualFill, fileFill []string
+	}{
+		{FloorVersion, []string{"routing_table_id", "wireguard_id"}, []string{"ip_subnet", "routing_table_id", "wireguard_id"}},
+		{UnifiVersion, []string{"firewall_zone_id", "routing_table_id", "wireguard_id"}, []string{"firewall_zone_id", "ip_subnet", "routing_table_id", "wireguard_id"}},
+	} {
+		b := BehaviorFor(tc.release)
+		for _, k := range []string{manual, file} {
+			if !slices.Contains(b.Branches["Network"], k) {
+				t.Errorf("%s Network branches lack %s", tc.release, k)
+			}
+		}
+		if got := b.ControllerPopulates["Network"][manual]; !slices.Equal(got, tc.manualFill) {
+			t.Errorf("%s %s controller populates %v, want %v", tc.release, manual, got, tc.manualFill)
+		}
+		if got := b.ControllerPopulates["Network"][file]; !slices.Equal(got, tc.fileFill) {
+			t.Errorf("%s %s controller populates %v, want %v", tc.release, file, got, tc.fileFill)
+		}
+		outcomes := b.FieldOutcomes["Network"]
+		if got, want := outcomes[manual]["wireguard_client_preshared_key_enabled"], "refused 400 api.err.WireguardInvalidKey (sent true)"; got != want {
+			t.Errorf("%s %s preshared_key_enabled = %q, want %q", tc.release, manual, got, want)
+		}
+		if got := outcomes[file]["wireguard_client_peer_port invalid"]; got != "refused 400 api.err.InvalidValue (sent -1)" {
+			t.Errorf("%s %s peer_port invalid = %q", tc.release, file, got)
+		}
+		if !slices.Contains(b.ValidatedOn["Network"]["wireguard_client_peer_port"], file) {
+			t.Errorf("%s does not publish wireguard_client_peer_port as validated on %s", tc.release, file)
+		}
+		if !slices.Contains(b.SecretInClear["Network"], "x_wireguard_private_key") {
+			t.Errorf("%s does not publish x_wireguard_private_key as returned in the clear", tc.release)
+		}
 	}
 }
