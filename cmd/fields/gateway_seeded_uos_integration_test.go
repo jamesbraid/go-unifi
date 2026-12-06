@@ -240,7 +240,8 @@ func TestIntegrationSeededUOSBgpConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(filepath.Join(findModuleRoot(wd), "schemas", "floor", "fields", "BgpConfig.json"))
+	dir := runningDefinitionsDir(ctx, t, s, findModuleRoot(wd), c.Site)
+	raw, err := os.ReadFile(filepath.Join(dir, "BgpConfig.json"))
 	if err != nil {
 		t.Fatalf("schema: %v", err)
 	}

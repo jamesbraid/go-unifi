@@ -1,6 +1,11 @@
 package main
 
-import "slices"
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
 
 // driftIgnoredKeys are controller envelope fields that the schema files
 // never carry (the generator adds them to every resource itself). Derived
@@ -69,4 +74,34 @@ func driftCompare(observed []map[string]any, schema map[string]any) driftResult 
 	slices.Sort(r.LiveOnly)
 	slices.Sort(r.SchemaOnly)
 	return r
+}
+
+// driftDefinitionsDir picks the v2 definitions of the release the controller
+// runs. The floor's are tracked. The captured release's are staged under
+// schemas/fields by generation and are not in the tree, so a run without
+// them compares against the merged definitions of both releases: a field
+// only the floor has is then schema-only, which the comparison just logs.
+func driftDefinitionsDir(root, running string) string {
+	floor, _ := os.ReadFile(filepath.Join(root, "schemas", "FLOOR_VERSION"))
+	if strings.TrimSpace(string(floor)) == running {
+		return filepath.Join(root, "schemas", "floor", "fields")
+	}
+	staged := filepath.Join(root, "schemas", "fields")
+	if _, err := os.Stat(filepath.Join(staged, ".extracted")); err == nil {
+		return staged
+	}
+	return filepath.Join(root, "schemas", "union", "fields")
+}
+
+// sysinfoVersion returns the version stat/sysinfo reports in its first data
+// entry, or "" when the body has another shape.
+func sysinfoVersion(body any) string {
+	m, _ := body.(map[string]any)
+	data, _ := m["data"].([]any)
+	if len(data) == 0 {
+		return ""
+	}
+	entry, _ := data[0].(map[string]any)
+	v, _ := entry["version"].(string)
+	return v
 }

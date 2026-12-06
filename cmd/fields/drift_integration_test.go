@@ -18,9 +18,11 @@ import (
 )
 
 // v2Probes maps each v2 definition the reader takes from the controller's
-// classes (cmd/fields/v2classes.go) to the live endpoint that serves it. The
-// floor snapshot's copy is compared, because the harness boots the floor
-// release and that snapshot is kept in the tree.
+// classes (cmd/fields/v2classes.go) to the live endpoint that serves it.
+// Each lane compares against the definitions of the release it boots (see
+// driftDefinitionsDir): the seeded console runs the captured release, whose
+// FirewallPolicy carries report_flow and report_flow_supported, and the
+// floor's does not.
 //
 // Site.json is deliberately absent: every probe here is a bare GET against
 // a single site-scoped v2 collection (the one %s), and api/self/sites is
@@ -117,7 +119,7 @@ func TestIntegrationV2Drift(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resourcesDir := filepath.Join(findModuleRoot(wd), "schemas", "floor", "fields")
+	resourcesDir := runningDefinitionsDir(ctx, t, s, findModuleRoot(wd), c.Site)
 
 	for _, probe := range v2Probes {
 		t.Run(probe.schemaFile, func(t *testing.T) {
@@ -512,4 +514,21 @@ func seedFirewallZone(ctx context.Context, t *testing.T, c *controllertest.Contr
 	}
 	t.Fatalf("seed firewall zone: %q absent after a successful POST — the write did not persist. Collection: %v",
 		zoneName, zones)
+}
+
+// runningDefinitionsDir asks the booted controller which release it runs and
+// returns the definitions to compare it against.
+func runningDefinitionsDir(ctx context.Context, t *testing.T, s *controllertest.Session, root, site string) string {
+	t.Helper()
+	sysinfo, status, err := s.GetJSON(ctx, fmt.Sprintf("/api/s/%s/stat/sysinfo", site))
+	if err != nil || status != 200 {
+		t.Fatalf("sysinfo: status=%d err=%v", status, err)
+	}
+	running := sysinfoVersion(sysinfo)
+	if running == "" {
+		t.Fatalf("sysinfo carries no version: %#v", sysinfo)
+	}
+	dir := driftDefinitionsDir(root, running)
+	t.Logf("controller runs %s; comparing against %s", running, dir)
+	return dir
 }
