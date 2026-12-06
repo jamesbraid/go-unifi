@@ -193,7 +193,7 @@ func TestIntegrationV2ValidatorPortRanges(t *testing.T) {
 		v, _ := v2CreateRead(ctx, t, s, natPath, natPath, natPath, natDoc(map[string]any{"type": spelling}), "type")
 		return v == "stored"
 	})
-	dnatBranch := map[string]any{"out_interface": nil, "in_interface": wanID, "ip_address": "192.168.1.50", "port": "8080"}
+	dnatBranch := natDNATBranch(wanID)
 	dnat := v2AcceptedSpelling(t, running, "Nat", "type", "DNAT", func(spelling string) bool {
 		set := maps.Clone(dnatBranch)
 		set["type"] = spelling
@@ -259,7 +259,7 @@ func TestIntegrationV2ValidatorPortRanges(t *testing.T) {
 			return dnatSet(map[string]any{"port": v})
 		})},
 		{resource: "Nat", wire: "destination_filter.port", asString: true, write: natWrite("destination_filter.port", func(v any) map[string]any {
-			return dnatSet(addressAndPort("destination_filter", v))
+			return dnatSet(map[string]any{"destination_filter.port": v})
 		})},
 		{resource: "Nat", wire: "source_filter.port", asString: true, write: natWrite("source_filter.port", func(v any) map[string]any {
 			return addressAndPort("source_filter", v)

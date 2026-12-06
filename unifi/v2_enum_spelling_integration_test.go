@@ -817,7 +817,7 @@ func TestIntegrationV2EnumNat(t *testing.T) {
 		case "SNAT":
 			return map[string]any{"out_interface": wanID, "ip_address": "203.0.113.7"}
 		case "DNAT":
-			return map[string]any{"out_interface": nil, "in_interface": wanID, "ip_address": "192.168.1.50", "protocol": "tcp", "port": "8080"}
+			return natDNATBranch(wanID)
 		}
 		return map[string]any{"out_interface": wanID}
 	}

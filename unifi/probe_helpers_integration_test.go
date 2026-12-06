@@ -127,6 +127,25 @@ func firewallZonePair(ctx context.Context, t *testing.T, s *controllertest.Sessi
 	return ids[0], ids[len(ids)-1]
 }
 
+// natDNATBranch is what a DNAT rule needs beside its type, by dotted path,
+// on a base body built for MASQUERADE: no out_interface, the WAN as
+// in_interface, and a tcp port translated to an address. A rule that
+// translates a port must also filter on a destination port: 10.6.109 and
+// 11.0.104 refuse it otherwise with api.err.NatRuleInvalidParameters ("If a
+// port/IP translation is set, a corresponding destination filter must also
+// be set"). The same DNAT without the port is stored with no destination
+// filter, and a destination filter of this shape is stored on a DNAT
+// (TestIntegrationV2ClassTypesNat).
+func natDNATBranch(wanID string) map[string]any {
+	return map[string]any{
+		"out_interface": nil, "in_interface": wanID,
+		"ip_address": "192.168.1.50", "protocol": "tcp", "port": "8080",
+		"destination_filter.filter_type": "ADDRESS_AND_PORT",
+		"destination_filter.address":     "198.51.100.7",
+		"destination_filter.port":        "8080",
+	}
+}
+
 // firewallPolicyProbeBase is the smallest policy body the controller
 // accepts, addressed at the given zones. index must be unique among the
 // policies one probe creates: the controller refuses a duplicate index.

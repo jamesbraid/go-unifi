@@ -388,6 +388,12 @@ func TestIntegrationV2ClassTypesNat(t *testing.T) {
 		}
 		switch field {
 		case "port":
+			// A translated port needs a destination port filter beside it
+			// (see natDNATBranch), sent in the string form both releases
+			// store, so only the translated port varies.
+			f := filter("ADDRESS_AND_PORT")
+			f["port"] = "8080"
+			doc["destination_filter"] = f
 			if port != nil {
 				doc["port"] = port
 			}
