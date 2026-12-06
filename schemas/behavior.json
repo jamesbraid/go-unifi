@@ -10348,10 +10348,6 @@
             "MD5",
             "OFF",
             "PLAIN_TEXT"
-          ],
-          "unmeasured": [
-            "MD5",
-            "PLAIN_TEXT"
           ]
         },
         "redistribute_bgp_routes_metric_type": {

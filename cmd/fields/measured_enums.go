@@ -1,13 +1,17 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"maps"
+	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 	"github.com/ubiquiti-community/go-unifi/internal/fields"
 )
 
@@ -20,6 +24,104 @@ import (
 // controller's own schema -- so FieldValidationPatterns, the <Type><Field>
 // Values variables and FieldConstraints all carry it the way they carry a v1
 // enumeration.
+
+// enumCandidatesSuffix names the side file the capture writes for a v2
+// object with enum fields: per dotted path (no "[]" markers), the class's
+// constants and their @JsonValue strings.
+const enumCandidatesSuffix = ".enum-candidates.json"
+
+// loadEnumCandidates reads every enum candidates side file under
+// fieldsDir's v2 facts directory, keyed by the Go type the document
+// generates and then by dotted path. A release whose capture wrote none has
+// none, which is not an error.
+func loadEnumCandidates(fieldsDir string) (map[string]map[string]enumCandidates, error) {
+	dir := filepath.Join(fieldsDir, v2FactsDir)
+	entries, err := os.ReadDir(dir)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]map[string]enumCandidates{}
+	for _, e := range entries {
+		doc, ok := strings.CutSuffix(e.Name(), enumCandidatesSuffix)
+		if !ok || e.IsDir() {
+			continue
+		}
+		raw, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			return nil, err
+		}
+		var byPath map[string]enumCandidates
+		if err := json.Unmarshal(raw, &byPath); err != nil {
+			return nil, fmt.Errorf("parse %s: %w", e.Name(), err)
+		}
+		out[cleanName(doc, fileReps)] = byPath
+	}
+	return out, nil
+}
+
+// markUnresolvedConstants adds to each of the release's measured
+// vocabularies the class constants unresolvedConstants finds, so every
+// consumer below -- the shared validator and the per-release FieldEnums --
+// sees them as Unmeasured. The artifact on disk is not touched: it keeps
+// what the probe recorded, and this is how the generator reads it.
+func (r *releaseBehavior) markUnresolvedConstants(candidates map[string]map[string]enumCandidates) {
+	for resource, w := range r.Measured.Writes {
+		if len(w.Enums) == 0 {
+			continue
+		}
+		enums := make(map[string]behavior.EnumVocabulary, len(w.Enums))
+		for path, v := range w.Enums {
+			c := candidates[resource][strings.ReplaceAll(path, "[]", "")]
+			if missing := unresolvedConstants(v, c); len(missing) > 0 {
+				v.Unmeasured = slices.Sorted(slices.Values(append(slices.Clone(v.Unmeasured), missing...)))
+				v.Unmeasured = slices.Compact(v.Unmeasured)
+			}
+			enums[path] = v
+		}
+		w.Enums = enums
+		r.Measured.Writes[resource] = w
+	}
+}
+
+// unresolvedConstants lists the class constants of a measured field that
+// the vocabulary does not account for: no spelling of the constant was
+// stored, and not every spelling was refused for its value.
+//
+// The probe tries each constant as its name and then as its @JsonValue
+// string, and records only the spellings that measured something: a stored
+// one in Accepted, one refused for its value in Refused. A spelling refused
+// for some other reason (OSPF's md5, refused for a missing authentication
+// key the probe does not send) lands in neither. So a constant whose name
+// is in Refused and whose @JsonValue string is nowhere was not measured,
+// even though the vocabulary names it: the spelling the controller takes
+// may be the one that measured nothing. Only a constant with a stored
+// spelling, or with every spelling refused, is resolved.
+//
+// A field with no candidates (a plain string, a constant only the
+// controller's own listing names) has nothing to check.
+func unresolvedConstants(v behavior.EnumVocabulary, c enumCandidates) []string {
+	refused := map[string]bool{}
+	for _, s := range v.Refused {
+		refused[s] = true
+	}
+	var out []string
+	for _, constant := range c.Constants {
+		spellings := []string{constant}
+		if j := c.JSONValue[constant]; j != "" && j != constant {
+			spellings = append(spellings, j)
+		}
+		stored := slices.ContainsFunc(spellings, func(s string) bool { _, ok := v.Accepted[s]; return ok })
+		allRefused := !slices.ContainsFunc(spellings, func(s string) bool { return !refused[s] })
+		if !stored && !allRefused && !slices.Contains(v.Unmeasured, constant) {
+			out = append(out, constant)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
 
 // sharedEnumValues returns, per dotted wire path of one resource, the
 // spellings every release that carries the field was measured to store and
@@ -34,6 +136,8 @@ import (
 // measured the field completely: one with no measurement, or with a constant
 // it could not create, means some value's acceptance is unknown there, and a
 // closed list would reject it. A field that fails that publishes nothing.
+// The constants markUnresolvedConstants adds count as ones it could not
+// create.
 //
 // Only a spelling that round-trips is published. One the controller stores
 // under a different spelling is accepted, but a client sending it reads

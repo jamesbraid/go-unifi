@@ -1409,7 +1409,7 @@ func extractV2Definitions(zr *zip.Reader, fieldsDir string, resources []v2Resour
 			return err
 		}
 		if len(def.enums) > 0 {
-			if err := writeJSONFile(filepath.Join(factsDir, res.Document+".enum-candidates.json"), def.enums); err != nil {
+			if err := writeJSONFile(filepath.Join(factsDir, res.Document+enumCandidatesSuffix), def.enums); err != nil {
 				return err
 			}
 		}

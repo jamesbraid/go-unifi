@@ -793,8 +793,9 @@ func main() {
 		panic(err)
 	}
 	// Each release's own capture says which branches its polymorphic v2
-	// objects declare: the floor's side files under schemas/floor, the
-	// captured release's staged under schemas/fields.
+	// objects declare, and which constants and spellings its enum fields
+	// have: the floor's side files under schemas/floor, the captured
+	// release's staged under schemas/fields.
 	for i := range releaseBehaviors {
 		dir := fieldsDir
 		if releaseBehaviors[i].Release == floorVersion {
@@ -803,6 +804,11 @@ func main() {
 		if releaseBehaviors[i].Declared, err = loadDeclaredBranches(dir); err != nil {
 			panic(err)
 		}
+		candidates, err := loadEnumCandidates(dir)
+		if err != nil {
+			panic(err)
+		}
+		releaseBehaviors[i].markUnresolvedConstants(candidates)
 	}
 	sharedWrites := sharedWriteContracts(releaseBehaviors)
 

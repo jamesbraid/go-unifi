@@ -1,6 +1,7 @@
 package main
 
 import (
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -222,5 +223,98 @@ func TestReleaseBehaviorPublishesFieldEnums(t *testing.T) {
 	want := `"source_filter.filter_type": {Accepted: map[string]string{"NONE": "NONE"}, Refused: []string{"none"}, Unmeasured: []string{"FIREWALL_GROUPS"}}`
 	if !strings.Contains(string(src), want) {
 		t.Errorf("release behaviour lacks %s:\n%s", want, src)
+	}
+}
+
+// ospfAuthCandidates is what OSPFRouter's class gives for
+// interfaces.authentication_type: three constants, each with a lowercase
+// @JsonValue string.
+var ospfAuthCandidates = map[string]map[string]enumCandidates{"OSPFRouter": {
+	"interfaces.authentication_type": {
+		Constants: []string{"OFF", "PLAIN_TEXT", "MD5"},
+		JSONValue: map[string]string{"OFF": "off", "PLAIN_TEXT": "plain_text", "MD5": "md5"},
+	},
+}}
+
+func ospfRelease(version string, v behavior.EnumVocabulary) releaseBehavior {
+	return releaseBehavior{Release: version, Measured: behavior.Artifact{Writes: map[string]behavior.WriteContract{
+		"OSPFRouter": {Enums: map[string]behavior.EnumVocabulary{"interfaces[].authentication_type": v}},
+	}}}
+}
+
+// TestEnumConstantWithAnUnmeasuredSpellingPublishesNothing is the OSPF
+// authentication case. The controller stored off, refused MD5 and
+// PLAIN_TEXT as unreadable, and refused md5 and plain_text for a missing
+// key the probe does not send, so the lowercase spellings landed in neither
+// Accepted nor Refused. Publishing "off" would reject md5 and plain_text,
+// which the controller takes once a key is sent.
+func TestEnumConstantWithAnUnmeasuredSpellingPublishesNothing(t *testing.T) {
+	for name, v := range map[string]behavior.EnumVocabulary{
+		"as recorded": {
+			Accepted: map[string]string{"off": "off"},
+			Refused:  []string{"MD5", "OFF", "PLAIN_TEXT"},
+		},
+		"MD5 refused only": {
+			Accepted: map[string]string{"off": "off"},
+			Refused:  []string{"MD5"},
+		},
+		"md5 and PLAIN_TEXT listed unmeasured": {
+			Accepted:   map[string]string{"off": "off"},
+			Refused:    []string{"MD5"},
+			Unmeasured: []string{"PLAIN_TEXT"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			releases := []releaseBehavior{ospfRelease("10.6.109", v), ospfRelease("11.0.104", v)}
+			for i := range releases {
+				releases[i].markUnresolvedConstants(ospfAuthCandidates)
+			}
+			if values := sharedEnumValues(releases, "OSPFRouter", nil); len(values) != 0 {
+				t.Errorf("published %v while md5 and plain_text were never measured", values)
+			}
+			got := releases[1].Measured.Writes["OSPFRouter"].Enums["interfaces[].authentication_type"].Unmeasured
+			if want := []string{"MD5", "PLAIN_TEXT"}; !slices.Equal(got, want) {
+				t.Errorf("unmeasured = %v, want %v", got, want)
+			}
+		})
+	}
+
+	// Every spelling refused for its value is a measurement: the constant
+	// is genuinely refused, and what was stored is published.
+	refused := behavior.EnumVocabulary{
+		Accepted: map[string]string{"off": "off", "plain_text": "plain_text"},
+		Refused:  []string{"MD5", "OFF", "PLAIN_TEXT", "md5"},
+	}
+	releases := []releaseBehavior{ospfRelease("11.0.104", refused)}
+	releases[0].markUnresolvedConstants(ospfAuthCandidates)
+	if got := sharedEnumValues(releases, "OSPFRouter", nil)["interfaces[].authentication_type"]; !slices.Equal(got, []string{"off", "plain_text"}) {
+		t.Errorf("a constant refused in every spelling blocked the vocabulary: published %v", got)
+	}
+}
+
+// TestRecordedOSPFAuthenticationIsUnpublished reads both recorded artifacts
+// and their enum candidates as the generator does, and checks the OSPF
+// authentication vocabulary publishes no validator from them.
+func TestRecordedOSPFAuthenticationIsUnpublished(t *testing.T) {
+	root := filepath.Join("..", "..")
+	releases, err := loadReleaseBehaviors(root, "floor", "current")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(releases) != 2 {
+		t.Fatalf("loaded %d artifacts, want the floor's and the captured release's", len(releases))
+	}
+	for i, dir := range []string{filepath.Join(root, "schemas", "floor", "fields"), filepath.Join(root, "schemas", "fields")} {
+		candidates, err := loadEnumCandidates(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := candidates["OSPFRouter"]["interfaces.authentication_type"]; !ok {
+			t.Fatalf("%s has no OSPFRouter authentication_type candidates", dir)
+		}
+		releases[i].markUnresolvedConstants(candidates)
+	}
+	if got, ok := sharedEnumValues(releases, "OSPFRouter", nil)["interfaces[].authentication_type"]; ok {
+		t.Errorf("published %v for OSPF authentication_type from the recorded facts", got)
 	}
 }
