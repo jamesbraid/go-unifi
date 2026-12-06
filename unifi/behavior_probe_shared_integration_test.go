@@ -487,23 +487,7 @@ func skipWhereNotServed(ctx context.Context, t *testing.T, s *controllertest.Ses
 // write-contract probe neither measures nor owns them, so it compares
 // without them and keeps them when it records.
 func withoutFactFields(w behavior.WriteContract) behavior.WriteContract {
-	w.Ranges = nil
-	w.NeverAssigned = nil
-	w.RequiredOnUpdateWhen = nil
-	w.FactoryDefaults = nil
-	w.RequiresDeviceCapability = ""
-	w.RefusedOnPlatform = nil
-	w.SourceVerdictsWhen = nil
-	w.ValueVerdicts = nil
-	w.AbsentWhenUnset = nil
-	w.Enums = nil
-	w.Branches = nil
-	w.AppliesWhen = nil
-	w.ReadOnly = nil
-	w.SecretInClear = nil
-	w.ControllerPopulates = nil
-	w.FieldOutcomes = nil
-	return w
+	return w.WithoutFacts()
 }
 
 // putWrite records a write-contract probe's measurement for resource,
@@ -512,22 +496,6 @@ func putWrite(a *behavior.Artifact, resource string, contract behavior.WriteCont
 	if a.Writes == nil {
 		a.Writes = map[string]behavior.WriteContract{}
 	}
-	old := a.Writes[resource]
-	contract.Ranges = old.Ranges
-	contract.NeverAssigned = old.NeverAssigned
-	contract.RequiredOnUpdateWhen = old.RequiredOnUpdateWhen
-	contract.FactoryDefaults = old.FactoryDefaults
-	contract.RequiresDeviceCapability = old.RequiresDeviceCapability
-	contract.RefusedOnPlatform = old.RefusedOnPlatform
-	contract.SourceVerdictsWhen = old.SourceVerdictsWhen
-	contract.ValueVerdicts = old.ValueVerdicts
-	contract.AbsentWhenUnset = old.AbsentWhenUnset
-	contract.Enums = old.Enums
-	contract.Branches = old.Branches
-	contract.AppliesWhen = old.AppliesWhen
-	contract.ReadOnly = old.ReadOnly
-	contract.SecretInClear = old.SecretInClear
-	contract.ControllerPopulates = old.ControllerPopulates
-	contract.FieldOutcomes = old.FieldOutcomes
+	contract = contract.KeepFacts(a.Writes[resource])
 	a.Writes[resource] = contract
 }
