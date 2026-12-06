@@ -270,6 +270,10 @@ type v2EnumRun struct {
 	// needSpelling holds, by v2EnumNeed.key, the spelling of a needed
 	// constant that a create stored.
 	needSpelling map[string]string
+	// broken is set once the listing stops answering and deleting what
+	// broke it did not bring it back. No create after it is attempted:
+	// nothing it stored could be read back.
+	broken string
 }
 
 func newV2EnumRun(ctx context.Context, t *testing.T, s *controllertest.Session, running string, c v2EnumCollection) *v2EnumRun {
@@ -324,25 +328,20 @@ func (r *v2EnumRun) needCombos(needs map[string]any) (fixed map[string]any, comb
 }
 
 // find reads the collection back and returns the stored object with id, or
-// nil. Not every v2 collection has a by-id GET, so the listing is the one
-// read every collection shares.
-func (r *v2EnumRun) find(id string) map[string]any {
-	body, status, err := r.s.GetJSON(r.ctx, r.c.list)
-	if err != nil || status != 200 {
-		r.t.Fatalf("list %s (HTTP %d): %v -- what a create stored cannot be read back", r.c.list, status, err)
-	}
-	items := asSlice(body)
-	if items == nil {
-		if m, _ := body.(map[string]any); m != nil {
-			items = asSlice(m["data"])
-		}
+// nil, or what the listing answered instead of a JSON 200. Not every v2
+// collection has a by-id GET, so the listing is the one read every
+// collection shares.
+func (r *v2EnumRun) find(id string) (stored map[string]any, broken string) {
+	items, broken := v2Listing(r.ctx, r.s, r.c.list)
+	if broken != "" {
+		return nil, broken
 	}
 	for _, item := range items {
 		if m, _ := item.(map[string]any); m != nil && objectID(m) == id {
-			return m
+			return m, ""
 		}
 	}
-	return nil
+	return nil, ""
 }
 
 // remove deletes a created object. A leftover one can collide with every
@@ -356,21 +355,47 @@ func (r *v2EnumRun) remove(id string) {
 
 // create posts doc and, when it was stored, reads the stored object back and
 // deletes it. stored is nil when the create was refused.
+//
+// A create can leave the listing answering HTTP 500: one the controller
+// crashed on may still have stored something, and one it accepted may have
+// stored what the listing then fails on. That is the create's outcome, said
+// in its refusal message. An accepted object is deleted by id and the
+// listing read again; when it stays broken, or the create gave no id to
+// delete by, the run stops creating and every later outcome is unmeasured.
 func (r *v2EnumRun) create(doc map[string]any) (status int, refusal map[string]any, stored map[string]any) {
+	if r.broken != "" {
+		return 0, map[string]any{"message": "not attempted: " + r.broken}, nil
+	}
 	body, status, err := r.s.PostJSON(r.ctx, r.c.create, doc)
 	if status == 0 {
 		r.t.Fatalf("transport to %s: %v", r.c.create, err)
 	}
 	m, _ := body.(map[string]any)
 	if status/100 != 2 {
+		if status/100 == 5 {
+			if _, b := v2Listing(r.ctx, r.s, r.c.list); b != "" {
+				r.broken = fmt.Sprintf("the listing answers %s since a create answered HTTP %d", b, status)
+				r.t.Logf("%s", r.broken)
+				return status, map[string]any{"message": fmt.Sprintf("%s; the listing answers %s from then on", v2ErrMessage(m), b)}, nil
+			}
+		}
 		return status, m, nil
 	}
 	id := objectID(firstData(r.t, body))
 	if id == "" {
 		return status, map[string]any{"message": "accepted with no id"}, nil
 	}
-	stored = r.find(id)
+	stored, broken := r.find(id)
 	r.remove(id)
+	if broken != "" {
+		msg := fmt.Sprintf("accepted, then the listing answers %s until it is deleted", broken)
+		if _, again := v2Listing(r.ctx, r.s, r.c.list); again != "" {
+			r.broken = fmt.Sprintf("the listing answers %s since a create was accepted", again)
+			r.t.Logf("%s", r.broken)
+			msg = fmt.Sprintf("accepted, then the listing answers %s, still after deleting it", broken)
+		}
+		return status, map[string]any{"message": msg}, nil
+	}
 	if stored == nil {
 		return status, map[string]any{"message": "accepted but absent on reread"}, nil
 	}
@@ -737,7 +762,6 @@ func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 				return set
 			},
 		},
-		{document: "FirewallPolicy", candidate: "source.matching_target", wire: "source.matching_target", needs: targets("source")},
 		{document: "FirewallPolicy", candidate: "destination.matching_target", wire: "destination.matching_target", needs: targets("destination")},
 		{document: "FirewallPolicy", candidate: "source.matching_target_type", wire: "source.matching_target_type", needs: targetType("source")},
 		{document: "FirewallPolicy", candidate: "destination.matching_target_type", wire: "destination.matching_target_type", needs: targetType("destination")},
@@ -756,6 +780,11 @@ func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 				return set
 			},
 		},
+		// Last: on 10.6.109 and 11.0.104 the listing was seen answering
+		// HTTP 500 straight after an EXTERNAL_SOURCE create the controller
+		// answered without a JSON body, and nothing after a broken listing
+		// can be read back.
+		{document: "FirewallPolicy", candidate: "source.matching_target", wire: "source.matching_target", needs: targets("source")},
 	}
 	run.c.enumPaths = v2EnumPaths(fields)
 	for _, f := range fields {

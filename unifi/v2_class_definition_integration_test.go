@@ -5,6 +5,7 @@ package unifi
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -120,12 +121,28 @@ var v2ClassDroppedFirewallFields = []struct {
 // invalid id) also says the controller reads it on that branch, which is
 // worth telling apart from a refusal of the rest of the body; the message is
 // recorded for that.
+//
+// Every verdict is read back from the listing, so the listing has to keep
+// answering. A release that does not serve it at all records that as the
+// probe's one fact. A create that leaves the listing answering HTTP 500 is
+// that create's verdict; what it stored is deleted by the id the create
+// answered with, and when the listing does not recover (a create that
+// answered HTTP 500 gives no id), every case after it is recorded as
+// unmeasured. The targets with no subtype class of their own run last on
+// that account: they carry nothing but the target, and on 10.6.109 and
+// 11.0.104 the listing was seen answering HTTP 500 straight after a source
+// EXTERNAL_SOURCE create the controller answered without a JSON body.
 func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
 	running := runningControllerVersion(ctx, t, s, c.Site)
 	path := "/v2/api/site/" + c.Site + "/firewall-policies"
 
 	zones := migrateToZoneBasedFirewall(ctx, t, s, c.Site)
+	if _, broken := v2Listing(ctx, s, path); broken != "" {
+		checkFacts(t, "V2ClassFieldsStored", running, map[string]string{"firewall-policies served": broken},
+			map[string]map[string]string{})
+		return
+	}
 	lan := defaultLANNetworkID(ctx, t, s, c.Site)
 	if lan == "" {
 		t.Fatal("no corporate network; the NETWORK branches would fail for the wrong reason")
@@ -187,10 +204,16 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 	}
 
 	n := 0
+	// broken is set once the listing stops answering and deleting what
+	// broke it did not bring it back; nothing after that can be read back.
+	broken := ""
 	// create posts one policy whose side carries sideFields, rereads the
 	// collection, deletes what landed, and returns the stored side or the
 	// refusal.
 	create := func(side string, sideFields map[string]any, pair [2]string) (map[string]any, string) {
+		if broken != "" {
+			return nil, "unmeasured: " + broken
+		}
 		n++
 		name := fmt.Sprintf("v2class-field-%d", n)
 		doc := firewallPolicyProbeBase(name, 31000+n, zones[pair[0]], zones[pair[1]])
@@ -209,10 +232,30 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 			t.Fatalf("transport to %s: %v", path, err)
 		}
 		if status/100 != 2 {
-			return nil, refusalWithMessage(status, body)
+			why := refusalWithMessage(status, body)
+			// A create the controller crashed on may still have stored
+			// something, with no id to delete it by.
+			if status/100 == 5 {
+				if _, b := v2Listing(ctx, s, path); b != "" {
+					broken = fmt.Sprintf("the listing answers %s since a create answered HTTP %d", b, status)
+					why += "; the listing answers " + b + " from then on"
+				}
+			}
+			return nil, why
 		}
-		stored := findFirewallPolicyByName(ctx, t, s, path, name)
 		id := objectID(firstData(t, body))
+		items, b := v2Listing(ctx, s, path)
+		if b != "" {
+			if id != "" {
+				s.DeleteJSON(ctx, path+"/"+id) //nolint:errcheck
+			}
+			if _, again := v2Listing(ctx, s, path); again != "" {
+				broken = fmt.Sprintf("the listing answers %s since a create was accepted", again)
+				return nil, fmt.Sprintf("accepted (HTTP %d), then the listing answers %s, still after deleting it", status, b)
+			}
+			return nil, fmt.Sprintf("accepted (HTTP %d), then the listing answers %s until it is deleted", status, b)
+		}
+		stored := firewallPolicyNamed(items, name)
 		if stored != nil {
 			id = objectID(stored)
 		}
@@ -226,57 +269,78 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 		return got, ""
 	}
 
-	got := map[string]string{}
+	// Every side's targets with a subtype class run before any target
+	// without one, for the reason in the doc comment.
+	type sideTarget struct{ side, target string }
+	var withClass, without []sideTarget
 	for _, side := range []string{"source", "destination"} {
-		for _, target := range classEnumConstants(t, "FirewallPolicy", side+".matching_target") {
-			branch := side + ".matching_target=" + target
-
-			var pair [2]string
-			built, last := false, ""
-			for _, p := range v2ClassFirewallZonePairs {
-				if zones[p[0]] == "" || zones[p[1]] == "" {
-					continue
-				}
-				_, why := create(side, branchFields(target), p)
-				if why == "" {
-					pair, built = p, true
-					break
-				}
-				last = fmt.Sprintf("%s->%s %s", p[0], p[1], why)
-			}
-			if built {
-				got[branch+" control"] = fmt.Sprintf("stored (zones %s->%s)", pair[0], pair[1])
+		entry := classEnumEntry(t, "FirewallPolicy", side+".matching_target")
+		for _, target := range entry.Constants {
+			if slices.Contains(entry.SubtypeNames, target) {
+				withClass = append(withClass, sideTarget{side, target})
 			} else {
-				got[branch+" control"] = "refused on every zone pair, last " + last
+				without = append(without, sideTarget{side, target})
 			}
+		}
+	}
 
-			for _, f := range v2ClassDroppedFirewallFields {
-				if f.side != side {
-					continue
-				}
-				key := fmt.Sprintf("%s.%s @ %s", side, f.field, branch)
-				if !built {
-					got[key] = "unmeasured: no zone pair accepts the branch without the field, last " + last
-					continue
-				}
-				fields := branchFields(target)
-				fields[f.field] = f.value
-				stored, why := create(side, fields, pair)
-				switch {
-				case strings.HasPrefix(why, "rejected "):
-					got[key] = "refused " + strings.TrimPrefix(why, "rejected ")
-				case why != "":
-					got[key] = why
-				case stored == nil:
-					got[key] = "stored, but the reread has no " + side
-				default:
-					if _, ok := stored[f.field]; !ok {
-						got[key] = "stripped"
-					} else if jsonEqual(stored[f.field], f.value) {
-						got[key] = "stored as written"
-					} else {
-						got[key] = "stored as " + jsonText(stored[f.field])
-					}
+	got := map[string]string{}
+	for _, st := range append(withClass, without...) {
+		side, target := st.side, st.target
+		branch := side + ".matching_target=" + target
+
+		var pair [2]string
+		built, last := false, ""
+		for _, p := range v2ClassFirewallZonePairs {
+			if zones[p[0]] == "" || zones[p[1]] == "" {
+				continue
+			}
+			if broken != "" {
+				last = "unmeasured: " + broken
+				break
+			}
+			_, why := create(side, branchFields(target), p)
+			if why == "" {
+				pair, built = p, true
+				break
+			}
+			last = fmt.Sprintf("%s->%s %s", p[0], p[1], why)
+		}
+		switch {
+		case built:
+			got[branch+" control"] = fmt.Sprintf("stored (zones %s->%s)", pair[0], pair[1])
+		case strings.HasPrefix(last, "unmeasured: "):
+			got[branch+" control"] = last
+		default:
+			got[branch+" control"] = "refused on every zone pair, last " + last
+		}
+
+		for _, f := range v2ClassDroppedFirewallFields {
+			if f.side != side {
+				continue
+			}
+			key := fmt.Sprintf("%s.%s @ %s", side, f.field, branch)
+			if !built {
+				got[key] = "unmeasured: no zone pair accepts the branch without the field, last " + last
+				continue
+			}
+			fields := branchFields(target)
+			fields[f.field] = f.value
+			stored, why := create(side, fields, pair)
+			switch {
+			case strings.HasPrefix(why, "rejected "):
+				got[key] = "refused " + strings.TrimPrefix(why, "rejected ")
+			case why != "":
+				got[key] = why
+			case stored == nil:
+				got[key] = "stored, but the reread has no " + side
+			default:
+				if _, ok := stored[f.field]; !ok {
+					got[key] = "stripped"
+				} else if jsonEqual(stored[f.field], f.value) {
+					got[key] = "stored as written"
+				} else {
+					got[key] = "stored as " + jsonText(stored[f.field])
 				}
 			}
 		}

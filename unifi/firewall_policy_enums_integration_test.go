@@ -32,6 +32,23 @@ var enumClassRe = regexp.MustCompile(`not one of the values accepted for Enum cl
 // list; these candidates are what a measurement confirms.
 func classEnumCandidates(t *testing.T, document, path string) (constants []string, jsonValues map[string]string) {
 	t.Helper()
+	entry := classEnumEntry(t, document, path)
+	return entry.Constants, entry.JSONValue
+}
+
+// classEnumEntryDoc is one field's entry in a class enum-candidates side
+// file. SubtypeNames is set on a discriminator: the constants that have a
+// subtype class of their own.
+type classEnumEntryDoc struct {
+	Constants    []string          `json:"constants"`
+	JSONValue    map[string]string `json:"json_value"`
+	SubtypeNames []string          `json:"subtype_names"`
+}
+
+// classEnumEntry reads one field's entry from the floor's class
+// enum-candidates side file, failing when it names no constants.
+func classEnumEntry(t *testing.T, document, path string) classEnumEntryDoc {
+	t.Helper()
 	root := fields.ModuleRoot()
 	if root == "" {
 		t.Fatal("unable to locate the module root (go.mod)")
@@ -41,10 +58,7 @@ func classEnumCandidates(t *testing.T, document, path string) (constants []strin
 	if err != nil {
 		t.Fatalf("read the class enum candidates: %v", err)
 	}
-	var doc map[string]struct {
-		Constants []string          `json:"constants"`
-		JSONValue map[string]string `json:"json_value"`
-	}
+	var doc map[string]classEnumEntryDoc
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		t.Fatalf("decode %s: %v", file, err)
 	}
@@ -52,7 +66,7 @@ func classEnumCandidates(t *testing.T, document, path string) (constants []strin
 	if !ok || len(entry.Constants) == 0 {
 		t.Fatalf("%s names no enum constants for %s", file, path)
 	}
-	return entry.Constants, entry.JSONValue
+	return entry
 }
 
 // classEnumConstants is classEnumCandidates' constant names alone.

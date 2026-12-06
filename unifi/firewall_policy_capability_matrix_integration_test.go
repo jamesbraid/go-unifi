@@ -5,6 +5,7 @@ package unifi
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -219,6 +220,30 @@ func v2ErrMessage(body map[string]any) string {
 	return fmt.Sprintf("%v", body)
 }
 
+// v2Listing reads a v2 collection's listing. When the listing does not
+// answer a JSON 200, items is nil and broken says what it answered instead
+// ("HTTP 500, not JSON"), for a probe to record rather than die on: a
+// listing can stop answering because of something a create left behind,
+// which is itself a measurement.
+func v2Listing(ctx context.Context, s *controllertest.Session, path string) (items []any, broken string) {
+	body, status, err := s.GetJSON(ctx, path)
+	switch {
+	case errors.Is(err, controllertest.ErrNotJSON):
+		return nil, fmt.Sprintf("HTTP %d, not JSON", status)
+	case err != nil:
+		return nil, fmt.Sprintf("HTTP %d, %v", status, err)
+	case status != 200:
+		return nil, fmt.Sprintf("HTTP %d", status)
+	}
+	items = asSlice(body)
+	if items == nil {
+		if m, _ := body.(map[string]any); m != nil {
+			items = asSlice(m["data"])
+		}
+	}
+	return items, ""
+}
+
 // findFirewallPolicyByName re-reads the whole collection and returns the
 // stored document named name, or nil. The v2 firewall-policies endpoint has
 // no single-object GET -- the SDK's own GetFirewallPolicy lists and filters
@@ -229,7 +254,12 @@ func findFirewallPolicyByName(ctx context.Context, t *testing.T, s *controllerte
 	if err != nil || status != 200 {
 		t.Fatalf("list %s (HTTP %d): %v -- a create's acceptance cannot be confirmed without rereading the collection", path, status, err)
 	}
-	for _, item := range asSlice(body) {
+	return firewallPolicyNamed(asSlice(body), name)
+}
+
+// firewallPolicyNamed returns the listed policy named name, or nil.
+func firewallPolicyNamed(items []any, name string) map[string]any {
+	for _, item := range items {
 		m, _ := item.(map[string]any)
 		if got, _ := m["name"].(string); got == name {
 			return m
