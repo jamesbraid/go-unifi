@@ -357,6 +357,20 @@ func (r *applicabilityRun) create(body map[string]any) (id string, stored map[st
 	return id, fetchNetwork(r.ctx, r.t, r.s, r.site, id), status, reply
 }
 
+// settledCreate is create with the stored network read only once it
+// settles. The base reads decide what the controller populates, and the
+// controller can fill a default in after the create returns. Measured
+// 2026-12-06: on a heavily loaded seeded console, the guest branch's
+// mdns_enabled was missing from a base read, where every other run had
+// found it.
+func (r *applicabilityRun) settledCreate(body map[string]any) (id string, stored map[string]any, status int, reply any) {
+	id, stored, status, reply = r.create(body)
+	if id != "" && stored != nil {
+		stored = settledReader(func() map[string]any { return fetchNetwork(r.ctx, r.t, r.s, r.site, id) })()
+	}
+	return id, stored, status, reply
+}
+
 // remove deletes a probe network and reports whether it went. A network
 // left behind holds its VLAN, subnet or peer address, and the next create
 // would collide with it and read as a refusal of the field.
@@ -401,7 +415,7 @@ func (r *applicabilityRun) branch(b applicabilityBranch) {
 	var baseline [2]map[string]any
 	var refusals []string
 	for _, candidate := range b.bases {
-		id, stored, status, reply := r.create(candidate())
+		id, stored, status, reply := r.settledCreate(candidate())
 		if id == "" || stored == nil {
 			why := verdict(status, reply)
 			if status/100 == 2 {
@@ -431,7 +445,7 @@ func (r *applicabilityRun) branch(b applicabilityBranch) {
 			return
 		}
 	}
-	id, stored, status, reply := r.create(base())
+	id, stored, status, reply := r.settledCreate(base())
 	if id == "" || stored == nil {
 		unmeasured("the base body was stored once and then refused: " + verdict(status, reply))
 		return
@@ -451,6 +465,13 @@ func (r *applicabilityRun) branch(b applicabilityBranch) {
 		if _, ok := baseline[0][f]; !ok {
 			volatile[f] = true
 		}
+	}
+	if len(volatile) > 0 {
+		var diffs []string
+		for _, f := range slices.Sorted(maps.Keys(volatile)) {
+			diffs = append(diffs, fmt.Sprintf("%s (%s vs %s)", f, jsonText(baseline[0][f]), jsonText(baseline[1][f])))
+		}
+		t.Logf("branch %s: the two base reads disagree on %s", key, strings.Join(diffs, ", "))
 	}
 
 	skip := map[string]bool{}
