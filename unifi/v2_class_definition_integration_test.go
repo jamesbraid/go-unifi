@@ -22,9 +22,8 @@ import (
 // measurement, and each of those differences is a break for a caller, so
 // each is measured here before the definitions ship.
 //
-// Every probe logs its observations as FACT lines through checkFacts with
-// nothing recorded yet: the first run on each lane fails as UNPINNED and
-// lists every value, which is how this package takes a new fact.
+// Every probe logs its observations as FACT lines through checkFacts, against
+// the answers in v2_facts_integration_test.go.
 
 // wireForm describes how a stored document carries key: absent, null, or the
 // JSON type and value it was read back as. The type is the point: a field the
@@ -141,7 +140,7 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 	zones := migrateToZoneBasedFirewall(ctx, t, s, c.Site)
 	if _, broken := v2Listing(ctx, s, path); broken != "" {
 		checkFacts(t, "V2ClassFieldsStored", running, map[string]string{"firewall-policies served": broken},
-			map[string]map[string]string{})
+			v2ClassFieldsStoredFacts)
 		return
 	}
 	lan := defaultLANNetworkID(ctx, t, s, c.Site)
@@ -347,7 +346,7 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 		}
 	}
 
-	checkFacts(t, "V2ClassFieldsStored", running, got, map[string]map[string]string{})
+	checkFacts(t, "V2ClassFieldsStored", running, got, v2ClassFieldsStoredFacts)
 }
 
 // TestIntegrationV2ClassTypesNat measures the three NAT ports the classes
@@ -439,7 +438,7 @@ func TestIntegrationV2ClassTypesNat(t *testing.T) {
 		got[field+" as number 8080"] = measure(field, 8080)
 		got[field+" as string \"8080\""] = measure(field, "8080")
 	}
-	checkFacts(t, "V2ClassTypesNat", running, got, map[string]map[string]string{})
+	checkFacts(t, "V2ClassTypesNat", running, got, v2ClassTypesNatFacts)
 }
 
 // TestIntegrationV2ClassTypesDnsRecord measures priority, ttl and weight,
@@ -511,7 +510,7 @@ func TestIntegrationV2ClassTypesDnsRecord(t *testing.T) {
 	doc := mx("-no-priority")
 	delete(doc, "priority")
 	got["MX without priority"] = measure(doc)
-	checkFacts(t, "V2ClassTypesDnsRecord", running, got, map[string]map[string]string{})
+	checkFacts(t, "V2ClassTypesDnsRecord", running, got, v2ClassTypesDnsRecordFacts)
 }
 
 // TestIntegrationV2ClassTypesOSPFRouter measures the four OSPF interface
@@ -618,5 +617,5 @@ func TestIntegrationV2ClassTypesOSPFRouter(t *testing.T) {
 		asString[f] = fmt.Sprint(numbers[f])
 		got[fmt.Sprintf("%s as string \"%d\"", f, numbers[f])] = measure(asString)
 	}
-	checkFacts(t, "V2ClassTypesOSPFRouter", running, got, map[string]map[string]string{})
+	checkFacts(t, "V2ClassTypesOSPFRouter", running, got, v2ClassTypesOSPFRouterFacts)
 }

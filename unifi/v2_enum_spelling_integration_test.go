@@ -571,10 +571,10 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 }
 
 // finish records the vocabularies under BEHAVIOR_WRITE and checks the facts
-// against the answers recorded for this lane. Each field's vocabulary
+// against recorded, the answers pinned for each lane. Each field's vocabulary
 // replaces what was recorded for it: a spelling that stopped being accepted
 // has to leave the artifact.
-func (r *v2EnumRun) finish(probe string) {
+func (r *v2EnumRun) finish(probe string, recorded map[string]map[string]string) {
 	t := r.t
 	if behaviorWriteRequested() && len(r.vocab) > 0 {
 		root, _ := capturedBehaviorVersion(t)
@@ -591,9 +591,7 @@ func (r *v2EnumRun) finish(probe string) {
 		})
 		t.Logf("recorded %d %s enum vocabularies", len(r.vocab), r.c.resource)
 	}
-	// Nothing is pinned yet: the first measuring run reports every fact as
-	// UNPINNED, and its values are what gets pinned here.
-	checkFacts(t, probe, r.running, r.facts, map[string]map[string]string{})
+	checkFacts(t, probe, r.running, r.facts, recorded)
 }
 
 // v2EnumPaths lists the artifact keys of fields, for v2EnumCollection.enumPaths.
@@ -788,7 +786,7 @@ func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 	for _, f := range fields {
 		run.measure(f)
 	}
-	run.finish("V2EnumFirewallPolicy")
+	run.finish("V2EnumFirewallPolicy", v2EnumFirewallPolicyFacts)
 }
 
 // TestIntegrationV2EnumNat measures the spelling of every enum field a NAT
@@ -874,7 +872,7 @@ func TestIntegrationV2EnumNat(t *testing.T) {
 	for _, f := range fields {
 		run.measure(f)
 	}
-	run.finish("V2EnumNat")
+	run.finish("V2EnumNat", v2EnumNatFacts)
 }
 
 // seedAddressGroup creates a v1 address group for a filter that matches on
@@ -932,7 +930,7 @@ func TestIntegrationV2EnumDNSRecord(t *testing.T) {
 	for _, f := range fields {
 		run.measure(f)
 	}
-	run.finish("V2EnumDNSRecord")
+	run.finish("V2EnumDNSRecord", v2EnumDNSRecordFacts)
 }
 
 // TestIntegrationV2EnumTrafficRoute measures the traffic route's enum
@@ -1013,7 +1011,7 @@ func TestIntegrationV2EnumTrafficRoute(t *testing.T) {
 	for _, f := range fields {
 		run.measure(f)
 	}
-	run.finish("V2EnumTrafficRoute")
+	run.finish("V2EnumTrafficRoute", v2EnumTrafficRouteFacts)
 }
 
 // TestIntegrationV2EnumOSPFRouter measures the OSPF router's enum spellings.
@@ -1082,7 +1080,7 @@ func TestIntegrationV2EnumOSPFRouter(t *testing.T) {
 	for _, f := range fields {
 		run.measure(f)
 	}
-	run.finish("V2EnumOSPFRouter")
+	run.finish("V2EnumOSPFRouter", v2EnumOSPFRouterFacts)
 }
 
 // TestIntegrationV2EnumNetworkMembersGroup measures the members group's type
@@ -1105,7 +1103,7 @@ func TestIntegrationV2EnumNetworkMembersGroup(t *testing.T) {
 	for _, f := range fields {
 		run.measure(f)
 	}
-	run.finish("V2EnumNetworkMembersGroup")
+	run.finish("V2EnumNetworkMembersGroup", v2EnumNetworkMembersGroupFacts)
 }
 
 // TestIntegrationV2EnumContentFiltering measures the content-filtering
@@ -1161,5 +1159,5 @@ func TestIntegrationV2EnumContentFiltering(t *testing.T) {
 	for _, f := range fields {
 		run.measure(f)
 	}
-	run.finish("V2EnumContentFiltering")
+	run.finish("V2EnumContentFiltering", v2EnumContentFilteringFacts)
 }

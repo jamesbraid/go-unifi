@@ -275,7 +275,7 @@ func TestIntegrationV2ValidatorPortRanges(t *testing.T) {
 			recordRanges(t, root, running, resource, spans[resource])
 		}
 	}
-	checkFacts(t, "V2ValidatorPortRanges", running, facts, map[string]map[string]string{})
+	checkFacts(t, "V2ValidatorPortRanges", running, facts, v2ValidatorPortRangesFacts)
 }
 
 // v2PolicyAction returns the action spelling a firewall policy base body is
@@ -328,7 +328,7 @@ func TestIntegrationV2ValidatorFirewallPolicyIndex(t *testing.T) {
 			t.Logf("index: no bracketed span in %v; nothing to record", accepted)
 		}
 	}
-	checkFacts(t, "V2ValidatorFirewallPolicyIndex", running, facts, map[string]map[string]string{})
+	checkFacts(t, "V2ValidatorFirewallPolicyIndex", running, facts, v2ValidatorFirewallPolicyIndexFacts)
 }
 
 // TestIntegrationV2ValidatorNatProtocol measures which protocols a NAT rule
@@ -423,5 +423,5 @@ func TestIntegrationV2ValidatorNatProtocol(t *testing.T) {
 			a.Writes["Nat"] = w
 		})
 	}
-	checkFacts(t, "V2ValidatorNatProtocol", running, facts, map[string]map[string]string{})
+	checkFacts(t, "V2ValidatorNatProtocol", running, facts, v2ValidatorNatProtocolFacts)
 }

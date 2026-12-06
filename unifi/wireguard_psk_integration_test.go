@@ -198,7 +198,7 @@ func TestIntegrationWireGuardPeerPresharedKey(t *testing.T) {
 		})
 		t.Logf("recorded WireGuardPeer preshared_key verdicts: %v", values)
 	}
-	checkFacts(t, "WireGuardPeerPresharedKey", running, got, map[string]map[string]string{})
+	checkFacts(t, "WireGuardPeerPresharedKey", running, got, wireGuardPeerPresharedKeyFacts)
 }
 
 // keyShape says what a peer document holds for preshared_key against the
