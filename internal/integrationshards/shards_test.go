@@ -117,7 +117,7 @@ func TestShardsCoverEveryIntegrationTestOnce(t *testing.T) {
 }
 
 // maxLegsPerWave caps how many legs run at once. Each leg holds one of the
-// forge's shared Docker builders for one to two and a half hours.
+// CI runners' shared Docker builders for one to two and a half hours.
 const maxLegsPerWave = 3
 
 // workflow is the part of integration.yaml the guards read.

@@ -19,9 +19,9 @@ name: Integration
 #                     protection, not the per-leg checks (see the job below).
 #
 # Every leg runs on ubuntu-24.04, a label GitHub's hosted runners and the
-# forge's Docker builders both carry, so one label serves both platforms.
-# The UniFi OS images are multi-arch, and the forge's builders are amd64.
-# On the forge the suite runs nightly and on dispatch; forge pull requests
+# self-hosted CI's Docker builders both carry, so one label serves both.
+# The UniFi OS images are multi-arch, and the self-hosted builders are amd64.
+# There the suite runs nightly and on dispatch; its pull requests
 # do not boot controllers, and a nightly run plus a dispatch before a
 # release is the gate.
 #
@@ -60,14 +60,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The legs run in waves of at most three, one job per wave. The forge's
-  # Docker builders are shared by every repository, and eleven legs of one
+  # The legs run in waves of at most three, one job per wave. The CI
+  # runners' Docker builders are shared by every repository, and eleven legs of one
   # to two and a half hours each held most of them, so other work queued
   # behind a nightly run for hours. Each wave needs the one before it and
   # starts when it finishes, passed or failed; only a cancelled run stops
-  # the later waves. needs: orders jobs the same way on the forge and on
-  # GitHub. A leg must stay a job of its own, because the forge ends any job
-  # at 180m.
+  # the later waves. needs: orders jobs the same way on the self-hosted CI
+  # and on GitHub. A leg must stay a job of its own, because the self-hosted
+  # CI ends any job at 180m.
   #
   # The waves group legs of similar length, so no wave waits long on one
   # slow leg: the longest legs together, then the applicability sweeps, then
@@ -78,30 +78,13 @@ jobs:
   # needs. The steps are written once, on wave1, and the later waves reuse
   # them through the YAML alias *leg-steps.
   wave1:
-    # On the forge: scheduled and dispatched runs only (see the header).
+    # Self-hosted CI: scheduled and dispatched runs only (see the header).
     if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
-    # 49 TestIntegration* functions landed in the five days to 2026-09-18
-    # (41 -> 90), and the suite's own -timeout below now measures its
-    # ceiling nightly instead of clearing it with room to spare: the
-    # unifi package alone hit its 40m internal timeout to the second on
-    # the amd64 leg, and missed the arm64 leg's job timeout by 18s on the
-    # other side. 105 restores the same ~2x margin -timeout 40m had over
-    # the ~21-38m the suite measured the last time this was sized (see
-    # -timeout below and 5425979, which set both these numbers together).
-    # On the forge (2026-11-28) the unifi package passed 88 tests in 90m on
-    # both UniFi OS legs and hit the -timeout with more to run, so both
-    # numbers went up again: 180 covers -timeout 150m plus the other two
-    # packages (about 11m) and setup.
-    #
-    # By 2026-12-03 the UniFi OS legs no longer fit in a single job. The unifi
-    # package took 8437s on the seeded lane (run 2904), 94% of its 150m
-    # limit, and ran out of time with nothing failed in 2905 and on both UniFi
-    # OS lanes of 2906. Raising the limit cannot fix that: the forge caps a
-    # job at 180m. So those two harnesses split the package into two shards
-    # by test name, and each shard's limits come from measurement (see the
-    # matrix).
+    # A job may run at most 180m, so a harness whose unifi package outgrew one
+    # job is split into shards by test name, each with limits derived from
+    # measurement (see the matrix).
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       fail-fast: false
@@ -266,7 +249,7 @@ jobs:
           # days and started tripping this to the second on every nightly
           # run instead of clearing it: see the job's timeout-minutes above
           # for the measurements. 90m restores roughly the margin 40m had
-          # when it was set; 150m does the same for the forge's UniFi OS
+          # when it was set; 150m does the same for the self-hosted CI's UniFi OS
           # legs, which ran out of time at 90m.
           if [ "${RECORD}" = true ]; then
             export BEHAVIOR_WRITE=1
@@ -341,8 +324,8 @@ jobs:
           [ "${passed}" -gt 0 ] || { echo "no integration test passed on ${HARNESS} shard ${SHARD}"; exit 1; }
           exit "$status"
 
-      # GitHub only: the forge refuses upload-artifact v4 and later ("not
-      # currently supported on GHES"), which failed every forge leg whose
+      # GitHub only: the self-hosted CI refuses upload-artifact v4 and later
+      # ("not currently supported on GHES"), which failed every leg there whose
       # tests had passed. There the job log carries the same output.
       - name: Upload the suite log
         if: >-
@@ -354,7 +337,7 @@ jobs:
           path: integration-${{ matrix.harness }}-${{ matrix.shard }}.log
           if-no-files-found: ignore
 
-      # Printed rather than uploaded: the forge refuses upload-artifact v4
+      # Printed rather than uploaded: the self-hosted CI refuses upload-artifact v4
       # and later ("not currently supported on GHES"), and a job log is
       # readable wherever the run is. Apply it with `git apply`.
       - name: Print the re-measured artifacts as a patch
@@ -364,7 +347,7 @@ jobs:
   wave2:
     needs: wave1
     # !cancelled() so a red leg in an earlier wave does not skip the
-    # legs after it. The rest is wave1's forge guard.
+    # legs after it. The rest is wave1's CI guard.
     if: >-
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
@@ -407,7 +390,7 @@ jobs:
   wave3:
     needs: wave2
     # !cancelled() so a red leg in an earlier wave does not skip the
-    # legs after it. The rest is wave1's forge guard.
+    # legs after it. The rest is wave1's CI guard.
     if: >-
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
@@ -450,7 +433,7 @@ jobs:
   wave4:
     needs: wave3
     # !cancelled() so a red leg in an earlier wave does not skip the
-    # legs after it. The rest is wave1's forge guard.
+    # legs after it. The rest is wave1's CI guard.
     if: >-
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
@@ -491,7 +474,7 @@ jobs:
     name: Integration
     needs: [wave1, wave2, wave3, wave4]
     # always() so it reports on every PR whatever the legs did -- but on the
-    # GitHub mirror only, or Forgejo aggregates legs this guard already
+    # github.com only, or the self-hosted CI aggregates legs this guard already
     # skipped there and reports a failure about nothing.
     if: always() && github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
