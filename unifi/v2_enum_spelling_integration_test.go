@@ -478,7 +478,12 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 				blameable = false
 			}
 		}
-		measured := false
+		// measured is set by a spelling stored or refused for its value,
+		// accepted by one stored, and unsure by one that measured neither.
+		// A constant with no spelling stored and one unsure is unmeasured:
+		// the unsure spelling may be the one the controller takes (OSPF
+		// md5 needs a key the probe does not send, while MD5 is refused).
+		measured, accepted, unsure := false, false, false
 		queue := v2Spellings(constant, jsonValues)
 		for len(queue) > 0 {
 			spelling := queue[0]
@@ -532,7 +537,7 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 				returned := fmt.Sprint(read)
 				vocab.Accepted[spelling] = returned
 				r.facts[key] = "stored as " + returned
-				measured = true
+				measured, accepted = true, true
 				// A later field that needs this constant can use the
 				// spelling straight away.
 				own := v2EnumNeed{document: f.document, path: f.candidate, constant: constant}.key()
@@ -551,6 +556,7 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 				measured = true
 				t.Logf("%s: refused: %s", key, v2ErrMessage(refusal))
 			default:
+				unsure = true
 				r.facts[key] = fmt.Sprintf("unmeasured %d %s", status, v2Rejection(refusal))
 				// A needed constant none of whose spellings was stored is
 				// the likelier reason, so the fact names what was tried.
@@ -560,7 +566,7 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 				t.Logf("%s: unmeasured: %s", key, v2ErrMessage(refusal))
 			}
 		}
-		if !measured {
+		if !measured || (unsure && !accepted) {
 			vocab.Unmeasured = append(vocab.Unmeasured, constant)
 		}
 	}

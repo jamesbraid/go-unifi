@@ -400,7 +400,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 			},
 			"OSPFRouter": {
 				"areas[].area_type":                         {Accepted: map[string]string{"normal": "normal", "nssa": "nssa", "stub": "stub"}, Refused: []string{"NORMAL", "NSSA", "STUB"}},
-				"interfaces[].authentication_type":          {Accepted: map[string]string{"off": "off"}, Refused: []string{"MD5", "OFF", "PLAIN_TEXT"}},
+				"interfaces[].authentication_type":          {Accepted: map[string]string{"off": "off"}, Refused: []string{"MD5", "OFF", "PLAIN_TEXT"}, Unmeasured: []string{"MD5", "PLAIN_TEXT"}},
 				"redistribute_bgp_routes_metric_type":       {Accepted: map[string]string{"e1": "e1", "e2": "e2"}, Refused: []string{"E1", "E2"}},
 				"redistribute_connected_routes_metric_type": {Accepted: map[string]string{"e1": "e1", "e2": "e2"}, Refused: []string{"E1", "E2"}},
 				"redistribute_static_routes_metric_type":    {Accepted: map[string]string{"e1": "e1", "e2": "e2"}, Refused: []string{"E1", "E2"}},
@@ -6023,7 +6023,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 			},
 			"OSPFRouter": {
 				"areas[].area_type":                         {Accepted: map[string]string{"normal": "normal", "nssa": "nssa", "stub": "stub"}, Refused: []string{"NORMAL", "NSSA", "STUB"}},
-				"interfaces[].authentication_type":          {Accepted: map[string]string{"off": "off"}, Refused: []string{"MD5", "OFF", "PLAIN_TEXT"}},
+				"interfaces[].authentication_type":          {Accepted: map[string]string{"off": "off"}, Refused: []string{"MD5", "OFF", "PLAIN_TEXT"}, Unmeasured: []string{"MD5", "PLAIN_TEXT"}},
 				"redistribute_bgp_routes_metric_type":       {Accepted: map[string]string{"e1": "e1", "e2": "e2"}, Refused: []string{"E1", "E2"}},
 				"redistribute_connected_routes_metric_type": {Accepted: map[string]string{"e1": "e1", "e2": "e2"}, Refused: []string{"E1", "E2"}},
 				"redistribute_static_routes_metric_type":    {Accepted: map[string]string{"e1": "e1", "e2": "e2"}, Refused: []string{"E1", "E2"}},

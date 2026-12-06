@@ -22712,19 +22712,6 @@
           "HasLength": false
         }
       },
-      "OSPFRouterInterfaces": {
-        "authentication_type": {
-          "Pattern": "off",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
       "PortForward": {
         "destination_ip": {
           "Pattern": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^any$",
@@ -38384,6 +38371,10 @@
             "refused": [
               "MD5",
               "OFF",
+              "PLAIN_TEXT"
+            ],
+            "unmeasured": [
+              "MD5",
               "PLAIN_TEXT"
             ]
           },
