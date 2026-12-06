@@ -70,8 +70,8 @@ jobs:
   # CI ends any job at 180m.
   #
   # The waves group legs of similar length, so no wave waits long on one
-  # slow leg: the longest legs together, then the applicability sweeps, then
-  # the shorter shards. Waves must cover every leg exactly once.
+  # slow leg: the longest legs together, then the shorter shards, then the
+  # applicability sweeps. Waves must cover every leg exactly once.
   # TestShardsCoverEveryIntegrationTestOnce reads the legs of every wave, and
   # TestIntegrationWaves fails when a wave has more than three legs, does not
   # follow the wave before it, or is missing from the Integration job's
@@ -96,67 +96,66 @@ jobs:
       # applies each leg's unifi_skip too, and wants the tests its
       # laneRestricted list names on their own harnesses only.
       #
-      # The split and the limits are derived, not guessed. Each cut is the
-      # letter boundary that best balances the measured per-test unifi
-      # times. Each unifi_timeout is 1.5x its shard's measured unifi time,
-      # and it must also hold the shard's longest single test budget plus
-      # 5m, which TestBinaryTimeoutsHoldTheirTests enforces (UniFi OS boots
-      # alone are budgeted 36m, from the seeded image's health window).
-      # job_minutes is the leg's outer limit: at least its unifi_timeout plus
-      # about 15m of setup, and never more than the 180m a job may run. The
-      # per-package -timeouts guard one package each and may add up to more.
-      # A shard that reaches 80% of its limit is split again, not given a
-      # larger limit.
+      # The split and the limits are derived, not guessed. measured_minutes
+      # is the slowest the leg's unifi tests have run in recent sweeps,
+      # loaded runs included: each sweep's own test times summed over the
+      # leg, with a test the sweep did not reach counted at its median time
+      # times that job's slowdown. other_measured_minutes is the same for
+      # internal/controllertest and cmd/fields on the leg that runs them.
+      # Each unifi_timeout is at least 1.5x measured_minutes, rounded up to
+      # 5m, and at least the package's longest single test budget plus 5m
+      # (101m). job_minutes is unifi_timeout plus 15m of setup, plus 1.5x
+      # other_measured_minutes on the leg that runs the other packages, and
+      # never more than the 180m a job may run. A leg that cannot fit is
+      # split by letter, not given a larger limit.
+      # TestBinaryTimeoutsHoldTheirTests enforces all of this.
       #
-      # On unloaded runners the UniFi OS shards took about 60-70m for
-      # [A-M] (plus controllertest and cmd/fields), 45m for [N-R] and 55m
-      # for [S-Z]. Under host load in December 2026 the [N-Z] shards ran
-      # 2.3-2.9x slower and ran out of time, so [N-Z] is split in two and
-      # every limit is to be re-derived from the next measuring run.
+      # Measured in December 2026: under host load a whole job ran 2-3x
+      # slower (UniFi Network's tests took 169m in one sweep, UniFi OS
+      # [N-R] 121m), so both were split again. The applicability sweeps
+      # took 8m on network and 24m on uos-seeded, so each harness runs them
+      # on one leg.
       #
-      # unifi_skip is the leg's -skip pattern. The
-      # TestIntegrationApplicability* sweeps are more than any shard has room
-      # for, so every other leg skips them and they run on legs of their own:
-      # on network, which records the floor, and on uos-seeded, which records
-      # the current release. uos records into the same floor artifact as
-      # network, so it has no applicability legs. Their limits follow the
-      # rules above. The ten branches took about 70m together before each
-      # stored field also got an invalid-value create, which is up to twice
-      # the work, so about 140m now: estimated, not yet measured. So each
-      # harness splits the six sweeps over two legs of five branches, about
-      # 70m each. unifi_timeout is 105m, 1.5x the 70m, and clears the
-      # longest sweep's 36m UniFi OS boot and 60m of work plus the 5m
-      # margin, 101m. job_minutes is 105 + 15. Re-derive both from the next
-      # measuring run.
+      # unifi_skip is the leg's -skip pattern. Every other leg skips the
+      # TestIntegrationApplicability* sweeps, which run on legs of their
+      # own: on network, which records the floor, and on uos-seeded, which
+      # records the current release. uos records into the same floor
+      # artifact as network, so it has no applicability leg.
       matrix:
         include:
-          - name: UniFi Network
+          - name: UniFi Network (1/3)
             runner: ubuntu-24.04
             harness: network
-            shard: all
-            unifi_run: ^TestIntegration
+            shard: '1'
+            unifi_run: ^TestIntegration[A-M]
             unifi_skip: ^TestIntegrationApplicability
-            unifi_timeout: 150m
+            measured_minutes: 83
+            unifi_timeout: 125m
             with_other: true
-            job_minutes: 180
+            other_measured_minutes: 16
+            job_minutes: 164
           - name: UniFi OS Server (1/3)
             runner: ubuntu-24.04
             harness: uos
             shard: '1'
             unifi_run: ^TestIntegration[A-M]
             unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 86
             unifi_timeout: 130m
             with_other: true
-            job_minutes: 180
+            other_measured_minutes: 16
+            job_minutes: 169
           - name: UniFi OS Server (seeded 1/3)
             runner: ubuntu-24.04
             harness: uos-seeded
             shard: '1'
-            unifi_run: ^TestIntegration[A-M]
+            unifi_run: ^TestIntegration[A-F]
             unifi_skip: ^TestIntegrationApplicability
-            unifi_timeout: 110m
+            measured_minutes: 87
+            unifi_timeout: 135m
             with_other: true
-            job_minutes: 180
+            other_measured_minutes: 16
+            job_minutes: 174
     steps: &leg-steps
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -265,7 +264,7 @@ jobs:
           # sweep runs on the applicability legs only, so on uos, which has
           # none, not at all: uos records into the floor artifact network's
           # legs already cover. internal/controllertest and cmd/fields run
-          # the pattern on shard 1 (or all) when that leg has with_other,
+          # the pattern on shard 1 when that leg has with_other,
           # and only when it names a test there. A leg the pattern leaves
           # nothing to run says so and passes.
           unifi_run="${UNIFI_RUN}"
@@ -273,7 +272,7 @@ jobs:
           with_other="${WITH_OTHER}"
           run_unifi=true
           if [ "${RUN_PATTERN}" != TestIntegration ]; then
-            if [ "${SHARD}" != 1 ] && [ "${SHARD}" != all ]; then
+            if [ "${SHARD}" != 1 ]; then
               with_other=false
             fi
             if [ "${with_other}" = true ]; then
@@ -358,33 +357,36 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: UniFi Network (applicability 1/2)
+          - name: UniFi OS Server (2/3)
             runner: ubuntu-24.04
-            harness: network
-            shard: applicability-1
-            unifi_run: ^TestIntegrationApplicabilityNetwork(WireGuardClient|WireGuardServer|SiteVPN)$
-            unifi_skip: ''
-            unifi_timeout: 105m
+            harness: uos
+            shard: '2'
+            unifi_run: ^TestIntegration[N-O]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 78
+            unifi_timeout: 120m
             with_other: false
-            job_minutes: 120
-          - name: UniFi Network (applicability 2/2)
+            job_minutes: 135
+          - name: UniFi OS Server (3/3)
             runner: ubuntu-24.04
-            harness: network
-            shard: applicability-2
-            unifi_run: ^TestIntegrationApplicabilityNetwork(LAN|VLANOnlyAndWAN|OpenVPN)$
-            unifi_skip: ''
-            unifi_timeout: 105m
+            harness: uos
+            shard: '3'
+            unifi_run: ^TestIntegration[P-Z]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 92
+            unifi_timeout: 140m
             with_other: false
-            job_minutes: 120
-          - name: UniFi OS Server (seeded applicability 1/2)
+            job_minutes: 155
+          - name: UniFi OS Server (seeded 3/3)
             runner: ubuntu-24.04
             harness: uos-seeded
-            shard: applicability-1
-            unifi_run: ^TestIntegrationApplicabilityNetwork(WireGuardClient|WireGuardServer|SiteVPN)$
-            unifi_skip: ''
-            unifi_timeout: 105m
+            shard: '3'
+            unifi_run: ^TestIntegration[S-Z]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 83
+            unifi_timeout: 125m
             with_other: false
-            job_minutes: 120
+            job_minutes: 140
     steps: *leg-steps
 
   wave3:
@@ -401,30 +403,33 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: UniFi OS Server (3/3)
+          - name: UniFi OS Server (seeded 2/3)
             runner: ubuntu-24.04
-            harness: uos
+            harness: uos-seeded
+            shard: '2'
+            unifi_run: ^TestIntegration[G-R]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 62
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
+          - name: UniFi Network (2/3)
+            runner: ubuntu-24.04
+            harness: network
+            shard: '2'
+            unifi_run: ^TestIntegration[N-R]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 33
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
+          - name: UniFi Network (3/3)
+            runner: ubuntu-24.04
+            harness: network
             shard: '3'
             unifi_run: ^TestIntegration[S-Z]
             unifi_skip: ^TestIntegrationApplicability
-            unifi_timeout: 110m
-            with_other: false
-            job_minutes: 125
-          - name: UniFi OS Server (seeded 3/3)
-            runner: ubuntu-24.04
-            harness: uos-seeded
-            shard: '3'
-            unifi_run: ^TestIntegration[S-Z]
-            unifi_skip: ^TestIntegrationApplicability
-            unifi_timeout: 110m
-            with_other: false
-            job_minutes: 125
-          - name: UniFi OS Server (seeded applicability 2/2)
-            runner: ubuntu-24.04
-            harness: uos-seeded
-            shard: applicability-2
-            unifi_run: ^TestIntegrationApplicabilityNetwork(LAN|VLANOnlyAndWAN|OpenVPN)$
-            unifi_skip: ''
+            measured_minutes: 52
             unifi_timeout: 105m
             with_other: false
             job_minutes: 120
@@ -444,24 +449,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: UniFi OS Server (2/3)
-            runner: ubuntu-24.04
-            harness: uos
-            shard: '2'
-            unifi_run: ^TestIntegration[N-R]
-            unifi_skip: ^TestIntegrationApplicability
-            unifi_timeout: 110m
-            with_other: false
-            job_minutes: 125
-          - name: UniFi OS Server (seeded 2/3)
+          - name: UniFi OS Server (seeded applicability)
             runner: ubuntu-24.04
             harness: uos-seeded
-            shard: '2'
-            unifi_run: ^TestIntegration[N-R]
-            unifi_skip: ^TestIntegrationApplicability
-            unifi_timeout: 110m
+            shard: 'applicability'
+            unifi_run: ^TestIntegrationApplicability
+            unifi_skip: ''
+            measured_minutes: 24
+            unifi_timeout: 105m
             with_other: false
-            job_minutes: 125
+            job_minutes: 120
+          - name: UniFi Network (applicability)
+            runner: ubuntu-24.04
+            harness: network
+            shard: 'applicability'
+            unifi_run: ^TestIntegrationApplicability
+            unifi_skip: ''
+            measured_minutes: 8
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
     steps: *leg-steps
 
   # Aggregate the waves into one required check. GitHub creates a check per

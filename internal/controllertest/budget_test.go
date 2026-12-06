@@ -1,6 +1,7 @@
 package controllertest
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -12,6 +13,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"go.yaml.in/yaml/v3"
 )
 
 // TestHarnessBootHoldsTheStartupWait pins each harness's boot budget above
@@ -82,9 +85,9 @@ const binaryMargin = 5 * time.Minute
 // TestBinaryTimeoutsHoldTheirTests applies the same rule one level up: a
 // package's go test -timeout in the integration workflow must hold the
 // longest single test budget in that package, taken on UniFi OS where boots
-// are longest. A -timeout shorter than one test's budget kills that test
-// with a panic that names no failure, and takes the rest of the package
-// with it.
+// are longest, and 1.5x the total its tests measured on each leg. A
+// -timeout too short for either kills a test with a panic that names no
+// failure, and takes the rest of the package with it.
 func TestBinaryTimeoutsHoldTheirTests(t *testing.T) {
 	longest := map[string]time.Duration{}
 	which := map[string]string{}
@@ -119,6 +122,133 @@ func TestBinaryTimeoutsHoldTheirTests(t *testing.T) {
 				t.Errorf("%s runs under -timeout %v, but %s alone may take %v; the -timeout must be at least %v",
 					dir, limit, which[dir], longest[dir], longest[dir]+binaryMargin)
 			}
+		}
+	}
+
+	// A package's -timeout must also hold everything the leg runs in it,
+	// not just its longest test: UniFi Network's unifi tests once took 169m
+	// together under a 150m -timeout.
+	otherTimeout, err := time.ParseDuration(binaryTimeouts["cmd/fields"].FindStringSubmatch(string(raw))[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wf struct {
+		Jobs map[string]struct {
+			Strategy struct {
+				Matrix struct {
+					Include []integrationLeg `yaml:"include"`
+				} `yaml:"matrix"`
+			} `yaml:"strategy"`
+		} `yaml:"jobs"`
+	}
+	if err := yaml.Unmarshal(raw, &wf); err != nil {
+		t.Fatal(err)
+	}
+	legs := 0
+	for _, job := range wf.Jobs {
+		for _, leg := range job.Strategy.Matrix.Include {
+			legs++
+			for _, problem := range leg.limitProblems(otherTimeout) {
+				t.Errorf("leg %q: %s", leg.Name, problem)
+			}
+		}
+	}
+	if legs == 0 {
+		t.Fatal("integration.yaml has no matrix legs")
+	}
+}
+
+// jobLimit is the longest the self-hosted CI lets a job run.
+const jobLimit = 180
+
+// jobSetupMinutes is what a leg spends outside go test: checkout, Go and
+// the herder.
+const jobSetupMinutes = 15
+
+// integrationLeg is one matrix leg's limits and the measurements they are
+// derived from.
+type integrationLeg struct {
+	Name                 string `yaml:"name"`
+	UnifiTimeout         string `yaml:"unifi_timeout"`
+	MeasuredMinutes      int    `yaml:"measured_minutes"`
+	WithOther            bool   `yaml:"with_other"`
+	OtherMeasuredMinutes int    `yaml:"other_measured_minutes"`
+	JobMinutes           int    `yaml:"job_minutes"`
+}
+
+// headroom is 1.5x a measured time in whole minutes, rounded up.
+func headroom(minutes int) int { return (minutes*3 + 1) / 2 }
+
+// limitProblems checks a leg's limits against its measured times: each
+// -timeout at least 1.5x what its package measured on the leg, and the job
+// long enough for both packages and setup but within what a job may run.
+func (l integrationLeg) limitProblems(otherTimeout time.Duration) []string {
+	var problems []string
+	if l.MeasuredMinutes <= 0 {
+		return []string{"has no measured_minutes, so its unifi_timeout is derived from nothing"}
+	}
+	timeout, err := time.ParseDuration(l.UnifiTimeout)
+	if err != nil {
+		return []string{fmt.Sprintf("unifi_timeout %q: %v", l.UnifiTimeout, err)}
+	}
+	if timeout < time.Duration(headroom(l.MeasuredMinutes))*time.Minute {
+		problems = append(problems, fmt.Sprintf("unifi_timeout %v is under 1.5x the %dm its unifi tests measured (%dm)",
+			timeout, l.MeasuredMinutes, headroom(l.MeasuredMinutes)))
+	}
+	need := int(timeout/time.Minute) + jobSetupMinutes
+	if l.WithOther {
+		if l.OtherMeasuredMinutes <= 0 {
+			problems = append(problems, "runs internal/controllertest and cmd/fields but has no other_measured_minutes")
+		} else if otherTimeout < time.Duration(headroom(l.OtherMeasuredMinutes))*time.Minute {
+			problems = append(problems, fmt.Sprintf("OTHER_TIMEOUT %v is under 1.5x the %dm the other packages measured (%dm)",
+				otherTimeout, l.OtherMeasuredMinutes, headroom(l.OtherMeasuredMinutes)))
+		}
+		need += headroom(l.OtherMeasuredMinutes)
+	}
+	if need > jobLimit {
+		problems = append(problems, fmt.Sprintf("needs a %dm job but a job may run %dm; split the leg", need, jobLimit))
+	} else if l.JobMinutes < need {
+		problems = append(problems, fmt.Sprintf("job_minutes %d is under the %dm its timeouts and setup need", l.JobMinutes, need))
+	}
+	if l.JobMinutes > jobLimit {
+		problems = append(problems, fmt.Sprintf("job_minutes %d is over the %dm a job may run", l.JobMinutes, jobLimit))
+	}
+	return problems
+}
+
+func TestLegLimitProblems(t *testing.T) {
+	ok := integrationLeg{UnifiTimeout: "125m", MeasuredMinutes: 83, WithOther: true, OtherMeasuredMinutes: 16, JobMinutes: 164}
+	if p := ok.limitProblems(90 * time.Minute); len(p) != 0 {
+		t.Errorf("a leg sized by the rule: %v", p)
+	}
+	for name, tc := range map[string]struct {
+		leg  integrationLeg
+		want string
+	}{
+		"timeout under the measured total": {
+			integrationLeg{UnifiTimeout: "150m", MeasuredMinutes: 169, JobMinutes: 180},
+			"under 1.5x the 169m",
+		},
+		"too long for one job": {
+			integrationLeg{UnifiTimeout: "255m", MeasuredMinutes: 169, JobMinutes: 180},
+			"split the leg",
+		},
+		"job shorter than its timeouts": {
+			integrationLeg{UnifiTimeout: "125m", MeasuredMinutes: 83, WithOther: true, OtherMeasuredMinutes: 16, JobMinutes: 140},
+			"job_minutes 140 is under the 164m",
+		},
+		"nothing measured": {
+			integrationLeg{UnifiTimeout: "105m", JobMinutes: 120},
+			"no measured_minutes",
+		},
+		"other packages unmeasured": {
+			integrationLeg{UnifiTimeout: "105m", MeasuredMinutes: 10, WithOther: true, JobMinutes: 120},
+			"no other_measured_minutes",
+		},
+	} {
+		got := strings.Join(tc.leg.limitProblems(90*time.Minute), "; ")
+		if !strings.Contains(got, tc.want) {
+			t.Errorf("%s: got %q, want it to mention %q", name, got, tc.want)
 		}
 	}
 }
