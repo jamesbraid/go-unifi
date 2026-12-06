@@ -107,6 +107,30 @@ request built from the controller's own refusal in the same run is a
 measurement, not a guess. A field with any constant left unmeasured
 publishes no list.
 
+### EXTERNAL_SOURCE breaks the firewall policy listing
+
+On 10.6.109 and 11.0.104, creating a firewall policy whose
+`source.matching_target` is `EXTERNAL_SOURCE` is answered with HTTP 500 and
+no id. From then on `GET /v2/api/site/<site>/firewall-policies` answers
+HTTP 500 with a body that is not JSON. The class-fields and enum probes
+each reach that create after dozens of others that left the listing
+intact, and both saw it break straight after this one, on every lane. That
+isolates the trigger. Whether deleting the policy brings the listing back
+is not measured: the create gives no id, and the collection has no
+single-object GET, so the only way to find the policy is the listing that
+broke.
+
+The published fact will be FirewallPolicy
+`value_verdicts["source.matching_target"]["EXTERNAL_SOURCE"]`: "stored;
+afterwards the collection lists HTTP 500, not JSON" while the bug stands,
+"stored; collection still lists" once a release fixes it. The class-fields
+and enum probes write it in record runs, as does
+`TestIntegrationFirewallPolicyExternalSourceBreaksListing`, which makes
+just that create on a fresh site and tries the delete. The verdict enters
+the artifacts at the next record run. Until then the pinned facts of the
+other two probes check the breakage on every sweep, and the dedicated
+probe runs only in record runs until its own facts are pinned.
+
 ### Applicability
 
 `branches` and `applies_when` say which fields each branch of an object

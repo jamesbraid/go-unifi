@@ -131,10 +131,12 @@ var v2ClassDroppedFirewallFields = []struct {
 // unmeasured. The targets with no subtype class of their own run last on
 // that account: they carry nothing but the target, and on 10.6.109 and
 // 11.0.104 the listing was seen answering HTTP 500 straight after a source
-// EXTERNAL_SOURCE create the controller answered without a JSON body.
+// EXTERNAL_SOURCE create the controller answered without a JSON body. A
+// record run writes that create's outcome into FirewallPolicy value_verdicts
+// (see externalSourceVerdict).
 func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
-	running := runningControllerVersion(ctx, t, s, c.Site)
+	root, _, running := behaviorGate(ctx, t, s, c.Site)
 	path := "/v2/api/site/" + c.Site + "/firewall-policies"
 
 	zones := migrateToZoneBasedFirewall(ctx, t, s, c.Site)
@@ -207,6 +209,10 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 	// broken is set once the listing stops answering and deleting what
 	// broke it did not bring it back; nothing after that can be read back.
 	broken := ""
+	// lastStatus and lastListing are what the latest create was answered
+	// and what the listing answered after it ("" for a JSON 200), for the
+	// EXTERNAL_SOURCE verdict.
+	lastStatus, lastListing := 0, ""
 	// create posts one policy whose side carries sideFields, rereads the
 	// collection, deletes what landed, and returns the stored side or the
 	// refusal.
@@ -231,12 +237,14 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 		if status == 0 {
 			t.Fatalf("transport to %s: %v", path, err)
 		}
+		lastStatus, lastListing = status, ""
 		if status/100 != 2 {
 			why := refusalWithMessage(status, body)
 			// A create the controller crashed on may still have stored
 			// something, with no id to delete it by.
 			if status/100 == 5 {
 				if _, b := v2Listing(ctx, s, path); b != "" {
+					lastListing = b
 					broken = fmt.Sprintf("the listing answers %s since a create answered HTTP %d", b, status)
 					why += "; the listing answers " + b + " from then on"
 				}
@@ -246,6 +254,7 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 		id := objectID(firstData(t, body))
 		items, b := v2Listing(ctx, s, path)
 		if b != "" {
+			lastListing = b
 			if id != "" {
 				s.DeleteJSON(ctx, path+"/"+id) //nolint:errcheck
 			}
@@ -290,7 +299,7 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 		branch := side + ".matching_target=" + target
 
 		var pair [2]string
-		built, last := false, ""
+		built, last, tries := false, "", n
 		for _, p := range v2ClassFirewallZonePairs {
 			if zones[p[0]] == "" || zones[p[1]] == "" {
 				continue
@@ -313,6 +322,11 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 			got[branch+" control"] = last
 		default:
 			got[branch+" control"] = "refused on every zone pair, last " + last
+		}
+		if side == "source" && target == "EXTERNAL_SOURCE" && n > tries && behaviorWriteRequested() {
+			if v, ok := externalSourceVerdict(lastStatus, lastListing); ok {
+				recordExternalSourceVerdict(t, root, running, v)
+			}
 		}
 
 		for _, f := range v2ClassDroppedFirewallFields {

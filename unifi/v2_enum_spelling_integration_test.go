@@ -274,13 +274,27 @@ type v2EnumRun struct {
 	// broke it did not bring it back. No create after it is attempted:
 	// nothing it stored could be read back.
 	broken string
+	// lastListing is what the listing answered after the latest create, ""
+	// for a JSON 200.
+	lastListing string
+	// attempts holds, by fact key, the status the spelling's last create was
+	// answered with and lastListing after it, for a verdict a probe draws
+	// from one spelling (FirewallPolicy EXTERNAL_SOURCE).
+	attempts map[string]v2EnumAttempt
+}
+
+// v2EnumAttempt is one spelling's last create: its status and what the
+// listing answered after it.
+type v2EnumAttempt struct {
+	status  int
+	listing string
 }
 
 func newV2EnumRun(ctx context.Context, t *testing.T, s *controllertest.Session, running string, c v2EnumCollection) *v2EnumRun {
 	return &v2EnumRun{
 		ctx: ctx, t: t, s: s, running: running, c: c,
 		facts: map[string]string{}, vocab: map[string]behavior.EnumVocabulary{},
-		needSpelling: map[string]string{},
+		needSpelling: map[string]string{}, attempts: map[string]v2EnumAttempt{},
 	}
 }
 
@@ -370,10 +384,12 @@ func (r *v2EnumRun) create(doc map[string]any) (status int, refusal map[string]a
 	if status == 0 {
 		r.t.Fatalf("transport to %s: %v", r.c.create, err)
 	}
+	r.lastListing = ""
 	m, _ := body.(map[string]any)
 	if status/100 != 2 {
 		if status/100 == 5 {
 			if _, b := v2Listing(r.ctx, r.s, r.c.list); b != "" {
+				r.lastListing = b
 				r.broken = fmt.Sprintf("the listing answers %s since a create answered HTTP %d", b, status)
 				r.t.Logf("%s", r.broken)
 				return status, map[string]any{"message": fmt.Sprintf("%s; the listing answers %s from then on", v2ErrMessage(m), b)}, nil
@@ -388,6 +404,7 @@ func (r *v2EnumRun) create(doc map[string]any) (status int, refusal map[string]a
 	stored, broken := r.find(id)
 	r.remove(id)
 	if broken != "" {
+		r.lastListing = broken
 		msg := fmt.Sprintf("accepted, then the listing answers %s until it is deleted", broken)
 		if _, again := v2Listing(r.ctx, r.s, r.c.list); again != "" {
 			r.broken = fmt.Sprintf("the listing answers %s since a create was accepted", again)
@@ -531,6 +548,9 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 				}
 			}
 			key := f.wire + " " + spelling
+			if status != 0 {
+				r.attempts[key] = v2EnumAttempt{status: status, listing: r.lastListing}
+			}
 			switch {
 			case stored != nil:
 				read := v2ReadPath(stored, f.wire)
@@ -641,10 +661,12 @@ func firstConstant(t *testing.T, running, document, path string) string {
 // TestIntegrationV2EnumFirewallPolicy measures the spelling of every enum
 // field a firewall policy carries. The policy runs from the internal zone to
 // the external one, the zone kinds that admit network and web matching (a
-// custom zone refuses them before reading anything else).
+// custom zone refuses them before reading anything else). A record run also
+// writes the source EXTERNAL_SOURCE create's outcome into FirewallPolicy
+// value_verdicts (see externalSourceVerdict).
 func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 40*time.Minute)
-	_, _, running := behaviorGate(ctx, t, s, c.Site)
+	root, _, running := behaviorGate(ctx, t, s, c.Site)
 	zones := migrateToZoneBasedFirewall(ctx, t, s, c.Site)
 	internal, external := zones["internal"], zones["external"]
 	lan := firstNetworkIDForPurpose(ctx, t, s, c.Site, PurposeCorporate)
@@ -791,6 +813,11 @@ func TestIntegrationV2EnumFirewallPolicy(t *testing.T) {
 	run.c.enumPaths = v2EnumPaths(fields)
 	for _, f := range fields {
 		run.measure(f)
+	}
+	if a, ok := run.attempts["source.matching_target EXTERNAL_SOURCE"]; ok && behaviorWriteRequested() {
+		if v, ok := externalSourceVerdict(a.status, a.listing); ok {
+			recordExternalSourceVerdict(t, root, running, v)
+		}
 	}
 	run.finish("V2EnumFirewallPolicy", v2EnumFirewallPolicyFacts)
 }
