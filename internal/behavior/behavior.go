@@ -303,17 +303,24 @@ type WriteContract struct {
 	// nothing was measured on it.
 	Branches []string `json:"branches,omitempty"`
 
-	// AppliesWhen: per wire field, the branches in Branches that store it.
-	// A field is present only when it was measured on every listed branch,
-	// so a field absent from the map was not measured, and an empty list
-	// means measured everywhere and stored by none. A branch that accepted
-	// the field and dropped it, or refused it, is not listed for it.
+	// AppliesWhen: per wire field, the branches in Branches that store it:
+	// stored on this branch, including the fields the branch's base body
+	// sends. A branch is listed only because the controller stored its base
+	// create, so a field the base body sent is stored there, though it was
+	// never tried as a candidate on that branch. A branch that accepted the
+	// field and dropped it, refused it, or could not measure it is not
+	// listed for it.
+	//
+	// A field is present when some branch stored or dropped it, so an empty
+	// list means tried and stored nowhere. A field every branch refused or
+	// could not measure is absent, as is one no branch tried. Derived from
+	// FieldOutcomes when a sweep is merged (behavior.DeriveAppliesWhen),
+	// never recorded on its own.
 	//
 	// Branch keys can overlap: a dynamic-routing site-to-site network
 	// matches both "purpose=site-vpn,vpn_type=ipsec-vpn" and the key that
 	// adds ipsec_dynamic_routing=true. Read the most specific key an object
-	// matches. The fields that make up a branch key, and the fields of the
-	// branch's base body, are not candidates on that branch.
+	// matches.
 	AppliesWhen map[string][]string `json:"applies_when,omitempty"`
 
 	// ReadOnly lists fields some branch stores but that a second write of a
@@ -474,6 +481,12 @@ func LoadAt(root, rel string) (Artifact, bool, error) {
 // encoding/json), two-space indent, trailing newline, so a re-measure that
 // found nothing new is a zero-line diff.
 func Write(root string, a Artifact) error {
+	return WriteAt(root, active, a)
+}
+
+// WriteAt renders the artifact as Write does, to rel under root, whichever
+// release it is for.
+func WriteAt(root, rel string, a Artifact) error {
 	// sort slice values so an unordered probe result still diffs stably.
 	for _, byField := range a.Ownership {
 		for k := range byField {
@@ -524,5 +537,5 @@ func Write(root string, a Artifact) error {
 		return err
 	}
 	raw = append(raw, '\n')
-	return os.WriteFile(filepath.Join(root, active), raw, 0o644)
+	return os.WriteFile(filepath.Join(root, rel), raw, 0o644)
 }

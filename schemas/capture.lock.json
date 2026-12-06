@@ -15,7 +15,7 @@
   },
   "inputs": {
     "extraction_rules_sha256": "e529cb6cb60472e1cecb8d00e659b31dddfea115739923831621d989af185d5c",
-    "generator_inputs_sha256": "4b3ad2c824eb0675cba9a5745d92abe357051b8867c09733c0435aac916320fd"
+    "generator_inputs_sha256": "666542e53b9f4cb26b1cfa2076fbcc9b71374fbd641ce5bada4463e6b6830baf"
   },
   "snapshots": {
     "structural_sha256": "71a35411e5a52f48f849dc149cf1916cc3cf164e8844ef56100474ca34bf850f",

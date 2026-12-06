@@ -49,32 +49,6 @@ type ApplicabilitySweep struct {
 	Outcomes map[string]map[string]string
 }
 
-// sweepFields is the set of fields the sweep measured on every branch it
-// measured, leaving out a field refused on all of them: a value every
-// branch refuses says more about the value the probe derived than about
-// where the field applies, so it is treated as unmeasured.
-func (s ApplicabilitySweep) sweepFields() map[string]bool {
-	if len(s.Measured) == 0 {
-		return nil
-	}
-	count, refused := map[string]int{}, map[string]int{}
-	for _, fields := range s.Measured {
-		for f, a := range fields {
-			count[f]++
-			if a.Refused {
-				refused[f]++
-			}
-		}
-	}
-	out := map[string]bool{}
-	for f, n := range count {
-		if n == len(s.Measured) && refused[f] < n {
-			out[f] = true
-		}
-	}
-	return out
-}
-
 // verdict folds a per-branch flag over the branches that stored the field:
 // "in" when every one of them measured it true, "out" when any measured it
 // false or could not measure it, "" when none stored it.
@@ -97,18 +71,17 @@ func (s ApplicabilitySweep) verdict(field string, flag func(FieldApplicability) 
 }
 
 // MergeApplicability returns w with the sweep's branches replacing the ones
-// it owns, keeping what other probes recorded for theirs.
-//
-// A field stays in AppliesWhen only while it is measured on every branch
-// listed: so it needs an entry from the other probes (or there are none)
-// and a measurement on every branch this sweep measured.
+// it owns, keeping what other probes recorded for theirs. AppliesWhen and
+// ValidatedOn are then derived from the merged FieldOutcomes (see
+// DeriveAppliesWhen), so they never depend on which probe recorded first.
 //
 // ReadOnly and SecretInClear hold a field only when every branch that
 // stores it measured it so. A sweep that measured otherwise removes it. A
 // sweep that measured it so adds it when no other branch stores it, or
 // keeps it when it was already listed, which means the other branches
 // agreed. When the artifact cannot say whether another branch stores it
-// (the field is unmeasured there), only an existing entry keeps it.
+// (the field is unmeasured there, or in its base body, where the flag was
+// never tried), only an existing entry keeps it.
 func MergeApplicability(w WriteContract, s ApplicabilitySweep) WriteContract {
 	owned := map[string]bool{}
 	for _, b := range s.Owned {
@@ -120,61 +93,21 @@ func MergeApplicability(w WriteContract, s ApplicabilitySweep) WriteContract {
 			other = append(other, b)
 		}
 	}
-	isOther := func(b string) bool { return slices.Contains(other, b) }
 
 	measured := slices.Sorted(maps.Keys(s.Measured))
 	branches := slices.Sorted(slices.Values(append(slices.Clone(other), measured...)))
 	branches = slices.Compact(branches)
 
-	mine := s.sweepFields()
-	applies := map[string][]string{}
-	candidates := map[string]bool{}
-	for f := range w.AppliesWhen {
-		candidates[f] = true
-	}
-	for f := range mine {
-		candidates[f] = true
-	}
-	for f := range candidates {
-		_, recorded := w.AppliesWhen[f]
-		if len(other) > 0 && !recorded {
-			continue
-		}
-		if len(measured) > 0 && !mine[f] {
-			continue
-		}
-		if len(branches) == 0 {
-			continue
-		}
-		list := []string{}
-		for _, b := range w.AppliesWhen[f] {
-			if isOther(b) {
-				list = append(list, b)
+	// storedNowhereElse reports whether every branch outside the sweep
+	// measured f as a candidate and none stored it.
+	storedNowhereElse := func(f string) bool {
+		for _, b := range other {
+			o, ok := w.FieldOutcomes[b][f]
+			if !ok || o == OutcomeStored || strings.HasPrefix(o, outcomeUnmeasuredPrefix) {
+				return false
 			}
 		}
-		for _, b := range measured {
-			if s.Measured[b][f].Stored {
-				list = append(list, b)
-			}
-		}
-		slices.Sort(list)
-		applies[f] = list
-	}
-
-	// storedElsewhere answers whether a branch outside the sweep stores f:
-	// "yes", "no", or "unknown" when f is unmeasured there.
-	storedElsewhere := func(f string) string {
-		if len(other) == 0 {
-			return "no"
-		}
-		list, recorded := w.AppliesWhen[f]
-		if !recorded {
-			return "unknown"
-		}
-		if slices.ContainsFunc(list, isOther) {
-			return "yes"
-		}
-		return "no"
+		return true
 	}
 	fold := func(old []string, flag func(FieldApplicability) *bool) []string {
 		set := map[string]bool{}
@@ -195,13 +128,13 @@ func MergeApplicability(w WriteContract, s ApplicabilitySweep) WriteContract {
 			case "out":
 				delete(set, f)
 			case "in":
-				if !set[f] && storedElsewhere(f) == "no" {
+				if !set[f] && storedNowhereElse(f) {
 					set[f] = true
 				}
 			default:
 				// This sweep no longer stores it. An entry it made alone
 				// goes; one another branch backs stays.
-				if storedElsewhere(f) == "no" {
+				if storedNowhereElse(f) {
 					delete(set, f)
 				}
 			}
@@ -215,10 +148,6 @@ func MergeApplicability(w WriteContract, s ApplicabilitySweep) WriteContract {
 	w.Branches = branches
 	if len(branches) == 0 {
 		w.Branches = nil
-	}
-	w.AppliesWhen = applies
-	if len(applies) == 0 {
-		w.AppliesWhen = nil
 	}
 	w.ReadOnly = fold(w.ReadOnly, func(a FieldApplicability) *bool { return a.ReadOnly })
 	w.SecretInClear = fold(w.SecretInClear, func(a FieldApplicability) *bool { return a.InClear })
@@ -252,8 +181,82 @@ func MergeApplicability(w WriteContract, s ApplicabilitySweep) WriteContract {
 	if len(outcomes) == 0 {
 		w.FieldOutcomes = nil
 	}
+	w.AppliesWhen = DeriveAppliesWhen(w.Branches, w.FieldOutcomes)
 	w.ValidatedOn = validatedOn(outcomes)
 	return w
+}
+
+// Rederive returns w with AppliesWhen and ValidatedOn drawn again from its
+// Branches and FieldOutcomes, the way MergeApplicability draws them. A
+// contract with no FieldOutcomes was not recorded by a sweep and is
+// returned as it is. cmd/rederive-applicability runs it over the recorded
+// artifacts when the derivation changes, so they need no live run.
+func Rederive(w WriteContract) WriteContract {
+	if len(w.FieldOutcomes) == 0 {
+		return w
+	}
+	w.AppliesWhen = DeriveAppliesWhen(w.Branches, w.FieldOutcomes)
+	w.ValidatedOn = validatedOn(w.FieldOutcomes)
+	return w
+}
+
+// DeriveAppliesWhen gives, per field, the branches that store it: those
+// where the field's outcome is "stored", and those whose base body sent it.
+// A branch is listed in branches only because its base create was stored,
+// so every field the base body sent is stored there too.
+//
+// The base body is read from the outcomes themselves. A sweep tries every
+// candidate on every branch it measures and records an outcome for each,
+// except the fields of the branch's base body and key, which it does not
+// try. So a field that has an outcome on some branch but none on branch b
+// was sent by b's base body (a key field is sent there too, and its value
+// was checked when the base was stored). That is the base body the probe
+// actually used, including one picked at run time from several (the
+// WireGuard file-mode bodies) or extended for the site (a guest network's
+// hotspot zone), which no fixed definition could say.
+//
+// A field is present when some branch stores it or stripped it. An empty
+// list means it was tried and stored nowhere. A field every branch refused
+// or could not measure is absent: a value every branch refuses says more
+// about the value the probe derived than about where the field applies.
+// A field no branch tried (one every base body sends, like name) is absent
+// too, since nothing distinguishes the branches for it. A branch with no
+// recorded outcomes says nothing about any field.
+func DeriveAppliesWhen(branches []string, outcomes map[string]map[string]string) map[string][]string {
+	fields := map[string]bool{}
+	for _, b := range branches {
+		for key := range outcomes[b] {
+			if !strings.HasSuffix(key, InvalidSuffix) {
+				fields[key] = true
+			}
+		}
+	}
+	out := map[string][]string{}
+	for f := range fields {
+		list, measured := []string{}, false
+		for _, b := range branches {
+			byField := outcomes[b]
+			if len(byField) == 0 {
+				continue
+			}
+			outcome, candidate := byField[f]
+			switch {
+			case !candidate, outcome == OutcomeStored:
+				list = append(list, b)
+				measured = true
+			case outcome == OutcomeStripped:
+				measured = true
+			}
+		}
+		if measured {
+			slices.Sort(list)
+			out[f] = list
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
 }
 
 // validatedOn derives ValidatedOn from FieldOutcomes: per field with an
@@ -396,8 +399,9 @@ const (
 const InvalidSuffix = " invalid"
 
 const (
-	outcomeRefusedPrefix = "refused "
-	outcomeSkippedPrefix = "skipped: "
+	outcomeRefusedPrefix    = "refused "
+	outcomeSkippedPrefix    = "skipped: "
+	outcomeUnmeasuredPrefix = "unmeasured: "
 )
 
 // OutcomeSkipped spells why no invalid value was tried on a branch, or why
@@ -435,7 +439,7 @@ func OutcomeRefused(status int, code string, sent any, secret bool) string {
 }
 
 // OutcomeUnmeasured spells why a candidate measured nothing on a branch.
-func OutcomeUnmeasured(reason string) string { return "unmeasured: " + reason }
+func OutcomeUnmeasured(reason string) string { return outcomeUnmeasuredPrefix + reason }
 
 // ControllerPopulated lists, sorted, the fields the controller filled in on
 // a fresh document: present in both reads of two identical creates with

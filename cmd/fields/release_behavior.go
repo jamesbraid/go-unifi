@@ -180,10 +180,11 @@ type ReleaseBehavior struct {
 	Branches map[string][]string
 
 	// AppliesWhen gives, per generated type and wire field, the branches in
-	// Branches that store the field. A field is listed only when it was
-	// measured on every one of them: a field absent here was not measured,
-	// and an empty list means none of them stores it. A branch that drops
-	// or refuses the field is not listed for it. Branch keys can overlap
+	// Branches that store the field: stored on this branch, including the
+	// fields the branch's base body sends. A branch that drops, refuses or
+	// could not measure the field is not listed for it. An empty list means
+	// the field was tried and no branch stores it; a field absent here was
+	// stored or dropped by none, or never tried. Branch keys can overlap
 	// (a dynamic-routing site-to-site network matches the plain IPsec key
 	// too), so read the most specific key an object matches.
 	//

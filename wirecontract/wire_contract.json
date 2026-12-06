@@ -29608,10 +29608,30 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "dhcp_relay_enabled": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "dhcp_relay_servers": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_boot_enabled": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=remote-user-vpn,vpn_type=openvpn-server",
             "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=site-vpn,vpn_type=ipsec-vpn",
@@ -29645,6 +29665,18 @@
             "purpose=wan"
           ],
           "dhcpd_conflict_checking": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_dns_1": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -29692,7 +29724,51 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "dhcpd_dns_enabled": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_enabled": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "dhcpd_gateway": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_gateway_enabled": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_ip_1": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -29752,6 +29828,24 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "dhcpd_mac_2": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_mac_3": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "dhcpd_ntp_1": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -29765,6 +29859,40 @@
             "purpose=wan"
           ],
           "dhcpd_ntp_2": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_ntp_enabled": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_start": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "dhcpd_stop": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -29990,6 +30118,11 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "dhcpguard_enabled": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=vlan-only"
+          ],
           "domain_name": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -30021,6 +30154,17 @@
             "purpose=remote-user-vpn,vpn_type=openvpn-server",
             "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "firewall_zone_id": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=vlan-only",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
@@ -30106,6 +30250,18 @@
           "igmp_proxy_upstream": [
             "purpose=wan"
           ],
+          "igmp_snooping": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "igmp_supression": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -30128,6 +30284,13 @@
             "purpose=vlan-only",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "interface_mtu_enabled": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
             "purpose=wan"
           ],
           "internet_access_enabled": [
@@ -30154,6 +30317,17 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "ip_subnet": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "ipsec_dh_group": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -30161,6 +30335,17 @@
             "purpose=remote-user-vpn,vpn_type=openvpn-server",
             "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "ipsec_dynamic_routing": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=vlan-only",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
@@ -30286,7 +30471,64 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "ipsec_interface": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "ipsec_key_exchange": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "ipsec_local_identifier": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "ipsec_local_identifier_enabled": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "ipsec_local_ip": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "ipsec_peer_ip": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -30334,6 +30576,26 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "ipsec_remote_identifier_enabled": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "ipsec_separate_ikev2_networks": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "ipsec_tunnel_ip": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -30341,6 +30603,16 @@
             "purpose=remote-user-vpn,vpn_type=openvpn-server",
             "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "ipsec_tunnel_ip_enabled": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=vlan-only",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
@@ -30479,6 +30751,7 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "ipv6_subnet": [],
           "ipv6_wan_delegation_type": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -30546,6 +30819,38 @@
             "purpose=remote-user-vpn,vpn_type=openvpn-server",
             "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "local_port": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "local_vpn_networkconf_ids": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "local_vpn_subnets": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=vlan-only",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
@@ -30647,6 +30952,17 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "network_isolation_enabled": [
+            "purpose=corporate"
+          ],
+          "networkgroup": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "openvpn_compression_disabled": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -30671,6 +30987,18 @@
             "purpose=wan"
           ],
           "openvpn_configuration_filename": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "openvpn_encryption_cipher": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -30719,6 +31047,18 @@
             "purpose=wan"
           ],
           "openvpn_local_wan_ip": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "openvpn_mode": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -30838,6 +31178,18 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "radiusprofile_id": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "remote_site_id": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -30851,6 +31203,28 @@
             "purpose=wan"
           ],
           "remote_site_subnets": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "remote_vpn_dynamic_subnets_enabled": [
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "remote_vpn_subnets": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -30937,6 +31311,18 @@
           "sdwan_underlay": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "setting_preference": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
             "purpose=remote-user-vpn,vpn_type=openvpn-server",
             "purpose=remote-user-vpn,vpn_type=wireguard-server",
             "purpose=site-vpn,vpn_type=ipsec-vpn",
@@ -31173,6 +31559,30 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "vlan": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "vlan_enabled": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "vpn_binding_mode": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -31197,6 +31607,16 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "vpn_client_configuration_remote_ip_override_enabled": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "vpn_client_default_route": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -31209,7 +31629,31 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "vpn_client_pull_dns": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "vpn_protocol": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "vpn_type": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -31305,6 +31749,18 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "wan_dns1": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "wan_dns2": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -31341,6 +31797,18 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "wan_dns_preference": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "wan_dslite_remote_host": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -31366,6 +31834,18 @@
             "purpose=wan"
           ],
           "wan_egress_qos": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wan_failover_priority": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -31476,6 +31956,18 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "wan_load_balance_type": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "wan_load_balance_weight": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -31489,6 +31981,18 @@
             "purpose=wan"
           ],
           "wan_netmask": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wan_networkgroup": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -31596,6 +32100,30 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "wan_type": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wan_type_v6": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "wan_username": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -31621,6 +32149,78 @@
             "purpose=wan"
           ],
           "wan_vlan_enabled": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wireguard_client_configuration_file": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wireguard_client_configuration_filename": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wireguard_client_mode": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wireguard_client_peer_ip": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wireguard_client_peer_port": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wireguard_client_peer_public_key": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -31679,6 +32279,28 @@
             "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
             "purpose=wan"
           ],
+          "wireguard_local_wan_ip": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "wireguard_public_key": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
           "x_auth_key": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
@@ -31716,6 +32338,18 @@
             "purpose=wan"
           ],
           "x_dh_key": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "x_ipsec_pre_shared_key": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",
@@ -31825,6 +32459,18 @@
           ],
           "x_wan_ipip_password": [],
           "x_wan_password": [
+            "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=corporate",
+            "purpose=guest",
+            "purpose=remote-user-vpn,vpn_type=openvpn-server",
+            "purpose=remote-user-vpn,vpn_type=wireguard-server",
+            "purpose=site-vpn,vpn_type=ipsec-vpn",
+            "purpose=vlan-only",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+            "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+            "purpose=wan"
+          ],
+          "x_wireguard_private_key": [
             "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
             "purpose=corporate",
             "purpose=guest",

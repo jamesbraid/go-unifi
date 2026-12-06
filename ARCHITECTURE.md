@@ -134,7 +134,14 @@ probe runs only in record runs until its own facts are pinned.
 ### Applicability
 
 `branches` and `applies_when` say which fields each branch of an object
-stores. `read_only` lists fields a write leaves alone, and
+stores: stored on this branch, including the fields the branch's base body
+sends. A branch is listed only when the controller stored its base create,
+so a field the base body sent counts as stored there even though the sweep
+never tried it as a candidate on that branch. The sweep records an outcome
+for every candidate except the base body's and branch key's fields, so
+`applies_when` is derived from `field_outcomes` alone and
+`go run ./cmd/rederive-applicability` redraws it in the recorded artifacts
+when the derivation changes. `read_only` lists fields a write leaves alone, and
 `secret_in_clear` lists secrets a read returns as written.
 `controller_populates` lists, per branch, the fields the controller fills
 in itself on a fresh object, and `validated_on` the branches that refuse a

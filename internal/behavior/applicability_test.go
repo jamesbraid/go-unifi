@@ -17,21 +17,55 @@ var (
 	refused  = FieldApplicability{Refused: true}
 )
 
+// sweepOf builds the sweep a probe owning owned would hand over for the
+// outcomes it recorded: Measured follows from the outcomes, as the probe
+// fills both from one try.
+func sweepOf(owned []string, outcomes map[string]map[string]string) ApplicabilitySweep {
+	s := ApplicabilitySweep{
+		Owned:    owned,
+		Measured: map[string]map[string]FieldApplicability{},
+		Outcomes: outcomes,
+	}
+	for b, byField := range outcomes {
+		s.Measured[b] = map[string]FieldApplicability{}
+		for f, o := range byField {
+			switch {
+			case strings.HasSuffix(f, InvalidSuffix), strings.HasPrefix(o, outcomeUnmeasuredPrefix):
+			case o == OutcomeStored:
+				s.Measured[b][f] = stored
+			case o == OutcomeStripped:
+				s.Measured[b][f] = stripped
+			default:
+				s.Measured[b][f] = refused
+			}
+		}
+	}
+	return s
+}
+
+var refusal = OutcomeRefused(400, "api.err.Invalid", "probe", false)
+
 // TestMergeApplicabilityFirstSweep checks what one sweep records into an
-// empty contract: a field lands only when every measured branch measured
-// it, and one every branch refused is left unmeasured.
+// empty contract: a branch lists a field it stored or that its base body
+// sent, one stored nowhere gets an empty list, and one every branch refused
+// is left out.
 func TestMergeApplicabilityFirstSweep(t *testing.T) {
-	got := MergeApplicability(WriteContract{}, ApplicabilitySweep{
-		Owned: []string{"k=a", "k=b", "k=c"},
-		Measured: map[string]map[string]FieldApplicability{
-			"k=a": {"kept": stored, "dropped": stripped, "refused": refused, "partial": stored, "split": refused},
-			"k=b": {"kept": stored, "dropped": stripped, "refused": refused, "split": stored},
+	got := MergeApplicability(WriteContract{}, sweepOf([]string{"k=a", "k=b", "k=c"}, map[string]map[string]string{
+		"k=a": {
+			"kept": OutcomeStored, "dropped": OutcomeStripped, "refused": refusal,
+			"partial": OutcomeStored, "split": refusal, "base": OutcomeStored,
 		},
-	})
+		"k=b": {
+			"kept": OutcomeStored, "dropped": OutcomeStripped, "refused": refusal,
+			"partial": OutcomeUnmeasured("no value"), "split": OutcomeStored,
+		},
+	}))
 	want := map[string][]string{
 		"kept":    {"k=a", "k=b"},
 		"dropped": {},
+		"partial": {"k=a"},
 		"split":   {"k=b"},
+		"base":    {"k=a", "k=b"},
 	}
 	if !slices.Equal(got.Branches, []string{"k=a", "k=b"}) {
 		t.Errorf("branches = %v, want the two measured ones", got.Branches)
@@ -42,35 +76,49 @@ func TestMergeApplicabilityFirstSweep(t *testing.T) {
 }
 
 // TestMergeApplicabilityKeepsOtherProbesBranches checks two probes that
-// split a resource's branches: the second keeps the first's branches and
-// lists, and a field the first never measured stays out.
+// split a resource's branches: the second keeps the first's branches, and
+// each field's list is drawn from both probes' outcomes.
 func TestMergeApplicabilityKeepsOtherProbesBranches(t *testing.T) {
-	first := MergeApplicability(WriteContract{}, ApplicabilitySweep{
-		Owned:    []string{"k=a"},
-		Measured: map[string]map[string]FieldApplicability{"k=a": {"x": stored, "y": stripped}},
+	firstSweep := sweepOf([]string{"k=a"}, map[string]map[string]string{
+		"k=a": {"x": OutcomeStored, "y": OutcomeStripped, "z": OutcomeUnmeasured("no value")},
 	})
-	second := MergeApplicability(first, ApplicabilitySweep{
-		Owned:    []string{"k=b"},
-		Measured: map[string]map[string]FieldApplicability{"k=b": {"x": stripped, "y": stored, "z": stored}},
-	})
-	want := map[string][]string{"x": {"k=a"}, "y": {"k=b"}}
+	first := MergeApplicability(WriteContract{}, firstSweep)
+	second := MergeApplicability(first, sweepOf([]string{"k=b"}, map[string]map[string]string{
+		"k=b": {"x": OutcomeStripped, "y": OutcomeStored, "z": OutcomeStored},
+	}))
+	want := map[string][]string{"x": {"k=a"}, "y": {"k=b"}, "z": {"k=b"}}
 	if !slices.Equal(second.Branches, []string{"k=a", "k=b"}) || !reflect.DeepEqual(second.AppliesWhen, want) {
 		t.Errorf("got branches %v applies_when %v, want both branches and %v", second.Branches, second.AppliesWhen, want)
 	}
-	if drift := ApplicabilityDrift(second, ApplicabilitySweep{
-		Owned:    []string{"k=a"},
-		Measured: map[string]map[string]FieldApplicability{"k=a": {"x": stored, "y": stripped}},
-	}); len(drift) != 0 {
+	if drift := ApplicabilityDrift(second, firstSweep); len(drift) != 0 {
 		t.Errorf("re-measuring the first probe's branch unchanged reports drift: %v", drift)
 	}
 
 	// The first probe's branch stops creating: it leaves the artifact, and
 	// so does everything only it backed.
 	gone := MergeApplicability(second, ApplicabilitySweep{Owned: []string{"k=a"}})
-	if want := map[string][]string{"x": {}, "y": {"k=b"}}; !slices.Equal(gone.Branches, []string{"k=b"}) ||
+	if want := map[string][]string{"x": {}, "y": {"k=b"}, "z": {"k=b"}}; !slices.Equal(gone.Branches, []string{"k=b"}) ||
 		!reflect.DeepEqual(gone.AppliesWhen, want) {
 		t.Errorf("after k=a went unmeasured: branches %v applies_when %v, want k=b and %v",
 			gone.Branches, gone.AppliesWhen, want)
+	}
+}
+
+// TestDeriveAppliesWhenBaseBody checks a branch lists the fields its base
+// body sent, which have no outcome there, and that a branch with no
+// outcomes recorded says nothing.
+func TestDeriveAppliesWhenBaseBody(t *testing.T) {
+	got := DeriveAppliesWhen([]string{"k=client", "k=lan", "k=old"}, map[string]map[string]string{
+		// peer_ip is in the client's base body, so it has no outcome there.
+		"k=client": {"mtu": OutcomeStripped},
+		"k=lan": {
+			"peer_ip": OutcomeStripped, "mtu": OutcomeStored,
+			"mtu" + InvalidSuffix: refusal,
+		},
+	})
+	want := map[string][]string{"peer_ip": {"k=client"}, "mtu": {"k=lan"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("applies_when = %v, want %v", got, want)
 	}
 }
 
@@ -122,22 +170,18 @@ func TestMergeApplicabilityFlagsDoNotDependOnOrder(t *testing.T) {
 // FieldOutcomes, a measured branch that filled in nothing keeps an empty
 // list, and a branch that stops being measured takes its entries with it.
 func TestMergeApplicabilityPerBranchFacts(t *testing.T) {
-	a := ApplicabilitySweep{
-		Owned:     []string{"k=a"},
-		Measured:  map[string]map[string]FieldApplicability{"k=a": {"x": stored}},
-		Populates: map[string][]string{"k=a": {"mtu", "dhcpd_start"}},
-		Outcomes:  map[string]map[string]string{"k=a": {"x": OutcomeStored, "y": OutcomeUnmeasured("an object")}},
-	}
-	b := ApplicabilitySweep{
-		Owned:    []string{"k=b", "k=c"},
-		Measured: map[string]map[string]FieldApplicability{"k=b": {"x": stripped}},
-		Outcomes: map[string]map[string]string{"k=b": {"x": OutcomeStripped}},
-	}
+	a := sweepOf([]string{"k=a"}, map[string]map[string]string{
+		"k=a": {"x": OutcomeStored, "y": OutcomeUnmeasured("an object"), "z": OutcomeStripped},
+	})
+	a.Populates = map[string][]string{"k=a": {"mtu", "dhcpd_start"}}
+	b := sweepOf([]string{"k=b", "k=c"}, map[string]map[string]string{
+		"k=b": {"x": OutcomeStripped, "y": OutcomeUnmeasured("an object"), "z": OutcomeStripped},
+	})
 	got := MergeApplicability(MergeApplicability(WriteContract{}, a), b)
 	wantPop := map[string][]string{"k=a": {"dhcpd_start", "mtu"}, "k=b": {}}
 	wantOut := map[string]map[string]string{
-		"k=a": {"x": "stored", "y": "unmeasured: an object"},
-		"k=b": {"x": "stripped"},
+		"k=a": {"x": "stored", "y": "unmeasured: an object", "z": "stripped"},
+		"k=b": {"x": "stripped", "y": "unmeasured: an object", "z": "stripped"},
 	}
 	if !reflect.DeepEqual(got.ControllerPopulates, wantPop) {
 		t.Errorf("controller_populates = %#v, want %#v", got.ControllerPopulates, wantPop)
@@ -152,22 +196,20 @@ func TestMergeApplicabilityPerBranchFacts(t *testing.T) {
 		t.Errorf("re-measuring k=b unchanged reports drift: %v", drift)
 	}
 
-	// The second probe re-runs: k=b now fills in mtu and refuses x, and
-	// k=a, which it does not own, is left as the first probe recorded it.
-	b2 := ApplicabilitySweep{
-		Owned:     []string{"k=b", "k=c"},
-		Measured:  map[string]map[string]FieldApplicability{"k=b": {"x": refused}},
-		Populates: map[string][]string{"k=b": {"mtu"}},
-		Outcomes: map[string]map[string]string{"k=b": {
-			"x": OutcomeRefused(400, "api.err.Invalid", "probe", false),
-			"z": OutcomeStored,
-		}},
-	}
+	// The second probe re-runs: k=b now fills in mtu, refuses x and stores
+	// z, and k=a, which it does not own, is left as the first probe
+	// recorded it.
+	b2 := sweepOf([]string{"k=b", "k=c"}, map[string]map[string]string{"k=b": {
+		"x": refusal,
+		"y": OutcomeUnmeasured("an object"),
+		"z": OutcomeStored,
+	}})
+	b2.Populates = map[string][]string{"k=b": {"mtu"}}
 	wantDrift := []string{
-		`applies_when x: recorded ["k=a"], now unmeasured`,
+		`applies_when z: recorded [], measured ["k=b"]`,
 		`controller_populates k=b: recorded [], measured ["mtu"]`,
 		`field_outcomes k=b x: recorded "stripped", measured "refused 400 api.err.Invalid (sent \"probe\")"`,
-		`field_outcomes k=b z: unrecorded, measured "stored"`,
+		`field_outcomes k=b z: recorded "stripped", measured "stored"`,
 	}
 	if drift := ApplicabilityDrift(got, b2); !slices.Equal(drift, wantDrift) {
 		t.Errorf("drift =\n  %q\nwant\n  %q", drift, wantDrift)
@@ -184,7 +226,7 @@ func TestMergeApplicabilityPerBranchFacts(t *testing.T) {
 		`branches: recorded ["k=a" "k=b"], measured ["k=b"]`,
 		`applies_when x: recorded ["k=a"], measured []`,
 		`controller_populates k=a: recorded ["dhcpd_start" "mtu"], now unmeasured`,
-		`field_outcomes k=a: recorded 2 fields, now unmeasured`,
+		`field_outcomes k=a: recorded 3 fields, now unmeasured`,
 	}
 	if drift := ApplicabilityDrift(got, gone); !slices.Equal(drift, wantDrift) {
 		t.Errorf("drift =\n  %q\nwant\n  %q", drift, wantDrift)
