@@ -134,7 +134,9 @@ func maybeSkipDocker(t testing.TB) {
 // container is removed first and the network is free to go afterwards.
 func newDeviceNetwork(ctx context.Context, t testing.TB, what string) *testcontainers.DockerNetwork {
 	t.Helper()
-	net, err := network.New(ctx)
+	net, err := retryDocker(ctx, t, what+" network", func() (*testcontainers.DockerNetwork, error) {
+		return network.New(ctx)
+	})
 	if err != nil {
 		t.Fatalf("create %s network: %v", what, err)
 	}
@@ -153,31 +155,44 @@ func newDeviceNetwork(ctx context.Context, t testing.TB, what string) *testconta
 	return net
 }
 
-// startContainer starts req and registers the UNIFI_TEST_KEEP-aware
-// teardown. The cleanup is registered before the error is checked, and on
-// purpose: a container that failed its health wait is returned started, not
-// absent (which is why dumpLogs below can read its log). Registering after
-// the check would mean t.Fatalf skipped it, stranding the container — and
-// with it any network it joined, whose removal then fails on the
+// startContainer creates req, retrying a failed create, registers the
+// UNIFI_TEST_KEEP-aware teardown and only then starts it. The teardown comes
+// before the start, and on purpose: a container that fails its health wait
+// still exists (which is why dumpLogs below can read its log). Registering
+// after the start would mean t.Fatalf skipped it, stranding the container —
+// and with it any network it joined, whose removal then fails on the
 // still-attached endpoint.
 func startContainer(ctx context.Context, t testing.TB, req testcontainers.ContainerRequest, what string) testcontainers.Container {
 	t.Helper()
-	c, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-		ContainerRequest: req,
-		Started:          true,
+	c, err := retryDocker(ctx, t, what+" container", func() (testcontainers.Container, error) {
+		c, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{ContainerRequest: req})
+		if err != nil && c != nil {
+			// Docker made the container, but its setup failed (most often
+			// the reaper). Remove it before trying again.
+			rm, cancel := context.WithTimeout(context.Background(), time.Minute)
+			defer cancel()
+			if terr := c.Terminate(rm); terr != nil {
+				t.Logf("remove the half-created %s container: %v", what, terr)
+			}
+			c = nil
+		}
+		return c, err
 	})
-	if c != nil {
-		t.Cleanup(func() {
-			if os.Getenv("UNIFI_TEST_KEEP") != "" {
-				t.Logf("UNIFI_TEST_KEEP set; leaving %s running at %s", what, c.GetContainerID())
-				return
-			}
-			if err := c.Terminate(context.Background()); err != nil {
-				t.Errorf("terminate %s container: %v", what, err)
-			}
-		})
-	}
 	if err != nil {
+		t.Fatalf("create %s container: %v", what, err)
+	}
+	t.Cleanup(func() {
+		if os.Getenv("UNIFI_TEST_KEEP") != "" {
+			t.Logf("UNIFI_TEST_KEEP set; leaving %s running at %s", what, c.GetContainerID())
+			return
+		}
+		if err := c.Terminate(context.Background()); err != nil {
+			t.Errorf("terminate %s container: %v", what, err)
+		}
+	})
+	// Starting runs the health wait. A failure here is a boot failure, which
+	// a retry would only repeat, so it fails the test.
+	if err := c.Start(ctx); err != nil {
 		// The wait error alone ("container is not healthy", or a deadline)
 		// says nothing about why; the container's own output and Docker's
 		// health record do. The start's context is often what ran out, so
@@ -189,6 +204,32 @@ func startContainer(ctx context.Context, t testing.TB, req testcontainers.Contai
 		t.Fatalf("start %s container: %v", what, err)
 	}
 	return c
+}
+
+// dockerBackoff is how long retryDocker waits before each retry. Docker
+// creates fail while the host is overloaded, most often in testcontainers'
+// own reaper, whose startup wait gives up after its own deadline: measured
+// 2026-12-06, when three legs starting together lost a test each to it.
+var dockerBackoff = []time.Duration{5 * time.Second, 15 * time.Second, 30 * time.Second}
+
+// retryDocker runs create until it succeeds, the backoff is spent, or ctx
+// ends. Each retry is logged, so a slow host shows in the transcript rather
+// than only in the run time.
+func retryDocker[T any](ctx context.Context, t testing.TB, what string, create func() (T, error)) (T, error) {
+	t.Helper()
+	for attempt := 0; ; attempt++ {
+		v, err := create()
+		if err == nil || attempt == len(dockerBackoff) {
+			return v, err
+		}
+		wait := dockerBackoff[attempt]
+		t.Logf("create %s failed (attempt %d of %d), retrying in %v: %v", what, attempt+1, len(dockerBackoff)+1, wait, err)
+		select {
+		case <-ctx.Done():
+			return v, err
+		case <-time.After(wait):
+		}
+	}
 }
 
 // mappedHostPort returns the host-side coordinates of one exposed container
