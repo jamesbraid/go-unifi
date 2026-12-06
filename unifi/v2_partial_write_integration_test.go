@@ -3,6 +3,7 @@
 package unifi
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -43,7 +44,7 @@ func TestIntegrationV2PartialWriteReplaces(t *testing.T) {
 	}
 
 	t.Run("firewall-policies", func(t *testing.T) {
-		zones := migrateToZoneBasedFirewall(ctx, t, s, c.Site)
+		zones := migrateWithClient(ctx, t, client, c.Site)
 		path := "/v2/api/site/" + c.Site + "/firewall-policies"
 		doc := firewallPolicyProbeBase("v2-replace", 29500, zones["internal"], zones["external"])
 		doc["create_allow_respond"] = false
@@ -131,4 +132,36 @@ func TestIntegrationV2PartialWriteReplaces(t *testing.T) {
 			}
 		}
 	})
+}
+
+// migrateWithClient is migrateToZoneBasedFirewall through
+// ApiClient.MigrateZoneBasedFirewall, so every lane also proves that method:
+// 10.6 migrates, and 11.0.104, which answers the migrate route with 404,
+// takes the already-migrated path. Only a probe that already holds a client
+// uses it. The others keep the raw session, because building a client for
+// them would log in again, and UniFi OS rate-limits logins.
+func migrateWithClient(ctx context.Context, t *testing.T, client *ApiClient, site string) map[string]string {
+	t.Helper()
+
+	zones, err := client.MigrateZoneBasedFirewall(ctx, site)
+	if err != nil {
+		t.Fatalf("zone-based firewall migration: %v", err)
+	}
+	byKey := map[string]string{}
+	for _, z := range zones {
+		if z.ZoneKey != "" && z.ID != "" {
+			byKey[z.ZoneKey] = z.ID
+		}
+	}
+	var missing []string
+	for _, k := range []string{"internal", "external", "gateway", "vpn", "hotspot", "dmz"} {
+		if _, ok := byKey[k]; !ok {
+			missing = append(missing, k)
+		}
+	}
+	if len(missing) > 0 {
+		t.Fatalf("zone-based firewall migration: the site has no %v zone(s); the migration no longer "+
+			"creates all the defaults. Collection: %+v", missing, zones)
+	}
+	return byKey
 }
