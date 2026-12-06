@@ -58,6 +58,9 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"type":  "^(boolean|hexarray|integer|ipaddress|macaddress|text)$",
 		"width": "^(8|16|32)$",
 	},
+	"DNSRecord": {
+		"record_type": "A|AAAA|CNAME|MX|NS|SRV|TXT",
+	},
 	"Device": {
 		"bandsteering_mode":                           "off|equal|prefer_5g",
 		"baresip_auth_user":                           "^\\+?[a-zA-Z0-9_.\\-!~*'()]*",
@@ -287,6 +290,19 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"name":       ".{1,64}",
 		"source":     "static|dynamic",
 	},
+	"FirewallPolicy": {
+		"action":                "ALLOW|BLOCK|REJECT",
+		"connection_state_type": "ALL|CUSTOM|RESPOND_ONLY",
+		"connection_states":     "ESTABLISHED|INVALID|NEW|RELATED",
+		"icmp_typename":         "ADDRESS_MASK_REPLY|ADDRESS_MASK_REQUEST|ANY|COMMUNICATION_PROHIBITED|DESTINATION_UNREACHABLE|ECHO_REPLY|ECHO_REQUEST|FRAGMENTATION_NEEDED|HOST_PRECEDENCE_VIOLATION|HOST_PROHIBITED|HOST_REDIRECT|HOST_UNKNOWN|HOST_UNREACHABLE|IP_HEADER_BAD|NETWORK_PROHIBITED|NETWORK_REDIRECT|NETWORK_UNKNOWN|NETWORK_UNREACHABLE|PARAMETER_PROBLEM|PORT_UNREACHABLE|PRECEDENCE_CUTOFF|PROTOCOL_UNREACHABLE|REDIRECT|REQUIRED_OPTION_MISSING|ROUTER_ADVERTISEMENT|ROUTER_SOLICITATION|SOURCE_QUENCH|SOURCE_ROUTE_FAILED|TIMESTAMP_REPLY|TIMESTAMP_REQUEST|TIME_EXCEEDED|TOS_HOST_REDIRECT|TOS_HOST_UNREACHABLE|TOS_NETWORK_REDIRECT|TOS_NETWORK_UNREACHABLE|TTL_ZERO_DURING_REASSEMBLY|TTL_ZERO_DURING_TRANSIT",
+		"icmp_v6_typename":      "ADDRESS_UNREACHABLE|ANY|BAD_HEADER|BEYOND_SCOPE|COMMUNICATION_PROHIBITED|DESTINATION_UNREACHABLE|ECHO_REPLY|ECHO_REQUEST|FAILED_POLICY|NEIGHBOR_ADVERTISEMENT|NEIGHBOR_SOLICITATION|NO_ROUTE|PACKET_TOO_BIG|PARAMETER_PROBLEM|PORT_UNREACHABLE|REDIRECT|REJECT_ROUTE|ROUTER_ADVERTISEMENT|ROUTER_SOLICITATION|TIME_EXCEEDED|TTL_ZERO_DURING_REASSEMBLY|TTL_ZERO_DURING_TRANSIT|UNKNOWN_HEADER_TYPE|UNKNOWN_OPTION",
+		"ip_version":            "BOTH|IPV4|IPV6",
+		"match_ip_sec_type":     "MATCH_IP_SEC|MATCH_NON_IP_SEC",
+	},
+	"FirewallPolicySchedule": {
+		"mode":           "ALWAYS|CUSTOM|EVERY_DAY|EVERY_WEEK|ONE_TIME_ONLY",
+		"repeat_on_days": "fri|mon|sat|sun|thu|tue|wed",
+	},
 	"FirewallRule": {
 		"action":                "drop|reject|accept",
 		"dst_firewallgroup_ids": "[\\d\\w-]+",
@@ -372,8 +388,8 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"currency": "[A-Z]{3}",
 	},
 	"Nat": {
-		"ip_version":         "IPV4|IPV6",
-		"setting_preference": "auto|manual",
+		"ip_version": "IPV4|IPV6",
+		"type":       "DNAT|MASQUERADE|SNAT",
 	},
 	"NatDestinationFilter": {
 		"address_matching_type": "INTERFACE_ADDRESS|INTERFACE_MAIN|SPECIFIC",
@@ -564,6 +580,9 @@ var FieldValidationPatterns = map[string]map[string]string{
 	"OSPFRouterAreas": {
 		"area_type": "normal|nssa|stub",
 	},
+	"OSPFRouterInterfaces": {
+		"authentication_type": "off",
+	},
 	"PortForward": {
 		"destination_ip":    "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^any$",
 		"dst_port":          "(([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])|([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])-([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]))+(,([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])|,([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])-([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])){0,14}",
@@ -666,6 +685,12 @@ var FieldValidationPatterns = map[string]map[string]string{
 	},
 	"TrafficRoute": {
 		"matching_target": "DOMAIN|INTERNET|IP|REGION",
+	},
+	"TrafficRouteIPAddresses": {
+		"ip_version": "v4|v6",
+	},
+	"TrafficRouteIPRanges": {
+		"ip_version": "v4|v6",
 	},
 	"TrafficRouteTargetDevices": {
 		"type": "ALL_CLIENTS|CLIENT|NETWORK",
@@ -831,6 +856,9 @@ var DHCPOptionTypeValues = []string{"boolean", "hexarray", "integer", "ipaddress
 
 // DHCPOptionWidthValues are the values the controller accepts for DHCPOption.width.
 var DHCPOptionWidthValues = []int64{8, 16, 32}
+
+// DNSRecordRecordTypeValues are the values the controller accepts for DNSRecord.record_type.
+var DNSRecordRecordTypeValues = []string{"A", "AAAA", "CNAME", "MX", "NS", "SRV", "TXT"}
 
 // DeviceBandsteeringModeValues are the values the controller accepts for Device.bandsteering_mode.
 var DeviceBandsteeringModeValues = []string{"off", "equal", "prefer_5g"}
@@ -1435,6 +1463,33 @@ const (
 // FirewallGroupSourceValues are the values the controller accepts for FirewallGroup.source.
 var FirewallGroupSourceValues = []string{"static", "dynamic"}
 
+// FirewallPolicyActionValues are the values the controller accepts for FirewallPolicy.action.
+var FirewallPolicyActionValues = []string{"ALLOW", "BLOCK", "REJECT"}
+
+// FirewallPolicyConnectionStateTypeValues are the values the controller accepts for FirewallPolicy.connection_state_type.
+var FirewallPolicyConnectionStateTypeValues = []string{"ALL", "CUSTOM", "RESPOND_ONLY"}
+
+// FirewallPolicyConnectionStatesValues are the values the controller accepts for FirewallPolicy.connection_states.
+var FirewallPolicyConnectionStatesValues = []string{"ESTABLISHED", "INVALID", "NEW", "RELATED"}
+
+// FirewallPolicyICMPTypenameValues are the values the controller accepts for FirewallPolicy.icmp_typename.
+var FirewallPolicyICMPTypenameValues = []string{"ADDRESS_MASK_REPLY", "ADDRESS_MASK_REQUEST", "ANY", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FRAGMENTATION_NEEDED", "HOST_PRECEDENCE_VIOLATION", "HOST_PROHIBITED", "HOST_REDIRECT", "HOST_UNKNOWN", "HOST_UNREACHABLE", "IP_HEADER_BAD", "NETWORK_PROHIBITED", "NETWORK_REDIRECT", "NETWORK_UNKNOWN", "NETWORK_UNREACHABLE", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "PRECEDENCE_CUTOFF", "PROTOCOL_UNREACHABLE", "REDIRECT", "REQUIRED_OPTION_MISSING", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "SOURCE_QUENCH", "SOURCE_ROUTE_FAILED", "TIMESTAMP_REPLY", "TIMESTAMP_REQUEST", "TIME_EXCEEDED", "TOS_HOST_REDIRECT", "TOS_HOST_UNREACHABLE", "TOS_NETWORK_REDIRECT", "TOS_NETWORK_UNREACHABLE", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT"}
+
+// FirewallPolicyICMPV6TypenameValues are the values the controller accepts for FirewallPolicy.icmp_v6_typename.
+var FirewallPolicyICMPV6TypenameValues = []string{"ADDRESS_UNREACHABLE", "ANY", "BAD_HEADER", "BEYOND_SCOPE", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FAILED_POLICY", "NEIGHBOR_ADVERTISEMENT", "NEIGHBOR_SOLICITATION", "NO_ROUTE", "PACKET_TOO_BIG", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "REDIRECT", "REJECT_ROUTE", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "TIME_EXCEEDED", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT", "UNKNOWN_HEADER_TYPE", "UNKNOWN_OPTION"}
+
+// FirewallPolicyVersionValues are the values the controller accepts for FirewallPolicy.ip_version.
+var FirewallPolicyVersionValues = []string{"BOTH", "IPV4", "IPV6"}
+
+// FirewallPolicyMatchIPSecTypeValues are the values the controller accepts for FirewallPolicy.match_ip_sec_type.
+var FirewallPolicyMatchIPSecTypeValues = []string{"MATCH_IP_SEC", "MATCH_NON_IP_SEC"}
+
+// FirewallPolicyScheduleModeValues are the values the controller accepts for FirewallPolicySchedule.mode.
+var FirewallPolicyScheduleModeValues = []string{"ALWAYS", "CUSTOM", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY"}
+
+// FirewallPolicyScheduleRepeatOnDaysValues are the values the controller accepts for FirewallPolicySchedule.repeat_on_days.
+var FirewallPolicyScheduleRepeatOnDaysValues = []string{"fri", "mon", "sat", "sun", "thu", "tue", "wed"}
+
 // FirewallRuleActionValues are the values the controller accepts for FirewallRule.action.
 var FirewallRuleActionValues = []string{"drop", "reject", "accept"}
 
@@ -1606,8 +1661,8 @@ const (
 // NatVersionValues are the values the controller accepts for Nat.ip_version.
 var NatVersionValues = []string{"IPV4", "IPV6"}
 
-// NatSettingPreferenceValues are the values the controller accepts for Nat.setting_preference.
-var NatSettingPreferenceValues = []string{"auto", "manual"}
+// NatTypeValues are the values the controller accepts for Nat.type.
+var NatTypeValues = []string{"DNAT", "MASQUERADE", "SNAT"}
 
 // NatDestinationFilterAddressMatchingTypeValues are the values the controller accepts for NatDestinationFilter.address_matching_type.
 var NatDestinationFilterAddressMatchingTypeValues = []string{"INTERFACE_ADDRESS", "INTERFACE_MAIN", "SPECIFIC"}
@@ -2179,6 +2234,12 @@ const (
 // TrafficRouteMatchingTargetValues are the values the controller accepts for TrafficRoute.matching_target.
 var TrafficRouteMatchingTargetValues = []string{"DOMAIN", "INTERNET", "IP", "REGION"}
 
+// TrafficRouteIPAddressesVersionValues are the values the controller accepts for TrafficRouteIPAddresses.ip_version.
+var TrafficRouteIPAddressesVersionValues = []string{"v4", "v6"}
+
+// TrafficRouteIPRangesVersionValues are the values the controller accepts for TrafficRouteIPRanges.ip_version.
+var TrafficRouteIPRangesVersionValues = []string{"v4", "v6"}
+
 // TrafficRouteTargetDevicesTypeValues are the values the controller accepts for TrafficRouteTargetDevices.type.
 var TrafficRouteTargetDevicesTypeValues = []string{"ALL_CLIENTS", "CLIENT", "NETWORK"}
 
@@ -2503,6 +2564,9 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"type":  {Pattern: "^(boolean|hexarray|integer|ipaddress|macaddress|text)$", Values: []string{"boolean", "hexarray", "integer", "ipaddress", "macaddress", "text"}},
 		"width": {Pattern: "^(8|16|32)$", Int64Values: []int64{8, 16, 32}},
 	},
+	"DNSRecord": {
+		"record_type": {Pattern: "A|AAAA|CNAME|MX|NS|SRV|TXT", Values: []string{"A", "AAAA", "CNAME", "MX", "NS", "SRV", "TXT"}},
+	},
 	"Device": {
 		"bandsteering_mode":                           {Pattern: "off|equal|prefer_5g", Values: []string{"off", "equal", "prefer_5g"}},
 		"baresip_auth_user":                           {Pattern: "^\\+?[a-zA-Z0-9_.\\-!~*'()]*"},
@@ -2732,6 +2796,19 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"name":       {Pattern: ".{1,64}", MinLength: 1, MaxLength: 64, HasLength: true},
 		"source":     {Pattern: "static|dynamic", Values: []string{"static", "dynamic"}},
 	},
+	"FirewallPolicy": {
+		"action":                {Pattern: "ALLOW|BLOCK|REJECT", Values: []string{"ALLOW", "BLOCK", "REJECT"}},
+		"connection_state_type": {Pattern: "ALL|CUSTOM|RESPOND_ONLY", Values: []string{"ALL", "CUSTOM", "RESPOND_ONLY"}},
+		"connection_states":     {Pattern: "ESTABLISHED|INVALID|NEW|RELATED", Values: []string{"ESTABLISHED", "INVALID", "NEW", "RELATED"}},
+		"icmp_typename":         {Pattern: "ADDRESS_MASK_REPLY|ADDRESS_MASK_REQUEST|ANY|COMMUNICATION_PROHIBITED|DESTINATION_UNREACHABLE|ECHO_REPLY|ECHO_REQUEST|FRAGMENTATION_NEEDED|HOST_PRECEDENCE_VIOLATION|HOST_PROHIBITED|HOST_REDIRECT|HOST_UNKNOWN|HOST_UNREACHABLE|IP_HEADER_BAD|NETWORK_PROHIBITED|NETWORK_REDIRECT|NETWORK_UNKNOWN|NETWORK_UNREACHABLE|PARAMETER_PROBLEM|PORT_UNREACHABLE|PRECEDENCE_CUTOFF|PROTOCOL_UNREACHABLE|REDIRECT|REQUIRED_OPTION_MISSING|ROUTER_ADVERTISEMENT|ROUTER_SOLICITATION|SOURCE_QUENCH|SOURCE_ROUTE_FAILED|TIMESTAMP_REPLY|TIMESTAMP_REQUEST|TIME_EXCEEDED|TOS_HOST_REDIRECT|TOS_HOST_UNREACHABLE|TOS_NETWORK_REDIRECT|TOS_NETWORK_UNREACHABLE|TTL_ZERO_DURING_REASSEMBLY|TTL_ZERO_DURING_TRANSIT", Values: []string{"ADDRESS_MASK_REPLY", "ADDRESS_MASK_REQUEST", "ANY", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FRAGMENTATION_NEEDED", "HOST_PRECEDENCE_VIOLATION", "HOST_PROHIBITED", "HOST_REDIRECT", "HOST_UNKNOWN", "HOST_UNREACHABLE", "IP_HEADER_BAD", "NETWORK_PROHIBITED", "NETWORK_REDIRECT", "NETWORK_UNKNOWN", "NETWORK_UNREACHABLE", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "PRECEDENCE_CUTOFF", "PROTOCOL_UNREACHABLE", "REDIRECT", "REQUIRED_OPTION_MISSING", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "SOURCE_QUENCH", "SOURCE_ROUTE_FAILED", "TIMESTAMP_REPLY", "TIMESTAMP_REQUEST", "TIME_EXCEEDED", "TOS_HOST_REDIRECT", "TOS_HOST_UNREACHABLE", "TOS_NETWORK_REDIRECT", "TOS_NETWORK_UNREACHABLE", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT"}},
+		"icmp_v6_typename":      {Pattern: "ADDRESS_UNREACHABLE|ANY|BAD_HEADER|BEYOND_SCOPE|COMMUNICATION_PROHIBITED|DESTINATION_UNREACHABLE|ECHO_REPLY|ECHO_REQUEST|FAILED_POLICY|NEIGHBOR_ADVERTISEMENT|NEIGHBOR_SOLICITATION|NO_ROUTE|PACKET_TOO_BIG|PARAMETER_PROBLEM|PORT_UNREACHABLE|REDIRECT|REJECT_ROUTE|ROUTER_ADVERTISEMENT|ROUTER_SOLICITATION|TIME_EXCEEDED|TTL_ZERO_DURING_REASSEMBLY|TTL_ZERO_DURING_TRANSIT|UNKNOWN_HEADER_TYPE|UNKNOWN_OPTION", Values: []string{"ADDRESS_UNREACHABLE", "ANY", "BAD_HEADER", "BEYOND_SCOPE", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FAILED_POLICY", "NEIGHBOR_ADVERTISEMENT", "NEIGHBOR_SOLICITATION", "NO_ROUTE", "PACKET_TOO_BIG", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "REDIRECT", "REJECT_ROUTE", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "TIME_EXCEEDED", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT", "UNKNOWN_HEADER_TYPE", "UNKNOWN_OPTION"}},
+		"ip_version":            {Pattern: "BOTH|IPV4|IPV6", Values: []string{"BOTH", "IPV4", "IPV6"}},
+		"match_ip_sec_type":     {Pattern: "MATCH_IP_SEC|MATCH_NON_IP_SEC", Values: []string{"MATCH_IP_SEC", "MATCH_NON_IP_SEC"}},
+	},
+	"FirewallPolicySchedule": {
+		"mode":           {Pattern: "ALWAYS|CUSTOM|EVERY_DAY|EVERY_WEEK|ONE_TIME_ONLY", Values: []string{"ALWAYS", "CUSTOM", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY"}},
+		"repeat_on_days": {Pattern: "fri|mon|sat|sun|thu|tue|wed", Values: []string{"fri", "mon", "sat", "sun", "thu", "tue", "wed"}},
+	},
 	"FirewallRule": {
 		"action":                {Pattern: "drop|reject|accept", Values: []string{"drop", "reject", "accept"}},
 		"dst_firewallgroup_ids": {Pattern: "[\\d\\w-]+"},
@@ -2817,8 +2894,8 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"currency": {Pattern: "[A-Z]{3}"},
 	},
 	"Nat": {
-		"ip_version":         {Pattern: "IPV4|IPV6", Values: []string{"IPV4", "IPV6"}},
-		"setting_preference": {Pattern: "auto|manual", Values: []string{"auto", "manual"}},
+		"ip_version": {Pattern: "IPV4|IPV6", Values: []string{"IPV4", "IPV6"}},
+		"type":       {Pattern: "DNAT|MASQUERADE|SNAT", Values: []string{"DNAT", "MASQUERADE", "SNAT"}},
 	},
 	"NatDestinationFilter": {
 		"address_matching_type": {Pattern: "INTERFACE_ADDRESS|INTERFACE_MAIN|SPECIFIC", Values: []string{"INTERFACE_ADDRESS", "INTERFACE_MAIN", "SPECIFIC"}},
@@ -3009,6 +3086,9 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	"OSPFRouterAreas": {
 		"area_type": {Pattern: "normal|nssa|stub", Values: []string{"normal", "nssa", "stub"}},
 	},
+	"OSPFRouterInterfaces": {
+		"authentication_type": {Pattern: "off"},
+	},
 	"PortForward": {
 		"destination_ip":    {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^any$"},
 		"dst_port":          {Pattern: "(([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])|([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])-([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]))+(,([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])|,([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])-([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])){0,14}"},
@@ -3111,6 +3191,12 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	},
 	"TrafficRoute": {
 		"matching_target": {Pattern: "DOMAIN|INTERNET|IP|REGION", Values: []string{"DOMAIN", "INTERNET", "IP", "REGION"}},
+	},
+	"TrafficRouteIPAddresses": {
+		"ip_version": {Pattern: "v4|v6", Values: []string{"v4", "v6"}},
+	},
+	"TrafficRouteIPRanges": {
+		"ip_version": {Pattern: "v4|v6", Values: []string{"v4", "v6"}},
 	},
 	"TrafficRouteTargetDevices": {
 		"type": {Pattern: "ALL_CLIENTS|CLIENT|NETWORK", Values: []string{"ALL_CLIENTS", "CLIENT", "NETWORK"}},

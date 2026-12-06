@@ -21,22 +21,22 @@ type FirewallPolicy struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
-	Action                string                       `json:"action,omitempty"`
+	Action                string                       `json:"action,omitempty"` // ALLOW|BLOCK|REJECT
 	CloudTemplate         *FirewallPolicyCloudTemplate `json:"cloud_template,omitempty"`
-	ConnectionStateType   string                       `json:"connection_state_type,omitempty"`
-	ConnectionStates      []string                     `json:"connection_states"`
+	ConnectionStateType   string                       `json:"connection_state_type,omitempty"` // ALL|CUSTOM|RESPOND_ONLY
+	ConnectionStates      []string                     `json:"connection_states"`               // ESTABLISHED|INVALID|NEW|RELATED
 	CreateAllowRespond    bool                         `json:"create_allow_respond"`
 	Description           string                       `json:"description,omitempty"`
 	Destination           *FirewallPolicyDestination   `json:"destination,omitempty"`
 	Enabled               bool                         `json:"enabled"`
 	Hits                  *int64                       `json:"hits,omitempty"`
-	ICMPTypename          string                       `json:"icmp_typename,omitempty"`
-	ICMPV6Typename        string                       `json:"icmp_v6_typename,omitempty"`
+	ICMPTypename          string                       `json:"icmp_typename,omitempty"`    // ADDRESS_MASK_REPLY|ADDRESS_MASK_REQUEST|ANY|COMMUNICATION_PROHIBITED|DESTINATION_UNREACHABLE|ECHO_REPLY|ECHO_REQUEST|FRAGMENTATION_NEEDED|HOST_PRECEDENCE_VIOLATION|HOST_PROHIBITED|HOST_REDIRECT|HOST_UNKNOWN|HOST_UNREACHABLE|IP_HEADER_BAD|NETWORK_PROHIBITED|NETWORK_REDIRECT|NETWORK_UNKNOWN|NETWORK_UNREACHABLE|PARAMETER_PROBLEM|PORT_UNREACHABLE|PRECEDENCE_CUTOFF|PROTOCOL_UNREACHABLE|REDIRECT|REQUIRED_OPTION_MISSING|ROUTER_ADVERTISEMENT|ROUTER_SOLICITATION|SOURCE_QUENCH|SOURCE_ROUTE_FAILED|TIMESTAMP_REPLY|TIMESTAMP_REQUEST|TIME_EXCEEDED|TOS_HOST_REDIRECT|TOS_HOST_UNREACHABLE|TOS_NETWORK_REDIRECT|TOS_NETWORK_UNREACHABLE|TTL_ZERO_DURING_REASSEMBLY|TTL_ZERO_DURING_TRANSIT
+	ICMPV6Typename        string                       `json:"icmp_v6_typename,omitempty"` // ADDRESS_UNREACHABLE|ANY|BAD_HEADER|BEYOND_SCOPE|COMMUNICATION_PROHIBITED|DESTINATION_UNREACHABLE|ECHO_REPLY|ECHO_REQUEST|FAILED_POLICY|NEIGHBOR_ADVERTISEMENT|NEIGHBOR_SOLICITATION|NO_ROUTE|PACKET_TOO_BIG|PARAMETER_PROBLEM|PORT_UNREACHABLE|REDIRECT|REJECT_ROUTE|ROUTER_ADVERTISEMENT|ROUTER_SOLICITATION|TIME_EXCEEDED|TTL_ZERO_DURING_REASSEMBLY|TTL_ZERO_DURING_TRANSIT|UNKNOWN_HEADER_TYPE|UNKNOWN_OPTION
 	Index                 *int64                       `json:"index,omitempty"`
 	LastHit               *int64                       `json:"last_hit,omitempty"`
 	Logging               bool                         `json:"logging"`
 	MatchIPSec            bool                         `json:"match_ip_sec"`
-	MatchIPSecType        string                       `json:"match_ip_sec_type,omitempty"`
+	MatchIPSecType        string                       `json:"match_ip_sec_type,omitempty"` // MATCH_IP_SEC|MATCH_NON_IP_SEC
 	MatchOppositeProtocol bool                         `json:"match_opposite_protocol"`
 	Name                  string                       `json:"name,omitempty"`
 	OriginID              string                       `json:"origin_id,omitempty"`
@@ -49,7 +49,7 @@ type FirewallPolicy struct {
 	ReportFlowSupported *bool                   `json:"report_flow_supported,omitempty"`
 	Schedule            *FirewallPolicySchedule `json:"schedule,omitempty"`
 	Source              *FirewallPolicySource   `json:"source,omitempty"`
-	Version             string                  `json:"ip_version,omitempty"`
+	Version             string                  `json:"ip_version,omitempty"` // BOTH|IPV4|IPV6
 }
 
 // MarshalJSON fixes up the write shape of this type.
@@ -208,8 +208,8 @@ type FirewallPolicySchedule struct {
 	Date           string   `json:"date,omitempty"`
 	DateEnd        string   `json:"date_end,omitempty"`
 	DateStart      string   `json:"date_start,omitempty"`
-	Mode           string   `json:"mode,omitempty"`
-	RepeatOnDays   []string `json:"repeat_on_days,omitempty"`
+	Mode           string   `json:"mode,omitempty"`           // ALWAYS|CUSTOM|EVERY_DAY|EVERY_WEEK|ONE_TIME_ONLY
+	RepeatOnDays   []string `json:"repeat_on_days,omitempty"` // fri|mon|sat|sun|thu|tue|wed
 	TimeAllDay     *bool    `json:"time_all_day,omitempty"`
 	TimeRangeEnd   string   `json:"time_range_end,omitempty"`
 	TimeRangeStart string   `json:"time_range_start,omitempty"`

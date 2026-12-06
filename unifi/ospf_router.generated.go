@@ -75,7 +75,7 @@ func (dst *OSPFRouterAreas) UnmarshalJSON(b []byte) error {
 }
 
 type OSPFRouterInterfaces struct {
-	AuthenticationType         string                            `json:"authentication_type,omitempty"`
+	AuthenticationType         string                            `json:"authentication_type,omitempty"` // off
 	Cost                       *int64                            `json:"cost,omitempty"`
 	DeadInterval               *int64                            `json:"dead_interval,omitempty"`
 	HelloInterval              *int64                            `json:"hello_interval,omitempty"`

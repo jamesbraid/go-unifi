@@ -34,9 +34,9 @@ type Nat struct {
 	PppoeUseBaseInterface bool                  `json:"pppoe_use_base_interface"`
 	Protocol              string                `json:"protocol"`
 	RuleIndex             *int64                `json:"rule_index,omitempty"`
-	SettingPreference     string                `json:"setting_preference,omitempty"` // auto|manual
+	SettingPreference     string                `json:"setting_preference,omitempty"`
 	SourceFilter          *NatSourceFilter      `json:"source_filter,omitempty"`
-	Type                  string                `json:"type,omitempty"`
+	Type                  string                `json:"type,omitempty"`       // DNAT|MASQUERADE|SNAT
 	Version               string                `json:"ip_version,omitempty"` // IPV4|IPV6
 }
 

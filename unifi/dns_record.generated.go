@@ -26,7 +26,7 @@ type DNSRecord struct {
 	Key           string                  `json:"key"`
 	Port          *int64                  `json:"port,omitempty"`
 	Priority      *int64                  `json:"priority,omitempty"`
-	RecordType    string                  `json:"record_type"`
+	RecordType    string                  `json:"record_type"` // A|AAAA|CNAME|MX|NS|SRV|TXT
 	Ttl           *int64                  `json:"ttl,omitempty"`
 	Value         string                  `json:"value"`
 	Weight        *int64                  `json:"weight,omitempty"`

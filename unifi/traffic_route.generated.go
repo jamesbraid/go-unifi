@@ -114,7 +114,7 @@ type TrafficRouteIPAddresses struct {
 	Address    string                   `json:"ip_or_subnet,omitempty"`
 	PortRanges []TrafficRoutePortRanges `json:"port_ranges,omitempty"`
 	Ports      []int64                  `json:"ports,omitempty"`
-	Version    string                   `json:"ip_version,omitempty"`
+	Version    string                   `json:"ip_version,omitempty"` // v4|v6
 }
 
 func (dst *TrafficRouteIPAddresses) UnmarshalJSON(b []byte) error {
@@ -144,7 +144,7 @@ func (dst *TrafficRouteIPAddresses) UnmarshalJSON(b []byte) error {
 type TrafficRouteIPRanges struct {
 	Start   string `json:"ip_start,omitempty"`
 	Stop    string `json:"ip_stop,omitempty"`
-	Version string `json:"ip_version,omitempty"`
+	Version string `json:"ip_version,omitempty"` // v4|v6
 }
 
 func (dst *TrafficRouteIPRanges) UnmarshalJSON(b []byte) error {
