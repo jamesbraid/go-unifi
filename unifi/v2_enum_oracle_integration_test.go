@@ -17,6 +17,12 @@ import (
 // deserialize, the controller answers with the enum class and every constant
 // in it.
 //
+// It checks the set of constants, not their spelling: the controller lists
+// them the way the wire spells them, which the classes do not always show
+// (Nat setting_preference declares AUTO and MANUAL and lists auto and
+// manual). Which spellings a create takes is measured by the enum spelling
+// probes; see checkEnumNames.
+//
 // When these fields were written by hand, this oracle caught record_type
 // promising PTR and SOA the controller has never accepted, and
 // matching_target missing the REGION the controller grew. They are read from
@@ -87,14 +93,7 @@ func TestIntegrationV2EnumsMatchTheController(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			want := controllerEnum(t, tc.path, tc.payload)
-			got := slices.Clone(classEnumConstants(t, tc.document, tc.wire))
-			slices.Sort(got)
-			if !slices.Equal(got, want) {
-				t.Errorf("the classes give %s the constants %v; the controller accepts %v.\n\n"+
-					"The definition reader (cmd/fields/v2classes.go) picked the wrong enum "+
-					"class for this field.", tc.name, got, want)
-			}
+			checkEnumNames(t, tc.name, tc.document, tc.wire, controllerEnum(t, tc.path, tc.payload))
 		})
 	}
 

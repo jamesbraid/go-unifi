@@ -5,6 +5,7 @@ package unifi
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -76,6 +77,79 @@ func classEnumConstants(t *testing.T, document, path string) []string {
 	return constants
 }
 
+// matchEnumNames pairs the constant names a controller's deserializer lists
+// with a class's constants. The controller lists each constant the way the
+// wire spells it, which is the constant name, its @JsonValue string, or a
+// serializer's form the class does not show (Nat setting_preference declares
+// AUTO and MANUAL and lists auto and manual). So a listed name matches a
+// constant whose name or @JsonValue string it equals, or failing that, one
+// it equals ignoring case. spelled maps a matched constant to the listed
+// name when the two differ; classLacks and controllerLacks are what is left
+// on each side, sorted.
+func matchEnumNames(constants []string, jsonValues map[string]string, listed []string) (spelled map[string]string, classLacks, controllerLacks []string) {
+	spelled = map[string]string{}
+	matched := map[string]bool{}
+	owner := func(name string, same func(a, b string) bool) string {
+		for _, c := range constants {
+			if matched[c] {
+				continue
+			}
+			if same(name, c) || (jsonValues[c] != "" && same(name, jsonValues[c])) {
+				return c
+			}
+		}
+		return ""
+	}
+	exact := func(a, b string) bool { return a == b }
+	var unmatched []string
+	for _, name := range listed {
+		if c := owner(name, exact); c != "" {
+			matched[c] = true
+			if name != c {
+				spelled[c] = name
+			}
+			continue
+		}
+		unmatched = append(unmatched, name)
+	}
+	for _, name := range unmatched {
+		if c := owner(name, strings.EqualFold); c != "" {
+			matched[c] = true
+			spelled[c] = name
+			continue
+		}
+		classLacks = append(classLacks, name)
+	}
+	for _, c := range constants {
+		if !matched[c] {
+			controllerLacks = append(controllerLacks, c)
+		}
+	}
+	slices.Sort(classLacks)
+	slices.Sort(controllerLacks)
+	return spelled, classLacks, controllerLacks
+}
+
+// checkEnumNames fails when the constants the controller lists for a field
+// and the class's constants for it are not the same set, matched the way
+// matchEnumNames matches them. How each constant is spelled is not checked
+// here: the enum spelling probes measure which spellings a create stores.
+// A spelling that differs from the constant name is logged.
+func checkEnumNames(t *testing.T, name, document, path string, listed []string) {
+	t.Helper()
+	constants, jsonValues := classEnumCandidates(t, document, path)
+	spelled, classLacks, controllerLacks := matchEnumNames(constants, jsonValues, listed)
+	for _, c := range slices.Sorted(maps.Keys(spelled)) {
+		t.Logf("%s: the controller lists constant %s as %s", name, c, spelled[c])
+	}
+	if len(classLacks) > 0 || len(controllerLacks) > 0 {
+		t.Errorf("the classes give %s the constants %v; the controller lists %v. "+
+			"The controller lists %v that the classes lack, and the classes have %v that it does not list.\n\n"+
+			"The definition reader (cmd/fields/v2classes.go) picked the wrong enum "+
+			"class for this field.", name, constants, listed, classLacks, controllerLacks)
+	}
+}
+
 // TestIntegrationFirewallPolicyEnumsMatchTheController checks the enum
 // constants the controller's classes give the firewall policy against the
 // controller itself.
@@ -131,14 +205,7 @@ func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 
 	for _, field := range []string{"connection_state_type", "ip_version"} {
 		t.Run(field, func(t *testing.T) {
-			want := controllerEnum(field)
-			got := slices.Clone(classEnumConstants(t, "FirewallPolicy", field))
-			slices.Sort(got)
-			if !slices.Equal(got, want) {
-				t.Errorf("the classes give %s the constants %v; the controller accepts %v.\n\n"+
-					"The definition reader (cmd/fields/v2classes.go) picked the wrong enum "+
-					"class for this field.", field, got, want)
-			}
+			checkEnumNames(t, field, "FirewallPolicy", field, controllerEnum(field))
 		})
 	}
 
@@ -181,13 +248,7 @@ func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 			}
 			want := strings.Split(match[1], ", ")
 			slices.Sort(want)
-			got := slices.Clone(classEnumConstants(t, "FirewallPolicy", tc.name))
-			slices.Sort(got)
-			if !slices.Equal(got, want) {
-				t.Errorf("the classes give %s the constants %v; the controller accepts %v.\n\n"+
-					"The definition reader (cmd/fields/v2classes.go) picked the wrong enum "+
-					"class for this field.", tc.name, got, want)
-			}
+			checkEnumNames(t, tc.name, "FirewallPolicy", tc.name, want)
 		})
 	}
 

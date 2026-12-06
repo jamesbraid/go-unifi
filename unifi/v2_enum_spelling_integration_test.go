@@ -443,16 +443,14 @@ func (r *v2EnumRun) oracle(f v2EnumField) []string {
 func (r *v2EnumRun) measure(f v2EnumField) {
 	t := r.t
 	constants, jsonValues, _ := v2EnumCandidates(t, r.running, f.document, f.candidate)
-	known := map[string]bool{}
-	for _, c := range constants {
-		known[c] = true
-	}
-	for _, c := range r.oracle(f) {
-		if !known[c] {
-			t.Logf("%s: the controller names constant %s, which the class side file read lacks", f.wire, c)
-			constants = append(constants, c)
-			known[c] = true
-		}
+	// The controller lists constants as the wire spells them, so a listed
+	// name is the class's constant when it matches the name or the
+	// @JsonValue string, ignoring case if need be; only one that matches no
+	// constant is new. Its listed name is the one spelling it has.
+	_, classLacks, _ := matchEnumNames(constants, jsonValues, r.oracle(f))
+	for _, c := range classLacks {
+		t.Logf("%s: the controller names constant %s, which the class side file read lacks", f.wire, c)
+		constants = append(constants, c)
 	}
 	if len(constants) == 0 {
 		r.facts[f.wire] = "no candidate constants"
