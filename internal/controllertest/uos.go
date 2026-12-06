@@ -142,7 +142,7 @@ const (
 	// a pin bump changes them.
 	uosSimStartPeriod   = 10 * time.Minute
 	uosSimProbeInterval = 10 * time.Second
-	uosSimProbeTimeout  = 8 * time.Second
+	uosSimProbeTimeout  = 20 * time.Second
 	uosSimProbeRetries  = 6
 	uosSimHealthWindow  = uosSimStartPeriod + uosSimProbeRetries*(uosSimProbeInterval+uosSimProbeTimeout)
 
