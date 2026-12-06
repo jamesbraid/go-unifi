@@ -5,6 +5,7 @@ package unifi
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -515,9 +516,11 @@ func TestIntegrationV2ClassTypesDnsRecord(t *testing.T) {
 
 // TestIntegrationV2ClassTypesOSPFRouter measures the four OSPF interface
 // timers and weights the classes retyped from string to integer: cost,
-// dead_interval, hello_interval and priority. Each is sent alone on one
-// interface, as a JSON number and as a JSON string, and the router is read
-// back from the list (there is no by-id read) for the JSON type it stored.
+// dead_interval, hello_interval and priority. Each is sent as a JSON number
+// and as a JSON string beside the other three as numbers, and the router is
+// read back from the list (there is no by-id read) for the JSON type it
+// stored. The four cannot be sent one at a time: each has a minimum of 1,
+// and 10.6.109 and 11.0.104 read an omitted one as 0 and refuse the router.
 // Two controls frame them: the interface with none of the four, and with all
 // four as numbers.
 //
@@ -609,10 +612,9 @@ func TestIntegrationV2ClassTypesOSPFRouter(t *testing.T) {
 	}
 	got["interface with all four as numbers"] = measure(all)
 	for _, f := range timers {
-		asNumber := iface()
-		asNumber[f] = numbers[f]
+		asNumber := maps.Clone(all)
 		got[fmt.Sprintf("%s as number %d", f, numbers[f])] = measure(asNumber)
-		asString := iface()
+		asString := maps.Clone(all)
 		asString[f] = fmt.Sprint(numbers[f])
 		got[fmt.Sprintf("%s as string \"%d\"", f, numbers[f])] = measure(asString)
 	}

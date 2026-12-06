@@ -896,7 +896,11 @@ func seedAddressGroup(ctx context.Context, t *testing.T, s *controllertest.Sessi
 }
 
 // TestIntegrationV2EnumDNSRecord measures the record_type spellings, each
-// with a value its type can hold.
+// with a value its type can hold. The type bodies follow what 10.6.109 and
+// 11.0.104 refuse with api.err.StaticDnsRecordInvalidParameters: MX and TXT
+// take no ttl, an NS target must be an IP address, and an SRV key's first
+// two labels must name a service and a protocol, each starting with an
+// underscore.
 func TestIntegrationV2EnumDNSRecord(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 15*time.Minute)
 	_, _, running := behaviorGate(ctx, t, s, c.Site)
@@ -911,10 +915,13 @@ func TestIntegrationV2EnumDNSRecord(t *testing.T) {
 	values := map[string]map[string]any{
 		"AAAA":  {"value": "2001:db8::10"},
 		"CNAME": {"value": "target.example.com"},
-		"MX":    {"value": "mail.example.com", "priority": 10},
-		"NS":    {"value": "ns1.example.com"},
-		"SRV":   {"value": "srv.example.com", "port": 5060, "priority": 10, "weight": 20},
-		"TXT":   {"value": "probe"},
+		"MX":    {"value": "mail.example.com", "priority": 10, "ttl": nil},
+		"NS":    {"value": "192.0.2.53"},
+		"SRV": {
+			"key": "_sip._tcp.srv.enum-spelling.example.com", "value": "srv.example.com",
+			"port": 5060, "priority": 10, "weight": 20,
+		},
+		"TXT": {"value": "probe", "ttl": nil},
 	}
 	fields := []v2EnumField{{
 		document: "DnsRecord", candidate: "record_type", wire: "record_type",
@@ -1058,8 +1065,11 @@ func TestIntegrationV2EnumOSPFRouter(t *testing.T) {
 			document: "OSPFRouter", candidate: "interfaces.authentication_type", wire: "interfaces[].authentication_type",
 			needs: func(string) map[string]any {
 				return map[string]any{
+					// Each of the four numbers has a minimum of 1, and an
+					// omitted one is read as 0 and refused.
 					"interfaces[].network_id": lanID, "interfaces[].passive_interface": false,
 					"interfaces[].cost": 10, "interfaces[].hello_interval": 10, "interfaces[].dead_interval": 40,
+					"interfaces[].priority": 1,
 				}
 			},
 		},
