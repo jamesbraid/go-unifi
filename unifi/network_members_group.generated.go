@@ -13,7 +13,7 @@ type NetworkMembersGroup struct {
 	ID      string   `json:"id,omitempty"`
 	Members []string `json:"members"` // .{1,100}
 	Name    string   `json:"name"`    // .{1,100}
-	Type    string   `json:"type"`
+	Type    string   `json:"type"`    // CLIENTS|USERS
 }
 
 // MarshalJSON fixes up the write shape of this type.

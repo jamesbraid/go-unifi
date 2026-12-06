@@ -44,6 +44,14 @@ var FieldValidationPatterns = map[string]map[string]string{
 	"ClientInfoAssets": {
 		"url": ".{0,512}",
 	},
+	"ContentFiltering": {
+		"categories":  "ADULT|ADVERTISEMENT|ALCOHOL|ANONYMIZERS|APIS|ART|ARTIFICIAL_INTELLIGENCE|ARTS_AND_CRAFTS|ASTROLOGY|AUCTIONS_AND_MARKETPLACES|AUDIO_STREAMING|BLOGS|BODY_ART|BOTNETS|BUSINESS|CARTOONS_AND_ANIME|CHAT|CHILD_ABUSE|CIPA|CLOTHING|COMIC_BOOKS|COUNTERFEIT_BRANDS|COUPONS|CRYPTOCURRENCY|CRYPTOMINING|DATING_AND_RELATIONSHIPS|DECEPTIVE_ADS|DGA_DOMAINS|DIGITAL_POSTCARDS|DIGITAL_SAFETY|DNS_TUNNELING|DRUGS|ECOMMERCE|ECONOMY_AND_FINANCE|EDUCATION|EDUCATIONAL_INSTITUTIONS|EMPTY_DOMAINS|ENTERTAINMENT|FAMILY|FASHION|FILE_SHARING|FINE_ARTS|FOOD_AND_DRINK|FORUMS|GAMBLING|GAMING|GOVERNMENT|HACKING|HATE_SPEECH_AND_EXTREMISM|HEALTH_AND_FITNESS|HOBBIES_AND_INTERESTS|HOME_AND_GARDEN|HOME_VIDEO|HUMOR|INCLUSION|INSTANT_MESSENGERS|INTERNET_CALLING_AND_VOIP|IT_SERVICES|JOB_SEARCH_AND_CAREERS|LIFESTYLE|LINGERIE_AND_BIKINI|LOGIN_SCREENS|MAGAZINES|MALWARE|MEDIA_AND_FILE_HOSTING|MESSAGING|MISCELLANEOUS|MOVIES|MUSIC|NEWLY_DISCOVERED_DOMAINS|NEWLY_REGISTERED_DOMAINS|NEWS_AND_MEDIA|NUDITY|PARANORMAL|PARENTING|PARKED_DOMAINS|PEER_TO_PEER|PETS|PHISHING|PHOTOGRAPHY|PHOTO_SHARING|POLITICS|PORNOGRAPHY|PORTALS|PRIVATE_IP_ADDRESSES|PROFANITY|PROFESSIONAL_NETWORKING|QUESTIONABLE_ACTIVITIES|RADIO|REAL_ESTATE|REDIRECTORS|RELIGION|SAFE_FOR_KIDS|SCIENCE|SEARCH_ENGINES|SEXUALITY|SEX_EDUCATION|SHOPPING|SOCIAL_NETWORKS|SPACE_AND_ASTRONOMY|SPAM|SPORTS|SPYWARE|SWIMSUITS|TECHNOLOGY|TELEVISION|TOBACCO|TRANSLATORS|TRAVEL|UNREACHABLE_DOMAINS|UNRELIABLE_INFORMATION|VEHICLES|VIDEO_STREAMING|VIOLENCE|WEAPONS|WEATHER|WEBMAIL",
+		"safe_search": "BING|GOOGLE|YOUTUBE",
+	},
+	"ContentFilteringSchedule": {
+		"mode":           "ALWAYS|CUSTOM|EVERY_DAY|EVERY_WEEK|ONE_TIME_ONLY",
+		"repeat_on_days": "fri|mon|sat|sun|thu|tue|wed",
+	},
 	"DHCPOption": {
 		"code":  "^(?!(?:15|42|43|44|51|66|67|252)$)([7-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-4])$",
 		"name":  "^[A-Za-z0-9-_]{1,25}$",
@@ -363,6 +371,17 @@ var FieldValidationPatterns = map[string]map[string]string{
 	"HotspotPackage": {
 		"currency": "[A-Z]{3}",
 	},
+	"Nat": {
+		"ip_version":         "IPV4|IPV6",
+		"setting_preference": "auto|manual",
+	},
+	"NatDestinationFilter": {
+		"address_matching_type": "INTERFACE_ADDRESS|INTERFACE_MAIN|SPECIFIC",
+		"filter_type":           "ADDRESS_AND_PORT|FIREWALL_GROUPS|IID_AND_PORT|NETWORK_CONF|NONE",
+	},
+	"NatSourceFilter": {
+		"filter_type": "ADDRESS_AND_PORT|FIREWALL_GROUPS|IID_AND_PORT|NETWORK_CONF|NONE",
+	},
 	"Network": {
 		"dhcp_relay_servers":                  "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
 		"dhcpd_boot_filename":                 ".{1,256}",
@@ -519,6 +538,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 	"NetworkMembersGroup": {
 		"members": ".{1,100}",
 		"name":    ".{1,100}",
+		"type":    "CLIENTS|USERS",
 	},
 	"NetworkNATOutboundIPAddresses": {
 		"ip_address":        "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
@@ -535,6 +555,14 @@ var FieldValidationPatterns = map[string]map[string]string{
 	"NetworkWANProviderCapabilities": {
 		"download_kilobits_per_second": "^[1-9][0-9]*$",
 		"upload_kilobits_per_second":   "^[1-9][0-9]*$",
+	},
+	"OSPFRouter": {
+		"redistribute_bgp_routes_metric_type":       "e1|e2",
+		"redistribute_connected_routes_metric_type": "e1|e2",
+		"redistribute_static_routes_metric_type":    "e1|e2",
+	},
+	"OSPFRouterAreas": {
+		"area_type": "normal|nssa|stub",
 	},
 	"PortForward": {
 		"destination_ip":    "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^any$",
@@ -635,6 +663,12 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"x": "(^([-]?[\\d]+)$)|(^([-]?[\\d]+[.]?[\\d]+)$)",
 		"y": "(^([-]?[\\d]+)$)|(^([-]?[\\d]+[.]?[\\d]+)$)",
 		"z": "(^([-]?[\\d]+)$)|(^([-]?[\\d]+[.]?[\\d]+)$)",
+	},
+	"TrafficRoute": {
+		"matching_target": "DOMAIN|INTERNET|IP|REGION",
+	},
+	"TrafficRouteTargetDevices": {
+		"type": "ALL_CLIENTS|CLIENT|NETWORK",
 	},
 	"WLAN": {
 		"ap_group_mode":              "all|groups|devices",
@@ -779,6 +813,18 @@ const (
 	ClientInfoAssetsUrlMinLength int64 = 0
 	ClientInfoAssetsUrlMaxLength int64 = 512
 )
+
+// ContentFilteringCategoriesValues are the values the controller accepts for ContentFiltering.categories.
+var ContentFilteringCategoriesValues = []string{"ADULT", "ADVERTISEMENT", "ALCOHOL", "ANONYMIZERS", "APIS", "ART", "ARTIFICIAL_INTELLIGENCE", "ARTS_AND_CRAFTS", "ASTROLOGY", "AUCTIONS_AND_MARKETPLACES", "AUDIO_STREAMING", "BLOGS", "BODY_ART", "BOTNETS", "BUSINESS", "CARTOONS_AND_ANIME", "CHAT", "CHILD_ABUSE", "CIPA", "CLOTHING", "COMIC_BOOKS", "COUNTERFEIT_BRANDS", "COUPONS", "CRYPTOCURRENCY", "CRYPTOMINING", "DATING_AND_RELATIONSHIPS", "DECEPTIVE_ADS", "DGA_DOMAINS", "DIGITAL_POSTCARDS", "DIGITAL_SAFETY", "DNS_TUNNELING", "DRUGS", "ECOMMERCE", "ECONOMY_AND_FINANCE", "EDUCATION", "EDUCATIONAL_INSTITUTIONS", "EMPTY_DOMAINS", "ENTERTAINMENT", "FAMILY", "FASHION", "FILE_SHARING", "FINE_ARTS", "FOOD_AND_DRINK", "FORUMS", "GAMBLING", "GAMING", "GOVERNMENT", "HACKING", "HATE_SPEECH_AND_EXTREMISM", "HEALTH_AND_FITNESS", "HOBBIES_AND_INTERESTS", "HOME_AND_GARDEN", "HOME_VIDEO", "HUMOR", "INCLUSION", "INSTANT_MESSENGERS", "INTERNET_CALLING_AND_VOIP", "IT_SERVICES", "JOB_SEARCH_AND_CAREERS", "LIFESTYLE", "LINGERIE_AND_BIKINI", "LOGIN_SCREENS", "MAGAZINES", "MALWARE", "MEDIA_AND_FILE_HOSTING", "MESSAGING", "MISCELLANEOUS", "MOVIES", "MUSIC", "NEWLY_DISCOVERED_DOMAINS", "NEWLY_REGISTERED_DOMAINS", "NEWS_AND_MEDIA", "NUDITY", "PARANORMAL", "PARENTING", "PARKED_DOMAINS", "PEER_TO_PEER", "PETS", "PHISHING", "PHOTOGRAPHY", "PHOTO_SHARING", "POLITICS", "PORNOGRAPHY", "PORTALS", "PRIVATE_IP_ADDRESSES", "PROFANITY", "PROFESSIONAL_NETWORKING", "QUESTIONABLE_ACTIVITIES", "RADIO", "REAL_ESTATE", "REDIRECTORS", "RELIGION", "SAFE_FOR_KIDS", "SCIENCE", "SEARCH_ENGINES", "SEXUALITY", "SEX_EDUCATION", "SHOPPING", "SOCIAL_NETWORKS", "SPACE_AND_ASTRONOMY", "SPAM", "SPORTS", "SPYWARE", "SWIMSUITS", "TECHNOLOGY", "TELEVISION", "TOBACCO", "TRANSLATORS", "TRAVEL", "UNREACHABLE_DOMAINS", "UNRELIABLE_INFORMATION", "VEHICLES", "VIDEO_STREAMING", "VIOLENCE", "WEAPONS", "WEATHER", "WEBMAIL"}
+
+// ContentFilteringSafeSearchValues are the values the controller accepts for ContentFiltering.safe_search.
+var ContentFilteringSafeSearchValues = []string{"BING", "GOOGLE", "YOUTUBE"}
+
+// ContentFilteringScheduleModeValues are the values the controller accepts for ContentFilteringSchedule.mode.
+var ContentFilteringScheduleModeValues = []string{"ALWAYS", "CUSTOM", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY"}
+
+// ContentFilteringScheduleRepeatOnDaysValues are the values the controller accepts for ContentFilteringSchedule.repeat_on_days.
+var ContentFilteringScheduleRepeatOnDaysValues = []string{"fri", "mon", "sat", "sun", "thu", "tue", "wed"}
 
 // DHCPOptionTypeValues are the values the controller accepts for DHCPOption.type.
 var DHCPOptionTypeValues = []string{"boolean", "hexarray", "integer", "ipaddress", "macaddress", "text"}
@@ -1557,6 +1603,21 @@ const (
 	HotspotOpPasswordMaxLength int64 = 256
 )
 
+// NatVersionValues are the values the controller accepts for Nat.ip_version.
+var NatVersionValues = []string{"IPV4", "IPV6"}
+
+// NatSettingPreferenceValues are the values the controller accepts for Nat.setting_preference.
+var NatSettingPreferenceValues = []string{"auto", "manual"}
+
+// NatDestinationFilterAddressMatchingTypeValues are the values the controller accepts for NatDestinationFilter.address_matching_type.
+var NatDestinationFilterAddressMatchingTypeValues = []string{"INTERFACE_ADDRESS", "INTERFACE_MAIN", "SPECIFIC"}
+
+// NatDestinationFilterFilterTypeValues are the values the controller accepts for NatDestinationFilter.filter_type.
+var NatDestinationFilterFilterTypeValues = []string{"ADDRESS_AND_PORT", "FIREWALL_GROUPS", "IID_AND_PORT", "NETWORK_CONF", "NONE"}
+
+// NatSourceFilterFilterTypeValues are the values the controller accepts for NatSourceFilter.filter_type.
+var NatSourceFilterFilterTypeValues = []string{"ADDRESS_AND_PORT", "FIREWALL_GROUPS", "IID_AND_PORT", "NETWORK_CONF", "NONE"}
+
 // NetworkDHCPDBootFilenameMinLength and NetworkDHCPDBootFilenameMaxLength are the character-count bounds the controller accepts for Network.dhcpd_boot_filename.
 const (
 	NetworkDHCPDBootFilenameMinLength int64 = 1
@@ -1896,6 +1957,9 @@ const (
 	NetworkMembersGroupNameMaxLength int64 = 100
 )
 
+// NetworkMembersGroupTypeValues are the values the controller accepts for NetworkMembersGroup.type.
+var NetworkMembersGroupTypeValues = []string{"CLIENTS", "USERS"}
+
 // NetworkNATOutboundIPAddressesModeValues are the values the controller accepts for NetworkNATOutboundIPAddresses.mode.
 var NetworkNATOutboundIPAddressesModeValues = []string{"all", "ip_address", "ip_address_pool"}
 
@@ -1904,6 +1968,18 @@ const (
 	NetworkWANDHCPOptionsOptionNumberMin int64 = 1
 	NetworkWANDHCPOptionsOptionNumberMax int64 = 254
 )
+
+// OSPFRouterRedistributeBgpRoutesMetricTypeValues are the values the controller accepts for OSPFRouter.redistribute_bgp_routes_metric_type.
+var OSPFRouterRedistributeBgpRoutesMetricTypeValues = []string{"e1", "e2"}
+
+// OSPFRouterRedistributeConnectedRoutesMetricTypeValues are the values the controller accepts for OSPFRouter.redistribute_connected_routes_metric_type.
+var OSPFRouterRedistributeConnectedRoutesMetricTypeValues = []string{"e1", "e2"}
+
+// OSPFRouterRedistributeStaticRoutesMetricTypeValues are the values the controller accepts for OSPFRouter.redistribute_static_routes_metric_type.
+var OSPFRouterRedistributeStaticRoutesMetricTypeValues = []string{"e1", "e2"}
+
+// OSPFRouterAreasAreaTypeValues are the values the controller accepts for OSPFRouterAreas.area_type.
+var OSPFRouterAreasAreaTypeValues = []string{"normal", "nssa", "stub"}
 
 // PortForwardNameMinLength and PortForwardNameMaxLength are the character-count bounds the controller accepts for PortForward.name.
 const (
@@ -2099,6 +2175,12 @@ const (
 	SpatialRecordNameMinLength int64 = 1
 	SpatialRecordNameMaxLength int64 = 128
 )
+
+// TrafficRouteMatchingTargetValues are the values the controller accepts for TrafficRoute.matching_target.
+var TrafficRouteMatchingTargetValues = []string{"DOMAIN", "INTERNET", "IP", "REGION"}
+
+// TrafficRouteTargetDevicesTypeValues are the values the controller accepts for TrafficRouteTargetDevices.type.
+var TrafficRouteTargetDevicesTypeValues = []string{"ALL_CLIENTS", "CLIENT", "NETWORK"}
 
 // WLANApGroupModeValues are the values the controller accepts for WLAN.ap_group_mode.
 var WLANApGroupModeValues = []string{"all", "groups", "devices"}
@@ -2406,6 +2488,14 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	},
 	"ClientInfoAssets": {
 		"url": {Pattern: ".{0,512}", MinLength: 0, MaxLength: 512, HasLength: true},
+	},
+	"ContentFiltering": {
+		"categories":  {Pattern: "ADULT|ADVERTISEMENT|ALCOHOL|ANONYMIZERS|APIS|ART|ARTIFICIAL_INTELLIGENCE|ARTS_AND_CRAFTS|ASTROLOGY|AUCTIONS_AND_MARKETPLACES|AUDIO_STREAMING|BLOGS|BODY_ART|BOTNETS|BUSINESS|CARTOONS_AND_ANIME|CHAT|CHILD_ABUSE|CIPA|CLOTHING|COMIC_BOOKS|COUNTERFEIT_BRANDS|COUPONS|CRYPTOCURRENCY|CRYPTOMINING|DATING_AND_RELATIONSHIPS|DECEPTIVE_ADS|DGA_DOMAINS|DIGITAL_POSTCARDS|DIGITAL_SAFETY|DNS_TUNNELING|DRUGS|ECOMMERCE|ECONOMY_AND_FINANCE|EDUCATION|EDUCATIONAL_INSTITUTIONS|EMPTY_DOMAINS|ENTERTAINMENT|FAMILY|FASHION|FILE_SHARING|FINE_ARTS|FOOD_AND_DRINK|FORUMS|GAMBLING|GAMING|GOVERNMENT|HACKING|HATE_SPEECH_AND_EXTREMISM|HEALTH_AND_FITNESS|HOBBIES_AND_INTERESTS|HOME_AND_GARDEN|HOME_VIDEO|HUMOR|INCLUSION|INSTANT_MESSENGERS|INTERNET_CALLING_AND_VOIP|IT_SERVICES|JOB_SEARCH_AND_CAREERS|LIFESTYLE|LINGERIE_AND_BIKINI|LOGIN_SCREENS|MAGAZINES|MALWARE|MEDIA_AND_FILE_HOSTING|MESSAGING|MISCELLANEOUS|MOVIES|MUSIC|NEWLY_DISCOVERED_DOMAINS|NEWLY_REGISTERED_DOMAINS|NEWS_AND_MEDIA|NUDITY|PARANORMAL|PARENTING|PARKED_DOMAINS|PEER_TO_PEER|PETS|PHISHING|PHOTOGRAPHY|PHOTO_SHARING|POLITICS|PORNOGRAPHY|PORTALS|PRIVATE_IP_ADDRESSES|PROFANITY|PROFESSIONAL_NETWORKING|QUESTIONABLE_ACTIVITIES|RADIO|REAL_ESTATE|REDIRECTORS|RELIGION|SAFE_FOR_KIDS|SCIENCE|SEARCH_ENGINES|SEXUALITY|SEX_EDUCATION|SHOPPING|SOCIAL_NETWORKS|SPACE_AND_ASTRONOMY|SPAM|SPORTS|SPYWARE|SWIMSUITS|TECHNOLOGY|TELEVISION|TOBACCO|TRANSLATORS|TRAVEL|UNREACHABLE_DOMAINS|UNRELIABLE_INFORMATION|VEHICLES|VIDEO_STREAMING|VIOLENCE|WEAPONS|WEATHER|WEBMAIL", Values: []string{"ADULT", "ADVERTISEMENT", "ALCOHOL", "ANONYMIZERS", "APIS", "ART", "ARTIFICIAL_INTELLIGENCE", "ARTS_AND_CRAFTS", "ASTROLOGY", "AUCTIONS_AND_MARKETPLACES", "AUDIO_STREAMING", "BLOGS", "BODY_ART", "BOTNETS", "BUSINESS", "CARTOONS_AND_ANIME", "CHAT", "CHILD_ABUSE", "CIPA", "CLOTHING", "COMIC_BOOKS", "COUNTERFEIT_BRANDS", "COUPONS", "CRYPTOCURRENCY", "CRYPTOMINING", "DATING_AND_RELATIONSHIPS", "DECEPTIVE_ADS", "DGA_DOMAINS", "DIGITAL_POSTCARDS", "DIGITAL_SAFETY", "DNS_TUNNELING", "DRUGS", "ECOMMERCE", "ECONOMY_AND_FINANCE", "EDUCATION", "EDUCATIONAL_INSTITUTIONS", "EMPTY_DOMAINS", "ENTERTAINMENT", "FAMILY", "FASHION", "FILE_SHARING", "FINE_ARTS", "FOOD_AND_DRINK", "FORUMS", "GAMBLING", "GAMING", "GOVERNMENT", "HACKING", "HATE_SPEECH_AND_EXTREMISM", "HEALTH_AND_FITNESS", "HOBBIES_AND_INTERESTS", "HOME_AND_GARDEN", "HOME_VIDEO", "HUMOR", "INCLUSION", "INSTANT_MESSENGERS", "INTERNET_CALLING_AND_VOIP", "IT_SERVICES", "JOB_SEARCH_AND_CAREERS", "LIFESTYLE", "LINGERIE_AND_BIKINI", "LOGIN_SCREENS", "MAGAZINES", "MALWARE", "MEDIA_AND_FILE_HOSTING", "MESSAGING", "MISCELLANEOUS", "MOVIES", "MUSIC", "NEWLY_DISCOVERED_DOMAINS", "NEWLY_REGISTERED_DOMAINS", "NEWS_AND_MEDIA", "NUDITY", "PARANORMAL", "PARENTING", "PARKED_DOMAINS", "PEER_TO_PEER", "PETS", "PHISHING", "PHOTOGRAPHY", "PHOTO_SHARING", "POLITICS", "PORNOGRAPHY", "PORTALS", "PRIVATE_IP_ADDRESSES", "PROFANITY", "PROFESSIONAL_NETWORKING", "QUESTIONABLE_ACTIVITIES", "RADIO", "REAL_ESTATE", "REDIRECTORS", "RELIGION", "SAFE_FOR_KIDS", "SCIENCE", "SEARCH_ENGINES", "SEXUALITY", "SEX_EDUCATION", "SHOPPING", "SOCIAL_NETWORKS", "SPACE_AND_ASTRONOMY", "SPAM", "SPORTS", "SPYWARE", "SWIMSUITS", "TECHNOLOGY", "TELEVISION", "TOBACCO", "TRANSLATORS", "TRAVEL", "UNREACHABLE_DOMAINS", "UNRELIABLE_INFORMATION", "VEHICLES", "VIDEO_STREAMING", "VIOLENCE", "WEAPONS", "WEATHER", "WEBMAIL"}},
+		"safe_search": {Pattern: "BING|GOOGLE|YOUTUBE", Values: []string{"BING", "GOOGLE", "YOUTUBE"}},
+	},
+	"ContentFilteringSchedule": {
+		"mode":           {Pattern: "ALWAYS|CUSTOM|EVERY_DAY|EVERY_WEEK|ONE_TIME_ONLY", Values: []string{"ALWAYS", "CUSTOM", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY"}},
+		"repeat_on_days": {Pattern: "fri|mon|sat|sun|thu|tue|wed", Values: []string{"fri", "mon", "sat", "sun", "thu", "tue", "wed"}},
 	},
 	"DHCPOption": {
 		"code":  {Pattern: "^(?!(?:15|42|43|44|51|66|67|252)$)([7-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-4])$"},
@@ -2726,6 +2816,17 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	"HotspotPackage": {
 		"currency": {Pattern: "[A-Z]{3}"},
 	},
+	"Nat": {
+		"ip_version":         {Pattern: "IPV4|IPV6", Values: []string{"IPV4", "IPV6"}},
+		"setting_preference": {Pattern: "auto|manual", Values: []string{"auto", "manual"}},
+	},
+	"NatDestinationFilter": {
+		"address_matching_type": {Pattern: "INTERFACE_ADDRESS|INTERFACE_MAIN|SPECIFIC", Values: []string{"INTERFACE_ADDRESS", "INTERFACE_MAIN", "SPECIFIC"}},
+		"filter_type":           {Pattern: "ADDRESS_AND_PORT|FIREWALL_GROUPS|IID_AND_PORT|NETWORK_CONF|NONE", Values: []string{"ADDRESS_AND_PORT", "FIREWALL_GROUPS", "IID_AND_PORT", "NETWORK_CONF", "NONE"}},
+	},
+	"NatSourceFilter": {
+		"filter_type": {Pattern: "ADDRESS_AND_PORT|FIREWALL_GROUPS|IID_AND_PORT|NETWORK_CONF|NONE", Values: []string{"ADDRESS_AND_PORT", "FIREWALL_GROUPS", "IID_AND_PORT", "NETWORK_CONF", "NONE"}},
+	},
 	"Network": {
 		"dhcp_relay_servers":                  {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$"},
 		"dhcpd_boot_filename":                 {Pattern: ".{1,256}", MinLength: 1, MaxLength: 256, HasLength: true},
@@ -2882,6 +2983,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	"NetworkMembersGroup": {
 		"members": {Pattern: ".{1,100}", MinLength: 1, MaxLength: 100, HasLength: true},
 		"name":    {Pattern: ".{1,100}", MinLength: 1, MaxLength: 100, HasLength: true},
+		"type":    {Pattern: "CLIENTS|USERS", Values: []string{"CLIENTS", "USERS"}},
 	},
 	"NetworkNATOutboundIPAddresses": {
 		"ip_address":        {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$"},
@@ -2898,6 +3000,14 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	"NetworkWANProviderCapabilities": {
 		"download_kilobits_per_second": {Pattern: "^[1-9][0-9]*$"},
 		"upload_kilobits_per_second":   {Pattern: "^[1-9][0-9]*$"},
+	},
+	"OSPFRouter": {
+		"redistribute_bgp_routes_metric_type":       {Pattern: "e1|e2", Values: []string{"e1", "e2"}},
+		"redistribute_connected_routes_metric_type": {Pattern: "e1|e2", Values: []string{"e1", "e2"}},
+		"redistribute_static_routes_metric_type":    {Pattern: "e1|e2", Values: []string{"e1", "e2"}},
+	},
+	"OSPFRouterAreas": {
+		"area_type": {Pattern: "normal|nssa|stub", Values: []string{"normal", "nssa", "stub"}},
 	},
 	"PortForward": {
 		"destination_ip":    {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^any$"},
@@ -2998,6 +3108,12 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"x": {Pattern: "(^([-]?[\\d]+)$)|(^([-]?[\\d]+[.]?[\\d]+)$)"},
 		"y": {Pattern: "(^([-]?[\\d]+)$)|(^([-]?[\\d]+[.]?[\\d]+)$)"},
 		"z": {Pattern: "(^([-]?[\\d]+)$)|(^([-]?[\\d]+[.]?[\\d]+)$)"},
+	},
+	"TrafficRoute": {
+		"matching_target": {Pattern: "DOMAIN|INTERNET|IP|REGION", Values: []string{"DOMAIN", "INTERNET", "IP", "REGION"}},
+	},
+	"TrafficRouteTargetDevices": {
+		"type": {Pattern: "ALL_CLIENTS|CLIENT|NETWORK", Values: []string{"ALL_CLIENTS", "CLIENT", "NETWORK"}},
 	},
 	"WLAN": {
 		"ap_group_mode":              {Pattern: "all|groups|devices", Values: []string{"all", "groups", "devices"}},

@@ -34,10 +34,10 @@ type Nat struct {
 	PppoeUseBaseInterface bool                  `json:"pppoe_use_base_interface"`
 	Protocol              string                `json:"protocol"`
 	RuleIndex             *int64                `json:"rule_index,omitempty"`
-	SettingPreference     string                `json:"setting_preference,omitempty"`
+	SettingPreference     string                `json:"setting_preference,omitempty"` // auto|manual
 	SourceFilter          *NatSourceFilter      `json:"source_filter,omitempty"`
 	Type                  string                `json:"type,omitempty"`
-	Version               string                `json:"ip_version,omitempty"`
+	Version               string                `json:"ip_version,omitempty"` // IPV4|IPV6
 }
 
 func (dst *Nat) UnmarshalJSON(b []byte) error {
@@ -68,8 +68,8 @@ func (dst *Nat) UnmarshalJSON(b []byte) error {
 
 type NatDestinationFilter struct {
 	Address             string   `json:"address,omitempty"`
-	AddressMatchingType string   `json:"address_matching_type,omitempty"`
-	FilterType          string   `json:"filter_type,omitempty"`
+	AddressMatchingType string   `json:"address_matching_type,omitempty"` // INTERFACE_ADDRESS|INTERFACE_MAIN|SPECIFIC
+	FilterType          string   `json:"filter_type,omitempty"`           // ADDRESS_AND_PORT|FIREWALL_GROUPS|IID_AND_PORT|NETWORK_CONF|NONE
 	FirewallGroupIDs    []string `json:"firewall_group_ids,omitempty"`
 	Iid                 string   `json:"iid,omitempty"`
 	InvertAddress       bool     `json:"invert_address"`
@@ -97,7 +97,7 @@ func (dst *NatDestinationFilter) UnmarshalJSON(b []byte) error {
 type NatSourceFilter struct {
 	Address             string   `json:"address,omitempty"`
 	AddressMatchingType string   `json:"address_matching_type,omitempty"`
-	FilterType          string   `json:"filter_type,omitempty"`
+	FilterType          string   `json:"filter_type,omitempty"` // ADDRESS_AND_PORT|FIREWALL_GROUPS|IID_AND_PORT|NETWORK_CONF|NONE
 	FirewallGroupIDs    []string `json:"firewall_group_ids,omitempty"`
 	Iid                 string   `json:"iid,omitempty"`
 	InvertAddress       bool     `json:"invert_address"`

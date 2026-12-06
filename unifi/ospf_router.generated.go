@@ -27,11 +27,11 @@ type OSPFRouter struct {
 	Enabled                               bool                   `json:"enabled"`
 	Interfaces                            []OSPFRouterInterfaces `json:"interfaces,omitempty"`
 	RedistributeBgpRoutes                 bool                   `json:"redistribute_bgp_routes"`
-	RedistributeBgpRoutesMetricType       string                 `json:"redistribute_bgp_routes_metric_type,omitempty"`
+	RedistributeBgpRoutesMetricType       string                 `json:"redistribute_bgp_routes_metric_type,omitempty"` // e1|e2
 	RedistributeConnectedRoutes           bool                   `json:"redistribute_connected_routes"`
-	RedistributeConnectedRoutesMetricType string                 `json:"redistribute_connected_routes_metric_type,omitempty"`
+	RedistributeConnectedRoutesMetricType string                 `json:"redistribute_connected_routes_metric_type,omitempty"` // e1|e2
 	RedistributeStaticRoutes              bool                   `json:"redistribute_static_routes"`
-	RedistributeStaticRoutesMetricType    string                 `json:"redistribute_static_routes_metric_type,omitempty"`
+	RedistributeStaticRoutesMetricType    string                 `json:"redistribute_static_routes_metric_type,omitempty"` // e1|e2
 	RouterID                              string                 `json:"router_id"`
 }
 
@@ -53,7 +53,7 @@ func (dst *OSPFRouter) UnmarshalJSON(b []byte) error {
 
 type OSPFRouterAreas struct {
 	AreaID     string   `json:"area_id,omitempty"`
-	AreaType   string   `json:"area_type,omitempty"`
+	AreaType   string   `json:"area_type,omitempty"` // normal|nssa|stub
 	Name       string   `json:"name,omitempty"`
 	NetworkIDs []string `json:"network_ids,omitempty"`
 }

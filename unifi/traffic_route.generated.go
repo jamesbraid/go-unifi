@@ -28,7 +28,7 @@ type TrafficRoute struct {
 	IPAddresses       []TrafficRouteIPAddresses   `json:"ip_addresses,omitempty"`
 	IPRanges          []TrafficRouteIPRanges      `json:"ip_ranges,omitempty"`
 	KillSwitchEnabled bool                        `json:"kill_switch_enabled"`
-	MatchingTarget    string                      `json:"matching_target"`
+	MatchingTarget    string                      `json:"matching_target"` // DOMAIN|INTERNET|IP|REGION
 	NetworkID         string                      `json:"network_id"`
 	NextHop           string                      `json:"next_hop,omitempty"`
 	OriginID          string                      `json:"origin_id,omitempty"`
@@ -206,7 +206,7 @@ func (dst *TrafficRoutePortRanges) UnmarshalJSON(b []byte) error {
 type TrafficRouteTargetDevices struct {
 	ClientMAC string `json:"client_mac,omitempty"`
 	NetworkID string `json:"network_id"`
-	Type      string `json:"type,omitempty"`
+	Type      string `json:"type,omitempty"` // ALL_CLIENTS|CLIENT|NETWORK
 }
 
 func (dst *TrafficRouteTargetDevices) UnmarshalJSON(b []byte) error {
