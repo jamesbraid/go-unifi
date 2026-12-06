@@ -102,10 +102,9 @@ jobs:
       - name: Type-check the integration tests
         run: go vet -tags integration ./...
 
-  # Release automation diffs the API against the last tag, so a pull
-  # request that breaks the Go API or moves the wire surface was first
-  # noticed when auto-release refused to tag. This reports the same diff
-  # against the pull request's base while it is still under review.
+  # Report a Go API break or wire-surface move against the pull
+  # request's base while it is still under review, so whoever tags the
+  # next release by hand already knows whether it is a minor or a /v2.
   # cmd/apidiff exits 0 on a break: breaks the controller forces ship as
   # documented minor releases, so this reports and does not fail.
   apidiff:

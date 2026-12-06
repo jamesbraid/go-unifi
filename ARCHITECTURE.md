@@ -189,7 +189,6 @@ wants a schema-bot app or PAT so its PRs trigger CI.
 | `ci` | push, PR | unit tests, lint, lock verification without the artifact; both forges |
 | `integration` | PR, nightly, dispatch | sim controller + emulated devices, full suite |
 | `capture` | manual dispatch | fetch artifact, propose lock, regenerate, open PR |
-| `auto-release` | merge touching schemas/{VERSION,SOURCE,ARTIFACT} | apidiff, then tag the next minor |
 | `release` | tag push | goreleaser release notes naming the controller train |
 | `rebuild` | generator input or output changes, dispatch | from-scratch regenerate-and-diff on a stock runner |
 
@@ -212,8 +211,9 @@ wants a schema-bot app or PAT so its PRs trigger CI.
    `BEHAVIOR_WRITE=1` on the standalone harness, then on the UniFi OS
    harness (`UNIFI_TEST_HARNESS=uos`) for the `uos_pins` half, and review
    the `schemas/behavior.json` diff it writes.
-5. Merge. **auto-release** tags the next minor unless apidiff found a
-   break, in which case the version bump is a human decision.
+5. Merge, then tag the release commit by hand: the next minor, or a /v2
+   major if apidiff found a break that cannot ship as a documented minor.
+   Nothing tags automatically.
 
 Every step is reproducible from public inputs: the same capture,
 integration, and rebuild commands run from a laptop with nothing but this

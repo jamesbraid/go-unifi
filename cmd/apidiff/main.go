@@ -3,7 +3,7 @@
 // the wire surface the marshalers assert, and the published validator
 // patterns. The baseline is extracted from the local tag via git archive
 // rather than the module proxy: the proxy may not yet serve (or may have
-// cached a 404 for) a tag that auto-release pushed recently. Every
+// cached a 404 for) a tag pushed recently. Every
 // comparison reads that same extracted tree, so nothing here rests on a
 // recorded file a human accepted.
 //
@@ -94,9 +94,9 @@ func run(stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	// Breaking changes are a reported fact, not a tool failure: both
-	// callers proceed (capture still opens the PR, auto-release still
-	// summarizes) and branch on the `breaking` output.
+	// Breaking changes are a reported fact, not a tool failure: callers
+	// proceed (capture still opens the PR, CI still summarizes) and branch
+	// on the `breaking` output.
 	return 0
 }
 
@@ -277,7 +277,7 @@ func summaryMarkdown(base string, breaking, wireAdded, wireRemoved, validatorCha
 		if len(breaking) > 100 {
 			fmt.Fprintf(&summary, "\n... (%d incompatible changes total)", len(breaking))
 		}
-		summary.WriteString("\n```\n\nA maintainer must review. After a\nmanual merge the auto-release workflow will refuse to tag,\nso tag by hand (accepted minor, or a /v2 major).")
+		summary.WriteString("\n```\n\nA maintainer must review, then tag by hand\n(accepted minor, or a /v2 major).")
 	} else {
 		fmt.Fprintf(&summary, "No breaking API changes against `%s`.\n", orNone(base))
 		summary.WriteString("A maintainer must still review the lock and generated diff.")

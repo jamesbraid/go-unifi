@@ -192,8 +192,8 @@ which serves consumers worse than documented breaking minors — the same
 trade most vendor-API SDKs make. In exchange:
 
 - Every regeneration is checked with `apidiff` against the previous
-  release; breaking changes can never auto-merge or auto-release — a human
-  reviews the full diff and cuts the tag deliberately, and the release
+  release; breaking changes can never auto-merge, and every release tag
+  is pushed by hand after a human reviews the full diff. The release
   notes carry the complete incompatibility list.
 - If you need Go-module-strict guarantees, **pin an exact version** and
   upgrade deliberately; do not rely on `go get -u` being safe across

@@ -129,7 +129,7 @@ jobs:
       # apidiff. The baseline is extracted from the local tag via git
       # archive rather than fetched through the module proxy: gorelease
       # cannot do that, and the proxy may not yet serve (or may have
-      # cached a 404 for) a tag that auto-release pushed recently.
+      # cached a 404 for) a tag pushed recently.
       # cmd/ holds main packages, which are not importable API, so
       # incompatibilities there are ignored.
       - name: Check API compatibility
