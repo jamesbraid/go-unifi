@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -294,7 +295,10 @@ func TestEnumConstantWithAnUnmeasuredSpellingPublishesNothing(t *testing.T) {
 
 // TestRecordedOSPFAuthenticationIsUnpublished reads both recorded artifacts
 // and their enum candidates as the generator does, and checks the OSPF
-// authentication vocabulary publishes no validator from them.
+// authentication vocabulary publishes no validator from them. The captured
+// release's candidates are staged under schemas/fields by generation and are
+// not in the tree, so a checkout that has not generated checks the floor's
+// alone.
 func TestRecordedOSPFAuthenticationIsUnpublished(t *testing.T) {
 	root := filepath.Join("..", "..")
 	releases, err := loadReleaseBehaviors(root, "floor", "current")
@@ -304,7 +308,14 @@ func TestRecordedOSPFAuthenticationIsUnpublished(t *testing.T) {
 	if len(releases) != 2 {
 		t.Fatalf("loaded %d artifacts, want the floor's and the captured release's", len(releases))
 	}
-	for i, dir := range []string{filepath.Join(root, "schemas", "floor", "fields"), filepath.Join(root, "schemas", "fields")} {
+	dirs := []string{filepath.Join(root, "schemas", "floor", "fields")}
+	if _, err := os.Stat(filepath.Join(root, "schemas", "fields", ".extracted")); err == nil {
+		dirs = append(dirs, filepath.Join(root, "schemas", "fields"))
+	} else {
+		t.Log("schemas/fields is not staged; checking the floor's candidates only")
+		releases = releases[:1]
+	}
+	for i, dir := range dirs {
 		candidates, err := loadEnumCandidates(dir)
 		if err != nil {
 			t.Fatal(err)
