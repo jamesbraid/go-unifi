@@ -54,6 +54,9 @@ func refusalWithMessage(status int, body any) string {
 	v := verdict(status, body)
 	m, _ := body.(map[string]any)
 	if msg, _ := m["message"].(string); msg != "" {
+		if fields, ok := springValidationFields(msg); ok {
+			return v + ": validation failed on " + fields
+		}
 		if len(msg) > 240 {
 			msg = msg[:240] + "..."
 		}

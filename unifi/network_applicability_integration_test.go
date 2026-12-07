@@ -466,11 +466,15 @@ func (r *applicabilityRun) branch(b applicabilityBranch) {
 			volatile[f] = true
 		}
 	}
-	if len(volatile) > 0 {
-		var diffs []string
-		for _, f := range slices.Sorted(maps.Keys(volatile)) {
-			diffs = append(diffs, fmt.Sprintf("%s (%s vs %s)", f, jsonText(baseline[0][f]), jsonText(baseline[1][f])))
+	var diffs []string
+	for _, f := range slices.Sorted(maps.Keys(volatile)) {
+		// Every create gets its own ids, so these always differ.
+		if f == "_id" || f == "external_id" {
+			continue
 		}
+		diffs = append(diffs, fmt.Sprintf("%s (%s vs %s)", f, jsonText(baseline[0][f]), jsonText(baseline[1][f])))
+	}
+	if len(diffs) > 0 {
 		t.Logf("branch %s: the two base reads disagree on %s", key, strings.Join(diffs, ", "))
 	}
 
