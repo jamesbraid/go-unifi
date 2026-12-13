@@ -38,6 +38,7 @@ extend.
 | Which release defines a field | the floor and current captures, compared | `FieldLifecycle` |
 | Fields of v2 objects (`/v2/api/...`) | the controller's compiled classes, read at extraction (`cmd/fields/v2classes.go`, see below) | the same generated files |
 | Behaviour: required fields, ranges, clearing semantics, capability gates, platform rules | integration probes, recorded | `schemas/behavior.json` (current release), `schemas/behavior.floor.json` (floor release) |
+| Which network type the UI sends a field for (`UISendsWhen`, positive only) | the release's web UI bundle, its form serialisers read with a JavaScript parser (`cmd/fields/uibundle.go`) | `BehaviorFor(version).UISendsWhen` |
 | Each resource's collection name and envelope fields | the definition each type is generated from, and the envelope the generator adds | `ResourceCollections`, `EnvelopeFields`, and `collection` and `envelope` in the wire contract |
 | What the client puts on the wire, per type and field | the generated types and the behaviour artifacts | `wirecontract/wire_contract.json` |
 

@@ -17,7 +17,7 @@
     "generator_inputs_sha256": "65740feb83d1415eb3bbb37822d1028f8c5974f23aac32be2c8a516867261721"
   },
   "snapshots": {
-    "structural_sha256": "347a9afcf9e516d99df629782e7da5bd82b669339d65915221a8ae8deddd8419",
+    "structural_sha256": "13ae5a0aa5d9b52736b53c881ef913c0dd50fec24b4e5e9365a79e3a6cdf87ff",
     "sensitivity_sha256": "7cbf064aadf45fc601ed52bffcfb88e657d64460f35c1bb9719858cdee44434c",
     "field_documents": {
       ".extracted": "8501c8618864a29c74c9ea14ec91d014d31b1a7fabe392f79225fa99f13136b4",
@@ -112,6 +112,7 @@
       "WireGuardPeer.json": "b0ef71cf38624f90d8805a4223ef2bf9f3f0de82a7a52ecba5ffa4685857b115",
       "WlanConf.json": "125293dbd6f897472b964c64672e5879287f96a12a31d7fcf6f6b62dd571e631",
       "WlanGroup.json": "4cf6d0e554f271a79b1c180b38d1fa79dab4be697b55952615537ddaf244cd85",
+      "ui/NetworkConf.sends-when.json": "27bf8c8aef381bb153a97be386f3e8a898b9aac3ed2bb2674b6f1ab8ee898234",
       "v2/BgpConfig.enum-candidates.json": "88970c888a5d1009a6f2672515780e739b35724951ad8cfc7fc8ee3b22debd26",
       "v2/BgpConfig.read-only.json": "e979932d9c6b0f5807ed7478d2bf76de579d593e79ba73291854f441389641bb",
       "v2/ClientInfo.branches.json": "f194a50d55d83628d1fe8d4e83ce1f87cbc1647db06e24e065a96aa532249dda",

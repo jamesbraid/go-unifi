@@ -14,11 +14,11 @@
     "content_store_locator": "sha256/c9b1eaa07c66f7839d05dd7abd05e627edac6aa0a7a4bdb6dfbf59f96b58032e"
   },
   "inputs": {
-    "extraction_rules_sha256": "e529cb6cb60472e1cecb8d00e659b31dddfea115739923831621d989af185d5c",
-    "generator_inputs_sha256": "4ae795ed32acab686add4ff7a306342d09aa9c9d61452f139643d479ed374c74"
+    "extraction_rules_sha256": "01bbdc01a682a5e3f830cd1eb7d253782a59696caa952bf53e060deef96de5c2",
+    "generator_inputs_sha256": "d80f98290f819e3e28aa68a389f99737f9c83432a7147ca64da7c24978449628"
   },
   "snapshots": {
-    "structural_sha256": "3c1a012dd91d5a4a25375c4a679bcb31e7d431bfee8a38c1948346c4a1e2c86d",
+    "structural_sha256": "71a99c16bff951694256123d3424838ed0fc07756fd12f6470bd0eb4912b51a5",
     "sensitivity_sha256": "1a3a0687a7c4a4101dc1afac2854949d74410c8a4fc3fb74c1a64019cfa0a34f",
     "field_documents": {
       ".extracted": "e8c8fbc628ea087621e404a5232c7f87c8194b85b5dcccfee842bb23f21f9ccc",
@@ -113,6 +113,7 @@
       "UserGroup.json": "04f8c288638b2e0041acc6167b4ad461d01f02de2a335b2316582a77f78fd748",
       "WireGuardPeer.json": "1a599648491ae2731344d70c32fbd8bec7d3c74c5397a1c474360e4f68de6a41",
       "WlanConf.json": "125293dbd6f897472b964c64672e5879287f96a12a31d7fcf6f6b62dd571e631",
+      "ui/NetworkConf.sends-when.json": "42fbfe122ac5880e752bca6af336984cbe1c0cd678ceee2f232ddbb24250e559",
       "v2/BgpConfig.enum-candidates.json": "88970c888a5d1009a6f2672515780e739b35724951ad8cfc7fc8ee3b22debd26",
       "v2/BgpConfig.read-only.json": "e979932d9c6b0f5807ed7478d2bf76de579d593e79ba73291854f441389641bb",
       "v2/ClientInfo.branches.json": "e45f62297e00e90c291ac1134624422dc9e142eac78ae7edb2ad300c2192a62e",

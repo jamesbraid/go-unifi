@@ -28,6 +28,9 @@ const (
 	aceJarPath      = "usr/lib/unifi/lib/ace.jar"
 	internalJarPath = "usr/lib/unifi/lib/internal/internal-dependencies.jar"
 	bootInfJarPath  = "BOOT-INF/lib/internal-dependencies.jar"
+	// uiBundleDir holds the controller UI's compiled JavaScript, read for
+	// what the UI sends for each network type (see uibundle.go).
+	uiBundleDir = "usr/lib/unifi/webapps/ROOT/app-unifi/react/js/"
 )
 
 // metadataFiles are the definitions shipped at the root of
@@ -62,6 +65,9 @@ var minFieldFiles = 15
 type artifacts struct {
 	aceJar      string
 	internalJar string
+	// uiDir is where the UI bundle's .js files were written, empty when the
+	// artifact carries none.
+	uiDir string
 }
 
 // extractArtifacts sniffs the packaging format of a controller distribution
@@ -260,15 +266,15 @@ func extractFromInstaller(f *os.File, workDir string) (*artifacts, error) {
 }
 
 func (a *artifacts) complete() bool {
-	return a.aceJar != "" && a.internalJar != ""
+	return a.aceJar != "" && a.internalJar != "" && a.uiDir != ""
 }
 
 // captureTarMembers streams a tar archive, writing any controller jars it
-// contains into workDir and recording them in found. It stops early once
-// every jar of interest has been captured, and otherwise reads to the end of
-// the archive so member order does not matter.
+// contains, and the UI bundle's .js files, into workDir and recording them in
+// found. It reads to the end of the archive: the UI files have no fixed
+// place in it relative to the jars.
 func captureTarMembers(tr *tar.Reader, workDir string, found *artifacts) error {
-	for !found.complete() {
+	for {
 		header, err := tr.Next()
 		if errors.Is(err, io.EOF) {
 			break
@@ -277,6 +283,13 @@ func captureTarMembers(tr *tar.Reader, workDir string, found *artifacts) error {
 			return fmt.Errorf("in tar next: %w", err)
 		}
 		if header.Typeflag != tar.TypeReg {
+			continue
+		}
+
+		if dir, file := path.Split(header.Name); strings.HasSuffix(dir, uiBundleDir) && path.Ext(file) == ".js" {
+			if err := captureUIFile(tr, workDir, file, found); err != nil {
+				return err
+			}
 			continue
 		}
 
@@ -305,6 +318,27 @@ func captureTarMembers(tr *tar.Reader, workDir string, found *artifacts) error {
 		*dest = out.Name()
 	}
 
+	return nil
+}
+
+// captureUIFile writes one UI bundle file into workDir's ui directory.
+func captureUIFile(r io.Reader, workDir, name string, found *artifacts) error {
+	dir := filepath.Join(workDir, "ui")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	out, err := os.Create(filepath.Join(dir, name))
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(out, r)
+	if closeErr := out.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		return fmt.Errorf("unable to write UI file %s: %w", name, err)
+	}
+	found.uiDir = dir
 	return nil
 }
 

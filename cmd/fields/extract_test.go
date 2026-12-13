@@ -316,8 +316,12 @@ func TestBuildLockedSchemasRejectsSnapshotMismatchBeforeReplacingCache(t *testin
 		"./usr/lib/unifi/lib/ace.jar": buildZip(t, func() map[string][]byte {
 			m := defsJarFiles()
 			m["product.properties"] = []byte(productProperties)
+			m["api/fields/NetworkConf.json"] = []byte(`{"purpose": "", "vpn_type": "", "name": "", ` +
+				`"wireguard_client_mode": "", "x_wireguard_private_key": ""}`)
 			return m
 		}()),
+		// A capture reads the UI bundle too, and fails without one.
+		"./usr/lib/unifi/webapps/ROOT/app-unifi/react/js/1.js": []byte(uiChunkA),
 	})
 	artifact := writeTempArtifact(t, deb)
 	customDir := filepath.Join(t.TempDir(), "custom")

@@ -19,6 +19,9 @@ type releaseBehavior struct {
 	// Declared is the branches the release's classes declare for its
 	// polymorphic v2 objects, published beside the measured ones.
 	Declared map[string]declaredApplicability
+	// UISendsWhen is what the release's UI bundle says about when it sends
+	// each field, per generated type.
+	UISendsWhen map[string]map[string][]map[string]string
 	// DeclaredReadOnly is the fields the release's classes declare
 	// read-only, per generated type.
 	DeclaredReadOnly map[string][]string
@@ -235,6 +238,17 @@ type ReleaseBehavior struct {
 	// and accepted on every branch that stores the field; a field never
 	// tried (a boolean, no pattern) is absent.
 	ValidatedOn map[string]map[string][]string
+
+	// UISendsWhen gives, per generated type and wire field, the conditions
+	// under which the controller's own web UI sends the field: each a set
+	// of wire field = value pairs that all hold, such as {vpn_type:
+	// wireguard-client, wireguard_client_mode: manual}. It is read from the
+	// release's UI bundle, not measured, and it is positive only. A field
+	// listed for a condition belongs to objects that meet it, while a field
+	// not listed says nothing either way, since the API accepts fields the
+	// UI never sends. A condition the reader could not resolve completely
+	// is left out rather than guessed.
+	UISendsWhen map[string]map[string][]map[string]string
 
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
@@ -526,6 +540,23 @@ var BehaviorByRelease = []ReleaseBehavior{
 		}
 		b.WriteString("\t\t},\n")
 		writeListMapsByType(&b, "ValidatedOn", validated)
+		b.WriteString("\t\tUISendsWhen: map[string]map[string][]map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.UISendsWhen)) {
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, field := range slices.Sorted(maps.Keys(r.UISendsWhen[name])) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: {", field)
+				for _, cond := range r.UISendsWhen[name][field] {
+					b.WriteString("{")
+					for _, k := range slices.Sorted(maps.Keys(cond)) {
+						fmt.Fprintf(&b, "%q: %q, ", k, cond[k])
+					}
+					b.WriteString("}, ")
+				}
+				b.WriteString("},\n")
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
 
 		b.WriteString("\t\tNeverAssigned: map[string][]string{\n")
 		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {

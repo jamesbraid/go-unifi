@@ -408,6 +408,12 @@ func buildLockedSchemas(
 	if err := extractSchemas(defsJar, stagingFields, stagingMetadata, customDir, v2); err != nil {
 		return "", capturelock.Snapshots{}, err
 	}
+	if arts.uiDir == "" {
+		return "", capturelock.Snapshots{}, fmt.Errorf("the artifact carries no UI bundle")
+	}
+	if err := extractUISendsWhen(arts.uiDir, stagingFields); err != nil {
+		return "", capturelock.Snapshots{}, err
+	}
 	structuralDigest, fieldDocuments, err := capturelock.DigestSnapshot(stagingFields)
 	if err != nil {
 		return "", capturelock.Snapshots{}, fmt.Errorf("digest structural snapshot: %w", err)
@@ -806,6 +812,9 @@ func main() {
 			panic(err)
 		}
 		if releaseBehaviors[i].DeclaredReadOnly, err = loadDeclaredReadOnly(dir); err != nil {
+			panic(err)
+		}
+		if releaseBehaviors[i].UISendsWhen, err = loadUISendsWhen(dir); err != nil {
 			panic(err)
 		}
 		candidates, err := loadEnumCandidates(dir)
