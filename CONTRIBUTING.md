@@ -25,7 +25,7 @@ with the live API. Set
 `UNIFI_TEST_URL` to reuse an existing controller, or `UNIFI_TEST_IMAGE` to pin a
 build. Emulated devices need the external herder binary: point
 `UNIFI_TEST_HERDER_BIN` at a release of
-[unifi-emu](https://github.com/jamesbraid/unifi-emu) (its install-herder
+[unifi-emu](https://github.com/oddparts/unifi-emu) (its install-herder
 action does this in CI). Without it the suite runs controller-only. CI runs
 this gate on every schema change.
 

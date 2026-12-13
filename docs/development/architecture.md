@@ -110,7 +110,7 @@ Every input the gates read is public: the controller CDN, the sim
 controller images (`ghcr.io/jamesbraid/unifi-network`, built from
 [jamesbraid/unifi-containers](https://github.com/jamesbraid/unifi-containers)),
 and the device emulator
-([jamesbraid/unifi-emu](https://github.com/jamesbraid/unifi-emu)). The sim
+([oddparts/unifi-emu](https://github.com/oddparts/unifi-emu)). The sim
 image's `admin`/`admin` credentials are part of the image contract, not
 secrets, so any fork can run the gates. One workflow does need a
 credential: `capture`, whose PR-opening plumbing is GitHub-specific and
