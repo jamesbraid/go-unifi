@@ -140,10 +140,10 @@ func TestPublishedBranchRequirementsArePerRelease(t *testing.T) {
 	if got := current[wan]; !slices.Equal(got, []string{"wan_load_balance_type"}) {
 		t.Errorf("11.0.104 %s requires %v, want [wan_load_balance_type]", wan, got)
 	}
-	// Measured on the forge (record run 2761) on both releases. The sweep's
-	// minimal body omits ipsec_interface, and without it 10.6.109 also
-	// refuses a dynamic-routing create that names no local address; with
-	// the interface set, only 11.0.104 does.
+	// Measured on both releases. The sweep's minimal body omits
+	// ipsec_interface, and without it 10.6.109 also refuses a dynamic-routing
+	// create that names no local address; with the interface set, only
+	// 11.0.104 does.
 	const dynamic = "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn"
 	for _, r := range []string{FloorVersion, UnifiVersion} {
 		if !slices.Contains(BehaviorFor(r).RequiredOnCreateWhen["Network"][dynamic], "ipsec_local_ip") {
@@ -160,10 +160,10 @@ func TestPublishedBranchRequirementsArePerRelease(t *testing.T) {
 }
 
 // TestPublishedIgmpQuerierRule pins the IGMP snooping querier facts, recorded
-// on the forge (record run 2805). Both releases start a site at
-// PRIMARY_AND_FAILOVER with no querier named. Network 11 refuses an enabling
-// write that leaves the mode there without a primary querier; 10.6.109 does
-// not, and its empty list is a measurement, not a gap.
+// on CI. Both releases start a site at PRIMARY_AND_FAILOVER with no querier
+// named. Network 11 refuses an enabling write that leaves the mode there
+// without a primary querier; 10.6.109 does not, and its empty list is a
+// measurement, not a gap.
 func TestPublishedIgmpQuerierRule(t *testing.T) {
 	const branch = "enabled=true,querier_mode=PRIMARY_AND_FAILOVER"
 	for _, tc := range []struct {
@@ -186,9 +186,9 @@ func TestPublishedIgmpQuerierRule(t *testing.T) {
 }
 
 // TestPublishedNatRuleIndexRange pins the NAT rule_index facts, recorded on
-// the forge (record run 2811) on every lane: 0 to 2147483647, the
-// controller's int range, and never assigned when a create omits it, so a
-// consumer has to allocate a free index itself.
+// CI on every lane: 0 to 2147483647, the controller's int range, and never
+// assigned when a create omits it, so a consumer has to allocate a free index
+// itself.
 func TestPublishedNatRuleIndexRange(t *testing.T) {
 	for _, r := range []string{FloorVersion, UnifiVersion} {
 		b := BehaviorFor(r)

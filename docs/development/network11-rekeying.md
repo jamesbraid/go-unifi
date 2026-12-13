@@ -32,7 +32,7 @@ still has a 24-hex one.
 
 | Collection | `legacy_id` | GET by old id | Natural key (unique) | Source |
 |---|---|---|---|---|
-| networkconf | yes (12/12) | 200, returns the new UUID `_id` | not `name` (a corporate and a remote-user-vpn share one); `legacy_id`, or `name`+`purpose` | UDM |
+| networkconf | yes (12/12) | 200, returns the new UUID `_id` | not `name` (a corporate and a remote-user-vpn share one), but `legacy_id` or `name`+`purpose` | UDM |
 | wlanconf | yes (4/4) | 200, under the new UUID | ? | UDM, dev upgrade |
 | sites (`api/self/sites`) | yes, plus `external_id`, `anonymous_id` | ? | `name` (unchanged by the upgrade) | UDM |
 | portconf | no | 200, under the new UUID, with no `legacy_id` to show for it | ? | UDM, dev upgrade |
@@ -42,9 +42,9 @@ still has a 24-hex one.
 | firewallgroup | no | ? | ? | UDM |
 | radiusprofile | no | ? | ? | UDM |
 | dynamicdns | no | ? | ? | UDM |
-| stat/device | present but null | no: `GET rest/device/<old id>` is 404 and `GET stat/device/<old id>` is 400 `UnknownDevice`; `GET stat/device/<mac>` and `POST stat/device {"macs":[...]}` resolve to the new UUID | `mac` | UDM, device upgrade |
-| v2 firewall/zone | no | no per-id GET (405); the old id appears in no field of any zone | `name` (10/10 unique); built-in zones also carry `zone_key` (internal, external, gateway, vpn, hotspot, dmz), custom zones have it null | UDM |
-| v2 firewall-policies | no | ? | not `name` (68 x "Block All Traffic"; custom names repeat across zones and even within the same zones) and not `index` alone; smallest working key on the UDM is (`name`, `source.zone_id`, `destination.zone_id`, `index`), which needs zones re-homed first | UDM |
+| stat/device | present but null | no. `GET rest/device/<old id>` is 404 and `GET stat/device/<old id>` is 400 `UnknownDevice`. `GET stat/device/<mac>` and `POST stat/device {"macs":[...]}` resolve to the new UUID | `mac` | UDM, device upgrade |
+| v2 firewall/zone | no | no per-id GET (405), and the old id appears in no field of any zone | `name` (10/10 unique). Built-in zones also carry `zone_key` (internal, external, gateway, vpn, hotspot, dmz). Custom zones have it null | UDM |
+| v2 firewall-policies | no | ? | not `name` (68 x "Block All Traffic", and custom names repeat across zones and even within the same zones), and not `index` alone. The smallest working key on the UDM is (`name`, `source.zone_id`, `destination.zone_id`, `index`), which needs zones re-homed first | UDM |
 | v2 apgroups | no | ? | ? | UDM |
 | v2 static-dns | no | no per-id GET (405) | `key`+`record_type` (`key` alone is shared by A and AAAA) | UDM |
 | v2 nat | no | ? | ? | UDM |
@@ -57,9 +57,10 @@ console's PostgreSQL (port 5434, database `unifi-network`):
 target uuid)`, unique on (source, type) and on (target, type). On the dev
 upgrade it held 21 types, among them networkconf, wlanconf, portconf,
 usergroup, apgroup, static_dns, site, setting, firewall_zone, admin, api_key,
-radiusprofile and scheduletask. The API exposes it only through the GET-by-old-id
-fallback on the collections marked above, but it means a mapping exists for
-apgroups and static DNS even though their APIs never surface it.
+radiusprofile and scheduletask. The API exposes it only through the
+GET-by-old-id fallback on the collections marked above. Still, the table
+holds a mapping for apgroups and static DNS even though their APIs never
+surface it.
 
 Zones that did not exist before the upgrade are created by it: the
 migration's first step converts the site to the zone-based firewall. Their
@@ -81,18 +82,18 @@ finished". On the dev upgrade it took 14.2s.
 - The UDM's Integration API site id is byte-for-byte the `external_id` that
   `api/self/sites` reports for the `default` site on the dev fresh
   controller. It is a version-3 (name-based) UUID, so it is derived from
-  the site and is the same on every controller. That makes it likely the
-  Integration API site id is the site's `external_id`, but it is an
-  inference: `integration/v1/sites` on the dev fresh controller failed with
-  HTTP 500 before it could be compared directly, because the test VM ran out
-  of memory.
+  the site and is the same on every controller. So the Integration API
+  site id is likely the site's `external_id`. That is an inference:
+  `integration/v1/sites` on the dev fresh controller failed with HTTP 500
+  before it could be compared directly, because the test VM ran out of
+  memory.
 - `GET /proxy/network/status` with an API key carries no `server_version`
   (its meta has only `rc` and `uuid`). go-unifi then falls back to
   `stat/sysinfo` on the site named `default`. `New` discards that error, so
   if the fallback fails, `Version()` returns "" and nothing reports why.
-  Source: UDM for the status shape; the error handling is from the go-unifi
-  code (`unifi/unifi.go`, `setServerVersion`). Source: UDM and dev fresh,
-  both the same shape.
+  Source for the status shape: UDM and dev fresh, which agree. The error
+  handling is from the go-unifi code (`unifi/unifi.go`,
+  `setServerVersion`).
 - `GET /proxy/network/api/s/default/stat/sysinfo` with an API key answers
   200 with `version` "11.0.104" and `build` "atag_11.0.104_37279", so the
   fallback works on 11.x for a site named `default`.
@@ -114,7 +115,7 @@ UUIDs, but at least one keeps the old ObjectId:
 | wlanconf `usergroup_id` | new UUID | dev upgrade |
 | wlanconf `ap_group_ids` | new UUIDs | dev upgrade |
 | portconf `native_networkconf_id` | new UUID | dev upgrade |
-| user (client) `network_id` | **old ObjectId, not rewritten**; it still resolves, through networkconf `legacy_id` | dev upgrade |
+| user (client) `network_id` | **old ObjectId, not rewritten**. It still resolves, through networkconf `legacy_id` | dev upgrade |
 
 A consumer cannot assume a reference field holds a UUID after the upgrade.
 A client's `network_id` has to be matched against networkconf `legacy_id`
@@ -154,9 +155,8 @@ On 11.0.104 `device.serial` is `varchar(12)` in the Postgres schema, so a
 device reporting a longer serial cannot be stored. Emulated devices must use
 serials of 12 characters or fewer.
 
-Not yet checked: whether lists
-such as zone `network_ids` keep their order across the upgrade (needs the
-fixture, which has a before).
+Not yet checked: whether lists such as zone `network_ids` keep their order
+across the upgrade (needs the fixture, which has a before).
 
 Public reports (terraform-provider-unifi issues #715, #716, #742, #743)
 also say the upgrade cleared `network_ids` on some firewall policies and
@@ -200,9 +200,9 @@ v0.6.0) adopted fresh on that console. Measured 2026-11-27 by go-unifi's
 device drift probe.
 
 Where they were not: a saved `stat/device` read from the production UDM on
-11.0.104, also with API-key auth, carried none of them. So this is either
-specific to UniFi OS Server or to a freshly adopted emulated device; which
-one is not measured.
+11.0.104, also with API-key auth, carried none of them. So this is specific
+either to UniFi OS Server or to a freshly adopted emulated device. Which one
+is not measured.
 
 go-unifi does not model these fields, so no SDK type carries the key. Raw
 device JSON from an affected console does, and a consumer that logs it

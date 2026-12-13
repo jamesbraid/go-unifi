@@ -18,10 +18,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
-# These jobs run on both forges: here they check pull requests, and on the
-# GitHub mirror they keep the mirrored main and tags truthful. They ask for
-# ubuntu-24.04, a label GitHub's hosted runners and the forge's runners both
-# carry, so one workflow names no runner pool of its own.
+# These jobs check pull requests, main and tags. They ask for ubuntu-24.04,
+# a label every runner this repository uses carries, so the workflow names no
+# runner pool of its own.
 
 jobs:
   generate:
@@ -138,8 +137,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # uv rather than a yamllint action: the forge's daemonless runner image
-      # carries neither pip nor pipx.
+      # uv rather than a yamllint action: the self-hosted daemonless runner
+      # image carries neither pip nor pipx.
       - run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
           "$HOME/.local/bin/uvx" yamllint -c .yamllint .

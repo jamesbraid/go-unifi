@@ -128,7 +128,7 @@ func nullWriteCases(zones map[string]string) []nullWriteCase {
 		{
 			// A migrated site with no gateway converts no rules, so the
 			// collection starts empty and the probe seeds its own policy.
-			// Measured on every lane (forge run 2722): null is rejected
+			// Measured on every lane: null is rejected
 			// ("Cannot invoke Iterable.iterator() because <parameter1> is
 			// null"), which is why the SDK always sends the list.
 			field: "FirewallPolicy.connection_states", wire: "connection_states", want: "rejected",

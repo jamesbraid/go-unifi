@@ -129,7 +129,7 @@ func TestIntegrationWANLoadBalanceOnCreate(t *testing.T) {
 		got[tc.name] = v
 	}
 
-	// Measured 2026-11-28 (forge run 2711). Network 11 refuses a WAN create
+	// Measured 2026-11-28. Network 11 refuses a WAN create
 	// with no load-balance type; 10.6.109 stores one with the type unset.
 	// Every release refuses "" and a weighted type with no weight.
 	checkFacts(t, "WANLoadBalanceOnCreate", running, got, map[string]map[string]string{
@@ -211,7 +211,7 @@ func TestIntegrationIgmpSnoopingQuerier(t *testing.T) {
 			strings.Contains(got["masked enabled+network_ids"], "PrimaryAndFailoverRequiresPrimaryQuerierCandidate"))
 	}
 
-	// Measured 2026-11-28 (forge run 2711). Every release defaults to
+	// Measured 2026-11-28. Every release defaults to
 	// PRIMARY_AND_FAILOVER with no querier named. Network 11 then refuses an
 	// enabling write that leaves the mode there without a primary querier,
 	// the masked write included; naming querier_mode OFF is accepted.
@@ -295,7 +295,7 @@ func TestIntegrationLocaleWrite(t *testing.T) {
 		t.Logf("recorded SettingLocale on %s: %s", platform, outcome)
 	}
 
-	// Measured 2026-11-28 (forge run 2711): a platform rule, not a release
+	// Measured 2026-11-28: a platform rule, not a release
 	// one. Inside UniFi OS the console owns the timezone and the write is
 	// refused even on Network 10.6.109, though the read carries no
 	// attr_no_edit; the standalone controller stores it.
@@ -387,7 +387,7 @@ func TestIntegrationSiteVPNDynamicRoutingLocalIP(t *testing.T) {
 		})
 		t.Logf("recorded Network %s ipsec_local_ip verdicts: %v", branch, sources)
 	}
-	// Measured 2026-11-28 (forge runs 2711, 2725): every release refuses
+	// Measured 2026-11-28: every release refuses
 	// "any" and an address the site does not own, and stores the site's own
 	// static WAN address. Network 11 also refuses a create that names no
 	// local address; 10.6.109 stores it. Measured 2026-12-05 on
@@ -439,7 +439,7 @@ func TestIntegrationBGPConfigServed(t *testing.T) {
 		"frr_bgpd_config": "router bgp 65001\n", "uploaded_file_name": "probe.conf",
 	})
 	got["POST with no gateway"] = verdict(st, reply)
-	// Measured 2026-11-28 (forge run 2725): on every lane the collection
+	// Measured 2026-11-28: on every lane the collection
 	// reads (HTTP 200) and a write without a BGP-capable gateway is refused
 	// as not found (HTTP 404). Served for reading, refused for writing.
 	checkFacts(t, "BGPConfigServed", running, got, map[string]map[string]string{
@@ -499,7 +499,7 @@ func TestIntegrationNatCreateCollision(t *testing.T) {
 		}
 		got[name+" create"] = v
 	}
-	// Measured 2026-11-28 (forge run 2725), the same on every lane: a create
+	// Measured 2026-11-28, the same on every lane: a create
 	// with no rule_index is stored with none, and a second one is refused as
 	// "duplicate rule_index", on a site that started with no rules. Creates
 	// that each name a distinct rule_index are all stored. A caller must
@@ -653,7 +653,7 @@ func TestIntegrationNatRuleIndexRange(t *testing.T) {
 	time.Sleep(5 * time.Second)
 	got["after deleting the middle of 31001-31003"] = fmt.Sprintf("first=%s last=%s", indexOf(first), indexOf(last))
 
-	// Measured 2026-11-28 (forge runs 2750, 2800), the same on every lane:
+	// Measured 2026-11-28, the same on every lane:
 	// 0 to 2147483647 is stored as written, the controller's int range; -1
 	// fails validation and 2^31 fails to parse ("out of range of int"). A
 	// rule created without an index never gets one, an unset index is not

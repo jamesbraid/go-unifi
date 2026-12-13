@@ -1,10 +1,8 @@
 # Fails a pull request whose history carries a private homelab identifier,
-# so none reaches the public mirror. The patterns are a gitleaks config held
+# so none reaches the public repository. The patterns are a gitleaks config held
 # in a private org variable; this file names none of them.
 #
-# Lives in .github/ because Forgejo reads only one workflow directory and
-# this repo's other Forgejo jobs are here; the job is skipped on github.com,
-# where the variable does not exist.
+# The job is skipped on github.com, where the variable does not exist.
 ---
 name: denylist
 on: pull_request

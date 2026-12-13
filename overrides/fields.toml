@@ -7,10 +7,12 @@
 #                             its definition (see cmd/fields/v2classes.go)
 #   [Resource.field.<wire>]   shape pins for a schema-defined field (matched
 #                             by wire/JSON name on the top-level struct)
-#   [Resource.field.<wire>]   with add = true: compat or manual fields the
-#                             schema does not (or no longer does) define;
-#                             ignored when the schema defines the field, so
-#                             the schema's validation wins when it exists
+#   [Resource.field.<wire>]   with add = true: compat fields the schema does
+#                             not (or no longer does) define; ignored when
+#                             the schema defines the field. The existing
+#                             entries predate the rule against hand-added
+#                             fields. Do not add new ones. See
+#                             docs/development/where-facts-come-from.md.
 #
 # Preference ownership is not overridden here: every auto|manual measurement
 # lives in the ownership and uos_pins sections of schemas/behavior.json,
@@ -389,8 +391,8 @@ pointer = true
 [FirewallPolicy.field.connection_states]
 omitempty = false
 
-# Network 11.0.104 reports both on every policy (forge run 2722); 10.6.109's
-# policies carry neither, and its write DTO has not been measured against
+# Network 11.0.104 reports both on every policy. 10.6.109's policies carry
+# neither, and its write DTO has not been measured against
 # them. report_flow is a pointer with omitempty, so the SDK sends it only
 # when a caller sets it. report_flow_supported is the controller's answer
 # about the policy, not a setting, so it is read-only.

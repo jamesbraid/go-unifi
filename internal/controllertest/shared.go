@@ -147,7 +147,7 @@ func awaitSiteAccess(ctx context.Context, t *testing.T, s *Session, site string)
 			return
 		}
 		// On the UniFi OS 5.1.42 harness a new site refused the session with
-		// 401 for the whole minute, on two forge runs. The likeliest reason
+		// 401 for the whole minute, on two CI runs. The likeliest reason
 		// is that the session is granted only the sites that existed when it
 		// logged in, so log in once more, half way through, and say whether
 		// that is what opened it.

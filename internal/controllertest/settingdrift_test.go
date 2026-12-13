@@ -10,8 +10,8 @@ import (
 // lazySettingDefaults are the settings documents a controller adds to a new
 // site some time after creating it, with nothing written to the site, and
 // the values they arrive with. Measured on the seeded 11.0.104 console:
-// ssl_inspection appeared on site B partway through this test in forge runs
-// 2697 and 2924, later than the settle window above. Only a document listed
+// ssl_inspection appeared on site B partway through this test in two CI
+// runs, later than the settle window above. Only a document listed
 // here, carrying exactly these values, may appear; any other added, changed
 // or removed document fails, so a new lazy default gets measured and added
 // here rather than passing unseen.

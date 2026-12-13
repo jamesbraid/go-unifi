@@ -34,15 +34,17 @@ The lock's generator-input digest covers the generators themselves
 (`cmd/fields`, `cmd/wirecontract`, `internal/behavior`,
 `internal/capturelock`, `internal/fields`), `overrides/`, both generate
 directives (`unifi/unifi.go` and `wirecontract/wirecontract.go`, the latter
-also carrying the published artifact layout), and `behavior.json` -- so a
-re-measure moves the digest exactly like an override edit does. Deliberately not digested:
-`go.mod`/`go.sum`, because a dependency bump changes nothing the
-generator reads, and the other hand-written `unifi/` files, which
-only steer name-collision avoidance -- covering them would force a lock
-refresh on every client edit, and refreshing needs the retained
-artifact that outside contributors do not hold. Drift from either gap
-cannot ship silently: the `rebuild` workflow regenerates from scratch
-on a stock runner and diffs the result against the committed output.
+also carrying the published artifact layout), and `behavior.json`. A
+re-measure therefore moves the digest exactly as an override edit does.
+
+Two inputs are deliberately not digested. `go.mod`/`go.sum` are left out
+because a dependency bump changes nothing the generator reads. The other
+hand-written `unifi/` files only steer name-collision avoidance. Covering
+them would force a lock refresh on every client edit, and refreshing needs
+the retained artifact that outside contributors do not hold. Drift from
+either gap cannot ship silently: the `rebuild` workflow regenerates from
+scratch on a stock runner and diffs the result against the committed
+output.
 
 ## Regenerating
 
@@ -82,12 +84,16 @@ rotation are release-workflow concerns, not part of this initial contract.
 
 ## Override layers
 
-Schema adjustments are human-maintained under [overrides/](../overrides/)
+Schema adjustments are human-maintained under [overrides/](../overrides)
 (the two legacy whole-resource definitions in `resources/`, declarative
-field pins, compat fields and v2 routes in `fields.toml`), with conditional logic in
-`cmd/fields/main.go` FieldProcessors and hand-written client code in
-`unifi/`. See the comments at the top of `overrides/fields.toml` for the
-selection rules. Hand-written files must not re-declare generated types (the
+field pins, compat fields and v2 routes in `fields.toml`), with conditional
+logic in `cmd/fields/main.go` FieldProcessors and hand-written client code
+in `unifi/`. Overrides shape what the controller defined. They never add a
+field or state a value the controller did not, and an edit to `resources/`
+needs a live measurement behind it.
+[Where go-unifi's facts come from](../docs/development/where-facts-come-from.md)
+has the full rule. See the comments at the top of `overrides/fields.toml`
+for the selection rules. Hand-written files must not re-declare generated types (the
 generator fails with a collision error naming the offending file).
 
 ## Live verification
@@ -109,6 +115,6 @@ UNIFI_TEST_IMAGE="ghcr.io/jamesbraid/unifi-network:$(cat schemas/VERSION)-sim" \
 
 Images are published by github.com/jamesbraid/unifi-containers.
 `UNIFI_TEST_EXPECT_VERSION` makes the smoke test fail unless the booted
-controller reports exactly that version — this is how CI verifies the pin
-actually took. Or point `UNIFI_TEST_URL` at an existing controller —
-targets used this way must accept the demo `admin`/`admin` credentials.
+controller reports exactly that version. CI uses it to verify the pin took.
+To use an existing controller instead, point `UNIFI_TEST_URL` at it. The
+controller must accept the demo `admin`/`admin` credentials.
