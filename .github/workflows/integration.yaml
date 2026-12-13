@@ -2,8 +2,7 @@
 name: Integration
 
 # One integration suite, run against three harnesses as matrix legs in
-# waves of at most three (see jobs), aggregated into a single required
-# check.
+# three lanes (see jobs), aggregated into a single required check.
 #
 #   UniFi Network     the suite against the standalone -sim image of the
 #                     floor release (10.6.109)
@@ -60,24 +59,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The legs run in waves of at most three, one job per wave. The CI
-  # runners' Docker builders are shared by every repository, and eleven legs of one
+  # The legs run in three lanes, one leg at a time in each. The CI runners'
+  # Docker builders are shared by every repository, and eleven legs of one
   # to two and a half hours each held most of them, so other work queued
-  # behind a nightly run for hours. Each wave needs the one before it and
-  # starts when it finishes, passed or failed; only a cancelled run stops
-  # the later waves. needs: orders jobs the same way on the self-hosted CI
-  # and on GitHub. A leg must stay a job of its own, because the self-hosted
-  # CI ends any job at 180m.
+  # behind a nightly run for hours. A lane is a chain of jobs of one leg
+  # each: a job needs the one before it in its lane and starts when that one
+  # finishes, passed or failed; only a cancelled run stops the rest. needs:
+  # orders jobs the same way on the self-hosted CI and on GitHub. A leg must
+  # stay a job of its own, because the self-hosted CI ends any job at 180m.
   #
-  # The waves group legs of similar length, so no wave waits long on one
-  # slow leg: the longest legs together, then the shorter shards, then the
-  # applicability sweeps. Waves must cover every leg exactly once.
-  # TestShardsCoverEveryIntegrationTestOnce reads the legs of every wave, and
-  # TestIntegrationWaves fails when a wave has more than three legs, does not
-  # follow the wave before it, or is missing from the Integration job's
-  # needs. The steps are written once, on wave1, and the later waves reuse
-  # them through the YAML alias *leg-steps.
-  wave1:
+  # A slow leg holds up only the legs behind it in its own lane, so the
+  # lanes are balanced by their total measured_minutes plus
+  # other_measured_minutes:
+  #
+  #   network-1, seeded-3, seeded-2                                  244m
+  #   seeded-1, uos-1, network-2, network-applicability              246m
+  #   uos-3, uos-2, network-3, seeded-applicability                  246m
+  #
+  # TestShardsCoverEveryIntegrationTestOnce reads every leg, and
+  # TestIntegrationLanes fails when there are more than three lanes, a leg
+  # is in no lane or in two, a job does not need the one before it, or the
+  # Integration job does not need every leg. The steps are written once, on
+  # network-1, and the other legs reuse them through the YAML alias
+  # *leg-steps.
+  network-1:
     # Self-hosted CI: scheduled and dispatched runs only (see the header).
     if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
     name: ${{ matrix.name }}
@@ -87,7 +92,6 @@ jobs:
     # measurement (see the matrix).
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
-      fail-fast: false
       # unifi_run is the shard's -run pattern for the unifi package, and
       # with_other says whether it also runs internal/controllertest and
       # cmd/fields. TestShardsCoverEveryIntegrationTestOnce (normal CI) fails
@@ -134,28 +138,6 @@ jobs:
             with_other: true
             other_measured_minutes: 16
             job_minutes: 164
-          - name: UniFi OS Server (1/3)
-            runner: ubuntu-24.04
-            harness: uos
-            shard: '1'
-            unifi_run: ^TestIntegration[A-M]
-            unifi_skip: ^TestIntegrationApplicability
-            measured_minutes: 86
-            unifi_timeout: 130m
-            with_other: true
-            other_measured_minutes: 16
-            job_minutes: 169
-          - name: UniFi OS Server (seeded 1/3)
-            runner: ubuntu-24.04
-            harness: uos-seeded
-            shard: '1'
-            unifi_run: ^TestIntegration[A-F]
-            unifi_skip: ^TestIntegrationApplicability
-            measured_minutes: 87
-            unifi_timeout: 135m
-            with_other: true
-            other_measured_minutes: 16
-            job_minutes: 174
     steps: &leg-steps
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -343,10 +325,10 @@ jobs:
         if: always() && inputs.record
         run: git diff -- schemas/behavior.json schemas/behavior.floor.json
 
-  wave2:
-    needs: wave1
-    # !cancelled() so a red leg in an earlier wave does not skip the
-    # legs after it. The rest is wave1's CI guard.
+  seeded-3:
+    needs: network-1
+    # !cancelled() so a red leg does not skip the legs after it in its
+    # lane. The rest is network-1's CI guard.
     if: >-
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
@@ -354,29 +336,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
-      fail-fast: false
       matrix:
         include:
-          - name: UniFi OS Server (2/3)
-            runner: ubuntu-24.04
-            harness: uos
-            shard: '2'
-            unifi_run: ^TestIntegration[N-O]
-            unifi_skip: ^TestIntegrationApplicability
-            measured_minutes: 78
-            unifi_timeout: 120m
-            with_other: false
-            job_minutes: 135
-          - name: UniFi OS Server (3/3)
-            runner: ubuntu-24.04
-            harness: uos
-            shard: '3'
-            unifi_run: ^TestIntegration[P-Z]
-            unifi_skip: ^TestIntegrationApplicability
-            measured_minutes: 92
-            unifi_timeout: 140m
-            with_other: false
-            job_minutes: 155
           - name: UniFi OS Server (seeded 3/3)
             runner: ubuntu-24.04
             harness: uos-seeded
@@ -389,10 +350,8 @@ jobs:
             job_minutes: 140
     steps: *leg-steps
 
-  wave3:
-    needs: wave2
-    # !cancelled() so a red leg in an earlier wave does not skip the
-    # legs after it. The rest is wave1's CI guard.
+  seeded-2:
+    needs: seeded-3
     if: >-
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
@@ -400,7 +359,6 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
-      fail-fast: false
       matrix:
         include:
           - name: UniFi OS Server (seeded 2/3)
@@ -413,6 +371,64 @@ jobs:
             unifi_timeout: 105m
             with_other: false
             job_minutes: 120
+    steps: *leg-steps
+
+  seeded-1:
+    if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      matrix:
+        include:
+          - name: UniFi OS Server (seeded 1/3)
+            runner: ubuntu-24.04
+            harness: uos-seeded
+            shard: '1'
+            unifi_run: ^TestIntegration[A-F]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 87
+            unifi_timeout: 135m
+            with_other: true
+            other_measured_minutes: 16
+            job_minutes: 174
+    steps: *leg-steps
+
+  uos-1:
+    needs: seeded-1
+    if: >-
+      ${{ !cancelled() && (github.server_url == 'https://github.com' ||
+      github.event_name != 'pull_request') }}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      matrix:
+        include:
+          - name: UniFi OS Server (1/3)
+            runner: ubuntu-24.04
+            harness: uos
+            shard: '1'
+            unifi_run: ^TestIntegration[A-M]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 86
+            unifi_timeout: 130m
+            with_other: true
+            other_measured_minutes: 16
+            job_minutes: 169
+    steps: *leg-steps
+
+  network-2:
+    needs: uos-1
+    if: >-
+      ${{ !cancelled() && (github.server_url == 'https://github.com' ||
+      github.event_name != 'pull_request') }}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      matrix:
+        include:
           - name: UniFi Network (2/3)
             runner: ubuntu-24.04
             harness: network
@@ -423,22 +439,10 @@ jobs:
             unifi_timeout: 105m
             with_other: false
             job_minutes: 120
-          - name: UniFi Network (3/3)
-            runner: ubuntu-24.04
-            harness: network
-            shard: '3'
-            unifi_run: ^TestIntegration[S-Z]
-            unifi_skip: ^TestIntegrationApplicability
-            measured_minutes: 52
-            unifi_timeout: 105m
-            with_other: false
-            job_minutes: 120
     steps: *leg-steps
 
-  wave4:
-    needs: wave3
-    # !cancelled() so a red leg in an earlier wave does not skip the
-    # legs after it. The rest is wave1's CI guard.
+  network-applicability:
+    needs: network-2
     if: >-
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
@@ -446,19 +450,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
-      fail-fast: false
       matrix:
         include:
-          - name: UniFi OS Server (seeded applicability)
-            runner: ubuntu-24.04
-            harness: uos-seeded
-            shard: 'applicability'
-            unifi_run: ^TestIntegrationApplicability
-            unifi_skip: ''
-            measured_minutes: 24
-            unifi_timeout: 105m
-            with_other: false
-            job_minutes: 120
           - name: UniFi Network (applicability)
             runner: ubuntu-24.04
             harness: network
@@ -471,15 +464,114 @@ jobs:
             job_minutes: 120
     steps: *leg-steps
 
-  # Aggregate the waves into one required check. GitHub creates a check per
-  # matrix leg but no parent, so branch protection would otherwise have to
-  # require each leg by name and be edited whenever a leg is added. Require
-  # this "Integration" check instead: it runs always() so it reports on every
-  # PR, and passes only when every wave succeeded (a wave's result
-  # aggregates its legs).
+  uos-3:
+    if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      matrix:
+        include:
+          - name: UniFi OS Server (3/3)
+            runner: ubuntu-24.04
+            harness: uos
+            shard: '3'
+            unifi_run: ^TestIntegration[P-Z]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 92
+            unifi_timeout: 140m
+            with_other: false
+            job_minutes: 155
+    steps: *leg-steps
+
+  uos-2:
+    needs: uos-3
+    if: >-
+      ${{ !cancelled() && (github.server_url == 'https://github.com' ||
+      github.event_name != 'pull_request') }}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      matrix:
+        include:
+          - name: UniFi OS Server (2/3)
+            runner: ubuntu-24.04
+            harness: uos
+            shard: '2'
+            unifi_run: ^TestIntegration[N-O]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 78
+            unifi_timeout: 120m
+            with_other: false
+            job_minutes: 135
+    steps: *leg-steps
+
+  network-3:
+    needs: uos-2
+    if: >-
+      ${{ !cancelled() && (github.server_url == 'https://github.com' ||
+      github.event_name != 'pull_request') }}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      matrix:
+        include:
+          - name: UniFi Network (3/3)
+            runner: ubuntu-24.04
+            harness: network
+            shard: '3'
+            unifi_run: ^TestIntegration[S-Z]
+            unifi_skip: ^TestIntegrationApplicability
+            measured_minutes: 52
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
+    steps: *leg-steps
+
+  seeded-applicability:
+    needs: network-3
+    if: >-
+      ${{ !cancelled() && (github.server_url == 'https://github.com' ||
+      github.event_name != 'pull_request') }}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      matrix:
+        include:
+          - name: UniFi OS Server (seeded applicability)
+            runner: ubuntu-24.04
+            harness: uos-seeded
+            shard: 'applicability'
+            unifi_run: ^TestIntegrationApplicability
+            unifi_skip: ''
+            measured_minutes: 24
+            unifi_timeout: 105m
+            with_other: false
+            job_minutes: 120
+    steps: *leg-steps
+
+  # Aggregate the legs into one required check. GitHub creates a check per
+  # leg but no parent, so branch protection would otherwise have to require
+  # each leg by name and be edited whenever a leg is added. Require this
+  # "Integration" check instead: it runs always() so it reports on every PR,
+  # and passes only when every leg succeeded.
   integration:
     name: Integration
-    needs: [wave1, wave2, wave3, wave4]
+    needs:
+      - network-1
+      - seeded-3
+      - seeded-2
+      - seeded-1
+      - uos-1
+      - network-2
+      - network-applicability
+      - uos-3
+      - uos-2
+      - network-3
+      - seeded-applicability
     # always() so it reports on every PR whatever the legs did -- but on the
     # github.com only, or the self-hosted CI aggregates legs this guard already
     # skipped there and reports a failure about nothing.
@@ -490,10 +582,17 @@ jobs:
       - name: Require every harness leg to pass
         env:
           RESULTS: >-
-            wave1=${{ needs.wave1.result }}
-            wave2=${{ needs.wave2.result }}
-            wave3=${{ needs.wave3.result }}
-            wave4=${{ needs.wave4.result }}
+            network-1=${{ needs.network-1.result }}
+            seeded-3=${{ needs.seeded-3.result }}
+            seeded-2=${{ needs.seeded-2.result }}
+            seeded-1=${{ needs.seeded-1.result }}
+            uos-1=${{ needs.uos-1.result }}
+            network-2=${{ needs.network-2.result }}
+            network-applicability=${{ needs.network-applicability.result }}
+            uos-3=${{ needs.uos-3.result }}
+            uos-2=${{ needs.uos-2.result }}
+            network-3=${{ needs.network-3.result }}
+            seeded-applicability=${{ needs.seeded-applicability.result }}
         run: |
           status=0
           for r in ${RESULTS}; do

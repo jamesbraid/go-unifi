@@ -2,7 +2,6 @@
 package integrationshards
 
 import (
-	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -49,7 +48,7 @@ func TestShardsCoverEveryIntegrationTestOnce(t *testing.T) {
 	wf := readWorkflow(t, root)
 	type leg struct{ run, skip *regexp.Regexp }
 	shards := map[string][]leg{}
-	for _, id := range wf.waves() {
+	for _, id := range wf.legJobs() {
 		for _, l := range wf.Jobs[id].Strategy.Matrix.Include {
 			if l.UnifiRun == "" {
 				t.Fatalf("%s leg %q has no unifi_run", id, l.Name)
@@ -116,14 +115,15 @@ func TestShardsCoverEveryIntegrationTestOnce(t *testing.T) {
 	t.Logf("%d unifi integration tests, each in exactly one leg of each of the %d harnesses it runs on", len(tests), len(shards))
 }
 
-// maxLegsPerWave caps how many legs run at once. Each leg holds one of the
-// CI runners' shared Docker builders for one to two and a half hours.
-const maxLegsPerWave = 3
+// maxLanes caps how many legs run at once. Each leg holds one of the CI
+// runners' shared Docker builders for one to two and a half hours.
+const maxLanes = 3
 
 // workflow is the part of integration.yaml the guards read.
 type workflow struct {
 	Jobs map[string]struct {
 		Needs    yaml.Node `yaml:"needs"`
+		If       string    `yaml:"if"`
 		Strategy struct {
 			Matrix struct {
 				Include []struct {
@@ -150,8 +150,8 @@ func readWorkflow(t *testing.T, root string) workflow {
 	return wf
 }
 
-// waves returns the IDs of the jobs that carry matrix legs, sorted.
-func (wf workflow) waves() []string {
+// legJobs returns the IDs of the jobs that carry matrix legs, sorted.
+func (wf workflow) legJobs() []string {
 	var ids []string
 	for id, j := range wf.Jobs {
 		if len(j.Strategy.Matrix.Include) > 0 {
@@ -179,42 +179,70 @@ func (wf workflow) needs(t *testing.T, id string) []string {
 	return out
 }
 
-// TestIntegrationWaves keeps the waves the workflow runs its legs in whole:
-// wave1, wave2, ... each of at most maxLegsPerWave legs, each after the one
-// before it, and all of them needed by the Integration job, so a leg in a
-// wave it does not wait for cannot pass the required check unseen.
-func TestIntegrationWaves(t *testing.T) {
+// TestIntegrationLanes keeps the lanes the workflow runs its legs in whole.
+// A lane is a chain of jobs of one leg each, every job after the first
+// needing the one before it, so at most maxLanes legs run at once. A job that
+// needs nothing starts a lane, so a job that lost its needs shows up as one
+// lane too many. A follower must run after a red leg too (!cancelled()), and
+// the Integration job must need every leg, so no leg can pass the required
+// check unseen.
+func TestIntegrationLanes(t *testing.T) {
 	root, err := filepath.Abs("../..")
 	if err != nil {
 		t.Fatal(err)
 	}
 	wf := readWorkflow(t, root)
-	waves := wf.waves()
-	if len(waves) == 0 {
+	legs := wf.legJobs()
+	if len(legs) == 0 {
 		t.Fatal("found no matrix legs in integration.yaml")
 	}
-	names := map[string]string{}
-	for i, id := range waves {
-		if want := fmt.Sprintf("wave%d", i+1); id != want {
-			t.Errorf("matrix job %s, want %s: waves are wave1, wave2, ... in order", id, want)
+	var heads []string
+	followers := map[string][]string{}
+	for _, id := range legs {
+		if n := len(wf.Jobs[id].Strategy.Matrix.Include); n != 1 {
+			t.Errorf("%s has %d legs, want 1: a lane runs one leg at a time", id, n)
+		}
+		needs := wf.needs(t, id)
+		if len(needs) == 0 {
+			heads = append(heads, id)
 			continue
 		}
-		legs := wf.Jobs[id].Strategy.Matrix.Include
-		if len(legs) > maxLegsPerWave {
-			t.Errorf("%s has %d legs, more than the %d that may run at once", id, len(legs), maxLegsPerWave)
+		if len(needs) > 1 {
+			t.Errorf("%s needs %v, so it is in more than one lane", id, needs)
 		}
-		for _, l := range legs {
-			if other, ok := names[l.Name]; ok {
-				t.Errorf("leg %q is in both %s and %s", l.Name, other, id)
+		for _, n := range needs {
+			if !slices.Contains(legs, n) {
+				t.Errorf("%s needs %s, which carries no leg", id, n)
 			}
-			names[l.Name] = id
+			followers[n] = append(followers[n], id)
 		}
-		var want []string
-		if i > 0 {
-			want = []string{waves[i-1]}
+		if !strings.Contains(wf.Jobs[id].If, "!cancelled()") {
+			t.Errorf("%s has no !cancelled() in its if, so a red %s skips the rest of its lane", id, strings.Join(needs, ", "))
 		}
-		if got := wf.needs(t, id); !slices.Equal(got, want) {
-			t.Errorf("%s needs %v, want %v", id, got, want)
+	}
+	if len(heads) > maxLanes {
+		t.Errorf("%d lanes start at %v, more than the %d legs that may run at once: "+
+			"a job that needs nothing starts a lane, so check each needs the one before it", len(heads), heads, maxLanes)
+	}
+	lane := map[string]string{}
+	for _, head := range heads {
+		for todo := []string{head}; len(todo) > 0; {
+			id := todo[0]
+			todo = todo[1:]
+			if _, seen := lane[id]; seen {
+				// Already reported: a job with several needs, or a cycle.
+				continue
+			}
+			lane[id] = head
+			if next := followers[id]; len(next) > 1 {
+				t.Errorf("%v all need %s, so the lane from %s splits and runs them side by side", next, id, head)
+			}
+			todo = append(todo, followers[id]...)
+		}
+	}
+	for _, id := range legs {
+		if _, ok := lane[id]; !ok {
+			t.Errorf("%s is in no lane: following its needs back reaches no job that needs nothing", id)
 		}
 	}
 	if _, ok := wf.Jobs["integration"]; !ok {
@@ -222,7 +250,7 @@ func TestIntegrationWaves(t *testing.T) {
 	}
 	got := wf.needs(t, "integration")
 	slices.Sort(got)
-	if !slices.Equal(got, waves) {
-		t.Errorf("the integration job needs %v, want every wave %v", got, waves)
+	if !slices.Equal(got, legs) {
+		t.Errorf("the integration job needs %v, want every leg %v", got, legs)
 	}
 }
