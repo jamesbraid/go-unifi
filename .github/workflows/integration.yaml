@@ -17,9 +17,12 @@ name: Integration
 #   Integration       the aggregate parent -- require THIS in branch
 #                     protection, not the per-leg checks (see the job below).
 #
-# Every leg runs on ubuntu-24.04, a label GitHub's hosted runners and the
-# self-hosted CI's Docker builders both carry, so one label serves both.
-# The UniFi OS images are multi-arch, and the self-hosted builders are amd64.
+# Every leg needs Docker. On GitHub it runs on ubuntu-24.04. The self-hosted
+# CI serves its ubuntu-* labels from container runners without Docker, so
+# there the repository variable CI_DOCKER_RUNNER (docker) sends the legs to
+# its Docker builders; GitHub has no such variable and falls back to
+# ubuntu-24.04. The UniFi OS images are multi-arch, and the self-hosted
+# builders are amd64.
 # There the suite runs nightly and on dispatch; its pull requests
 # do not boot controllers, and a nightly run plus a dispatch before a
 # release is the gate.
@@ -68,6 +71,13 @@ jobs:
   # orders jobs the same way on the self-hosted CI and on GitHub. A leg must
   # stay a job of its own, because the self-hosted CI ends any job at 180m.
   #
+  # The self-hosted CI starts a follower only when a runner reports a
+  # finished job. If a runner never reports its result, the CI fails the
+  # job as a zombie 10m later, but that path does not start the job's
+  # follower: when nothing else in the run is still running, the follower
+  # stays "blocked" until the CI cancels jobs that waited 24h. Cancel such
+  # a run by hand.
+  #
   # A slow leg holds up only the legs behind it in its own lane, so the
   # lanes are balanced by their total measured_minutes plus
   # other_measured_minutes:
@@ -86,7 +96,7 @@ jobs:
     # Self-hosted CI: scheduled and dispatched runs only (see the header).
     if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     # A job may run at most 180m, so a harness whose unifi package outgrew one
     # job is split into shards by test name, each with limits derived from
     # measurement (see the matrix).
@@ -128,7 +138,6 @@ jobs:
       matrix:
         include:
           - name: UniFi Network (1/3)
-            runner: ubuntu-24.04
             harness: network
             shard: '1'
             unifi_run: ^TestIntegration[A-M]
@@ -333,13 +342,12 @@ jobs:
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi OS Server (seeded 3/3)
-            runner: ubuntu-24.04
             harness: uos-seeded
             shard: '3'
             unifi_run: ^TestIntegration[S-Z]
@@ -356,13 +364,12 @@ jobs:
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi OS Server (seeded 2/3)
-            runner: ubuntu-24.04
             harness: uos-seeded
             shard: '2'
             unifi_run: ^TestIntegration[G-R]
@@ -376,13 +383,12 @@ jobs:
   seeded-1:
     if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi OS Server (seeded 1/3)
-            runner: ubuntu-24.04
             harness: uos-seeded
             shard: '1'
             unifi_run: ^TestIntegration[A-F]
@@ -400,13 +406,12 @@ jobs:
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi OS Server (1/3)
-            runner: ubuntu-24.04
             harness: uos
             shard: '1'
             unifi_run: ^TestIntegration[A-M]
@@ -424,13 +429,12 @@ jobs:
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi Network (2/3)
-            runner: ubuntu-24.04
             harness: network
             shard: '2'
             unifi_run: ^TestIntegration[N-R]
@@ -447,13 +451,12 @@ jobs:
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi Network (applicability)
-            runner: ubuntu-24.04
             harness: network
             shard: 'applicability'
             unifi_run: ^TestIntegrationApplicability
@@ -467,13 +470,12 @@ jobs:
   uos-3:
     if: github.server_url == 'https://github.com' || github.event_name != 'pull_request'
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi OS Server (3/3)
-            runner: ubuntu-24.04
             harness: uos
             shard: '3'
             unifi_run: ^TestIntegration[P-Z]
@@ -490,13 +492,12 @@ jobs:
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi OS Server (2/3)
-            runner: ubuntu-24.04
             harness: uos
             shard: '2'
             unifi_run: ^TestIntegration[N-O]
@@ -513,13 +514,12 @@ jobs:
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi Network (3/3)
-            runner: ubuntu-24.04
             harness: network
             shard: '3'
             unifi_run: ^TestIntegration[S-Z]
@@ -536,13 +536,12 @@ jobs:
       ${{ !cancelled() && (github.server_url == 'https://github.com' ||
       github.event_name != 'pull_request') }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       matrix:
         include:
           - name: UniFi OS Server (seeded applicability)
-            runner: ubuntu-24.04
             harness: uos-seeded
             shard: 'applicability'
             unifi_run: ^TestIntegrationApplicability
@@ -556,8 +555,8 @@ jobs:
   # Aggregate the legs into one required check. GitHub creates a check per
   # leg but no parent, so branch protection would otherwise have to require
   # each leg by name and be edited whenever a leg is added. Require this
-  # "Integration" check instead: it runs always() so it reports on every PR,
-  # and passes only when every leg succeeded.
+  # "Integration" check instead: it runs always() so it reports whatever the
+  # legs did, and passes only when every leg succeeded.
   integration:
     name: Integration
     needs:
@@ -572,10 +571,12 @@ jobs:
       - uos-2
       - network-3
       - seeded-applicability
-    # always() so it reports on every PR whatever the legs did -- but on the
-    # github.com only, or the self-hosted CI aggregates legs this guard already
-    # skipped there and reports a failure about nothing.
-    if: always() && github.server_url == 'https://github.com'
+    # always() so it reports whatever the legs did, under the legs' own
+    # guard: on the self-hosted CI's pull requests the legs are skipped, and
+    # aggregating them there would report a failure about nothing.
+    if: >-
+      ${{ always() && (github.server_url == 'https://github.com' ||
+      github.event_name != 'pull_request') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

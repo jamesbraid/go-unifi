@@ -124,6 +124,7 @@ type workflow struct {
 	Jobs map[string]struct {
 		Needs    yaml.Node `yaml:"needs"`
 		If       string    `yaml:"if"`
+		RunsOn   string    `yaml:"runs-on"`
 		Strategy struct {
 			Matrix struct {
 				Include []struct {
@@ -184,8 +185,8 @@ func (wf workflow) needs(t *testing.T, id string) []string {
 // needing the one before it, so at most maxLanes legs run at once. A job that
 // needs nothing starts a lane, so a job that lost its needs shows up as one
 // lane too many. A follower must run after a red leg too (!cancelled()), and
-// the Integration job must need every leg, so no leg can pass the required
-// check unseen.
+// the Integration job must need every leg and run whatever they did, so no
+// leg can pass the required check unseen.
 func TestIntegrationLanes(t *testing.T) {
 	root, err := filepath.Abs("../..")
 	if err != nil {
@@ -216,8 +217,9 @@ func TestIntegrationLanes(t *testing.T) {
 			}
 			followers[n] = append(followers[n], id)
 		}
-		if !strings.Contains(wf.Jobs[id].If, "!cancelled()") {
-			t.Errorf("%s has no !cancelled() in its if, so a red %s skips the rest of its lane", id, strings.Join(needs, ", "))
+		if !runsAfterFailure(wf.Jobs[id].If, "!cancelled()") {
+			t.Errorf("%s has if %q, want ${{ !cancelled() && ... }}, so a red %s does not skip the rest of its lane",
+				id, wf.Jobs[id].If, strings.Join(needs, ", "))
 		}
 	}
 	if len(heads) > maxLanes {
@@ -252,5 +254,66 @@ func TestIntegrationLanes(t *testing.T) {
 	slices.Sort(got)
 	if !slices.Equal(got, legs) {
 		t.Errorf("the integration job needs %v, want every leg %v", got, legs)
+	}
+	if !runsAfterFailure(wf.Jobs["integration"].If, "always()") {
+		t.Errorf("the integration job has if %q, want ${{ always() && ... }}, so it reports when a leg fails",
+			wf.Jobs["integration"].If)
+	}
+}
+
+// runsAfterFailure reports whether a job's if lets it run after a job it
+// needs failed: the expression must open with the status function given,
+// alone or ANDed with the rest. GitHub and the self-hosted CI both start
+// such a job when a job it needs failed; on the self-hosted CI that was
+// measured for ${{ !cancelled() && ... }}. Without a status function both add an implicit
+// success(), which skips the job instead, and a success() or failure() call
+// in the rest would do the same. The ${{ }} wrapper is required because YAML
+// reads a plain scalar that starts with ! as a tag.
+func runsAfterFailure(cond, status string) bool {
+	cond = strings.TrimSpace(cond)
+	inner, ok := strings.CutPrefix(cond, "${{")
+	if !ok {
+		return false
+	}
+	inner, ok = strings.CutSuffix(inner, "}}")
+	if !ok {
+		return false
+	}
+	inner = strings.TrimSpace(inner)
+	rest, ok := strings.CutPrefix(inner, status)
+	if !ok {
+		return false
+	}
+	rest = strings.TrimSpace(rest)
+	if rest != "" && !strings.HasPrefix(rest, "&&") {
+		return false
+	}
+	return !strings.Contains(rest, "success()") && !strings.Contains(rest, "failure()")
+}
+
+// dockerRunner is the runs-on every leg uses. The self-hosted CI serves its
+// ubuntu-* labels from runners without Docker, and sets the repository
+// variable CI_DOCKER_RUNNER to a label its Docker builders carry. GitHub has
+// no such variable, so there the leg runs on ubuntu-24.04.
+const dockerRunner = "${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}"
+
+// TestIntegrationLegsRunOnDockerRunners fails when a leg's runs-on is not
+// dockerRunner. A leg on a plain ubuntu-* label lands on a runner without
+// Docker on the self-hosted CI, where every test dies at harness setup with
+// "rootless Docker not found".
+func TestIntegrationLegsRunOnDockerRunners(t *testing.T) {
+	root, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wf := readWorkflow(t, root)
+	legs := wf.legJobs()
+	if len(legs) == 0 {
+		t.Fatal("found no matrix legs in integration.yaml")
+	}
+	for _, id := range legs {
+		if got := wf.Jobs[id].RunsOn; got != dockerRunner {
+			t.Errorf("%s runs on %q, want %q", id, got, dockerRunner)
+		}
 	}
 }
