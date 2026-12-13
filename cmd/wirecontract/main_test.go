@@ -121,3 +121,50 @@ func TestSchemaSourceNamesWhereEachTypeCameFrom(t *testing.T) {
 		}
 	}
 }
+
+// TestResourcesCarryCollectionAndEnvelope checks the published markers against
+// the cases that make them worth publishing: a v2 type whose secrets are keyed
+// by a collection no API path names, a v1 type with the full envelope, and a v2
+// type whose own id replaced the envelope's.
+func TestResourcesCarryCollectionAndEnvelope(t *testing.T) {
+	contract := wirecontract.Contract{Types: map[string]wirecontract.Type{}}
+	sources, err := schemaSources("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := addPackage(&contract, "../..", "unifi", sources["unifi"]); err != nil {
+		t.Fatal(err)
+	}
+	envelope := func(name string) []string {
+		var out []string
+		for _, f := range contract.Types["unifi."+name].Fields {
+			if f.Envelope {
+				out = append(out, f.Wire)
+			}
+		}
+		slices.Sort(out)
+		return out
+	}
+	for name, want := range map[string]struct {
+		collection string
+		envelope   []string
+	}{
+		"WireGuardPeer":       {"wireguardpeer", []string{"_id"}},
+		"Network":             {"networkconf", []string{"_id", "attr_hidden", "attr_hidden_id", "attr_no_delete", "attr_no_edit", "site_id"}},
+		"NetworkMembersGroup": {"networkmembersgroup", nil},
+	} {
+		if got := contract.Types["unifi."+name].Collection; got != want.collection {
+			t.Errorf("%s collection = %q, want %q", name, got, want.collection)
+		}
+		if got := envelope(name); !slices.Equal(got, want.envelope) {
+			t.Errorf("%s envelope = %v, want %v", name, got, want.envelope)
+		}
+	}
+	nested, ok := contract.Types["unifi.FirewallPolicySource"]
+	if !ok {
+		t.Fatal("unifi.FirewallPolicySource is not in the contract")
+	}
+	if nested.Collection != "" {
+		t.Errorf("nested FirewallPolicySource carries collection %q; only resource types should", nested.Collection)
+	}
+}

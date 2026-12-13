@@ -771,6 +771,7 @@ func main() {
 	// resource the schema no longer defines is reported rather than emitted
 	// against nothing.
 	generatedResources := map[string]bool{}
+	unifiResources := map[string]resourceIndexEntry{}
 
 	// Schema validation patterns, accumulated across every resource and
 	// written out per package once the loop finishes.
@@ -1039,6 +1040,11 @@ func main() {
 			panic(err)
 		}
 		generatedResources[resource.StructName] = true
+		// A settings document's envelope is BaseSetting, which the settings
+		// package declares by hand, so only unifi resources are indexed.
+		if !resource.IsSetting() {
+			unifiResources[resource.StructName] = resourceIndex(resource)
+		}
 
 		// Capture the schema's validation patterns before the template
 		// renders them into comments, so they can be emitted as consumable
@@ -1153,6 +1159,14 @@ const (
 		panic(fmt.Errorf("render sensitive file: %w", err))
 	}
 	writeGenerated(filepath.Join(outDir, "sensitive.generated.go"), sensitiveGo)
+
+	// Each resource's collection and envelope, which cmd/wirecontract
+	// publishes, so a consumer need not rebuild either from the Go types.
+	resourcesGo, err := renderResourcesFile("unifi", unifiResources)
+	if err != nil {
+		panic(fmt.Errorf("render resources file: %w", err))
+	}
+	writeGenerated(filepath.Join(outDir, "resources.generated.go"), resourcesGo)
 
 	// The measured coercion floors, exported so a caller can know before
 	// writing that the controller will silently rewrite a value.

@@ -16,42 +16,49 @@
       "api_paths": [
         "apgroups"
       ],
+      "collection": "apgroups",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "device_macs",
@@ -88,42 +95,49 @@
       "api_paths": [
         "account"
       ],
+      "collection": "account",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "filter_ids",
@@ -196,42 +210,49 @@
       "api_paths": [
         "bgp/config"
       ],
+      "collection": "bgpconfig",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "frr_bgpd_config",
@@ -298,42 +319,49 @@
       "api_paths": [
         "broadcastgroup"
       ],
+      "collection": "broadcastgroup",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "member_table",
@@ -358,42 +386,49 @@
       "api_paths": [
         "channelplan"
       ],
+      "collection": "channelplan",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "date",
@@ -463,48 +498,56 @@
       "api_paths": [
         "user"
       ],
+      "collection": "user",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "display_name",
           "go_name": "DisplayName",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "blocked",
@@ -625,42 +668,49 @@
       "api_paths": [
         "usergroup"
       ],
+      "collection": "usergroup",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "name",
@@ -688,6 +738,7 @@
       "generated": true,
       "schema_resource": "ClientInfo",
       "schema_source": "classes",
+      "collection": "clientinfo",
       "fields": [
         {
           "wire": "ai_icon",
@@ -2036,42 +2087,49 @@
         "content-filtering",
         "content-filtering/create"
       ],
+      "collection": "contentfiltering",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "allow_list",
@@ -2252,42 +2310,49 @@
       "api_paths": [
         "dhcpoption"
       ],
+      "collection": "dhcpoption",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "code",
@@ -2330,42 +2395,49 @@
       "api_paths": [
         "static-dns"
       ],
+      "collection": "dnsrecord",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "cloud_template",
@@ -2483,42 +2555,49 @@
       "api_paths": [
         "dashboard"
       ],
+      "collection": "dashboard",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "controller_version",
@@ -2594,48 +2673,56 @@
       "api_paths": [
         "device"
       ],
+      "collection": "device",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "mac",
           "go_name": "MAC",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "adopted",
@@ -4960,12 +5047,14 @@
       "generated": true,
       "schema_resource": "DeviceTag",
       "schema_source": "classes",
+      "collection": "devicetag",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "device_mac_additions",
@@ -5128,42 +5217,49 @@
       "api_paths": [
         "dpiapp"
       ],
+      "collection": "dpiapp",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "apps",
@@ -5224,42 +5320,49 @@
       "api_paths": [
         "dpigroup"
       ],
+      "collection": "dpigroup",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "dpiapp_ids",
@@ -5290,42 +5393,49 @@
       "api_paths": [
         "dynamicdns"
       ],
+      "collection": "dynamicdns",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "custom_service",
@@ -5386,42 +5496,49 @@
       "api_paths": [
         "firewallgroup"
       ],
+      "collection": "firewallgroup",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "description",
@@ -5476,42 +5593,49 @@
       "api_paths": [
         "firewall-policies"
       ],
+      "collection": "firewallpolicy",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "action",
@@ -6076,42 +6200,49 @@
       "api_paths": [
         "firewallrule"
       ],
+      "collection": "firewallrule",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "action",
@@ -6323,42 +6454,49 @@
       "api_paths": [
         "firewall/zone"
       ],
+      "collection": "firewallzone",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "cloud_template",
@@ -6458,42 +6596,49 @@
       "api_paths": [
         "hotspot2conf"
       ],
+      "collection": "hotspot2conf",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "anqp_domain_id",
@@ -7172,42 +7317,49 @@
       "api_paths": [
         "hotspotop"
       ],
+      "collection": "hotspotop",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "name",
@@ -7238,42 +7390,49 @@
       "api_paths": [
         "hotspotpackage"
       ],
+      "collection": "hotspotpackage",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "amount",
@@ -7460,42 +7619,49 @@
       "api_paths": [
         "mediafile"
       ],
+      "collection": "mediafile",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "name",
@@ -7514,42 +7680,49 @@
       "api_paths": [
         "nat"
       ],
+      "collection": "nat",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "description",
@@ -7790,42 +7963,49 @@
       "api_paths": [
         "networkconf"
       ],
+      "collection": "networkconf",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "x_auth_key",
@@ -9498,6 +9678,7 @@
         "network-members-group",
         "network-members-groups"
       ],
+      "collection": "networkmembersgroup",
       "fields": [
         {
           "wire": "id",
@@ -9630,42 +9811,49 @@
       "api_paths": [
         "ospf/router"
       ],
+      "collection": "ospfrouter",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "announce_default_route",
@@ -9867,42 +10055,49 @@
       "api_paths": [
         "portforward"
       ],
+      "collection": "portforward",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "destination_ip",
@@ -10020,42 +10215,49 @@
       "api_paths": [
         "portconf"
       ],
+      "collection": "portconf",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "autoneg",
@@ -10599,42 +10801,49 @@
       "api_paths": [
         "radiusprofile"
       ],
+      "collection": "radiusprofile",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "accounting_enabled",
@@ -10824,42 +11033,49 @@
       "api_paths": [
         "routing"
       ],
+      "collection": "routing",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "enabled",
@@ -10932,42 +11148,49 @@
       "api_paths": [
         "scheduletask"
       ],
+      "collection": "scheduletask",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "action",
@@ -11047,12 +11270,14 @@
       "generated": true,
       "schema_resource": "Site",
       "schema_source": "overrides",
+      "collection": "site",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "desc",
@@ -11074,6 +11299,7 @@
       "generated": true,
       "schema_resource": "SiteHealth",
       "schema_source": "overrides",
+      "collection": "sitehealth",
       "fields": [
         {
           "wire": "drops",
@@ -11389,42 +11615,49 @@
       "api_paths": [
         "spatialrecord"
       ],
+      "collection": "spatialrecord",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "devices",
@@ -11497,36 +11730,42 @@
       "api_paths": [
         "trafficroutes"
       ],
+      "collection": "trafficroute",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "cloud_template",
@@ -11926,42 +12165,49 @@
       "api_paths": [
         "wlanconf"
       ],
+      "collection": "wlanconf",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "advertise_device_name_in_beacon",
@@ -12694,42 +12940,49 @@
       "api_paths": [
         "wlangroup"
       ],
+      "collection": "wlangroup",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "site_id",
           "go_name": "SiteID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden",
           "go_name": "Hidden",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_hidden_id",
           "go_name": "HiddenID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_delete",
           "go_name": "NoDelete",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "attr_no_edit",
           "go_name": "NoEdit",
           "go_type": "bool",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "name",
@@ -13168,12 +13421,14 @@
       "generated": true,
       "schema_resource": "WireGuardPeer",
       "schema_source": "classes",
+      "collection": "wireguardpeer",
       "fields": [
         {
           "wire": "_id",
           "go_name": "ID",
           "go_type": "string",
-          "omit_empty": true
+          "omit_empty": true,
+          "envelope": true
         },
         {
           "wire": "allowed_ips",

@@ -79,6 +79,12 @@ type Provenance struct {
 // "overrides" for the legacy site documents the controller ships no
 // definition for. A nested type has its resource's source. It is empty for a
 // hand-written type.
+//
+// Collection is the controller's collection name for a generated unifi
+// resource type, v1 or v2 ("networkconf", "wireguardpeer"): the key
+// unifi.SensitiveFieldsByCollection uses. It is empty for a nested type, a
+// settings document (all of which are the "setting" collection) and a
+// hand-written type.
 type Type struct {
 	Package        string   `json:"package"`
 	GoName         string   `json:"go_name"`
@@ -86,6 +92,7 @@ type Type struct {
 	SchemaResource string   `json:"schema_resource,omitempty"`
 	SchemaSource   string   `json:"schema_source,omitempty"`
 	APIPaths       []string `json:"api_paths,omitempty"`
+	Collection     string   `json:"collection,omitempty"`
 	Embeds         []string `json:"embeds,omitempty"`
 	Fields         []Field  `json:"fields"`
 }
@@ -98,11 +105,18 @@ type Type struct {
 // OmitEmpty is always present, because absent would be indistinguishable from a
 // deliberate false -- and false is the case that matters, since the key is then on
 // every write whether the caller set it or not.
+//
+// Envelope marks a field of a generated unifi resource type that belongs to the
+// document envelope the controller adds to every stored object (its id, site and
+// hidden and no-edit flags) rather than to the resource itself, as
+// unifi.EnvelopeFields lists. A settings document's envelope is the embedded
+// BaseSetting.
 type Field struct {
 	Wire      string `json:"wire"`
 	GoName    string `json:"go_name"`
 	GoType    string `json:"go_type"`
 	OmitEmpty bool   `json:"omit_empty"`
+	Envelope  bool   `json:"envelope,omitempty"`
 }
 
 // Load parses the embedded artifact.

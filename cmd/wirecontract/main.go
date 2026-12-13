@@ -206,6 +206,9 @@ func addPackage(contract *wirecontract.Contract, root, pkg string, sources map[s
 			}
 		}
 		for _, declaredType := range declared {
+			if pkg == "unifi" {
+				markResource(&declaredType)
+			}
 			contract.Types[pkg+"."+declaredType.GoName] = declaredType
 		}
 	}
@@ -352,4 +355,18 @@ func projectBehavior(
 		}
 	}
 	return out, controller, nil
+}
+
+// markResource copies a generated unifi resource's collection and envelope
+// from the tables the generator wrote beside it, so both have one source.
+func markResource(t *wirecontract.Type) {
+	collection, ok := unifi.ResourceCollections[t.GoName]
+	if !ok {
+		return
+	}
+	t.Collection = collection
+	envelope := unifi.EnvelopeFields[t.GoName]
+	for i := range t.Fields {
+		t.Fields[i].Envelope = slices.Contains(envelope, t.Fields[i].Wire)
+	}
 }
