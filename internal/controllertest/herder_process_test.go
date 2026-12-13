@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"strings"
@@ -15,14 +14,17 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"oddparts.dev/unifi-emu/herder"
 )
 
-// These tests drive the adapter against a stand-in herder — this very test
-// binary, re-executed — because the mechanics that matter most are the ones a
-// pure in-memory test cannot see. exec.Command versus exec.CommandContext,
-// closing stdin, and the SIGTERM teardown are all invisible to a test that
-// only feeds bytes to herderStream: break any of them and such a suite stays
-// green while every real run leaks containers.
+// These tests drive StartDevices, and the herder client under it, against a
+// stand-in herder — this very test binary, re-executed. The client has its
+// own tests; these pin what this fixture relies on it for: the command line
+// it builds from the environment, stdin closed behind the request, a
+// cancelled test context leaving the child alive for its SIGTERM teardown,
+// and a bad run failing the test with the herder's stderr attached. Break
+// any of them and every real run leaks containers or hides a dead fleet.
 const (
 	// fakeHerderEnv switches this binary into stand-in-herder mode.
 	fakeHerderEnv = "CONTROLLERTEST_FAKE_HERDER"
@@ -58,7 +60,7 @@ func TestFakeHerderProcess(t *testing.T) {
 	os.Exit(runFakeHerder(mode))
 }
 
-// runFakeHerder implements just enough of the herder to exercise the adapter:
+// runFakeHerder implements just enough of the herder to exercise the fixture:
 // the flag surface, the started/ready/stopped ordering, one identity per
 // requested device, and a SIGTERM that produces a clean terminal event.
 func runFakeHerder(mode string) int {
@@ -74,7 +76,7 @@ func runFakeHerder(mode string) int {
 	fs.StringVar(&report.SyntheticImage, "synthetic-image", "", "")
 	fs.StringVar(&report.StartupTimeout, "startup-timeout", "", "")
 	fs.StringVar(&report.StopTimeout, "stop-timeout", "", "")
-	// Everything after the separator is the adapter's command line; the
+	// Everything after the separator is the fixture's command line; the
 	// leading arguments belong to the test binary that is standing in.
 	args := os.Args[1:]
 	for i, a := range args {
@@ -99,7 +101,7 @@ func runFakeHerder(mode string) int {
 	}
 	emit(map[string]any{"protocol": 1, "event": "started", "run_id": runID})
 
-	// Reading to EOF is the point: if the adapter ever stops closing stdin
+	// Reading to EOF is the point: if the fixture ever stops closing stdin
 	// this blocks forever and the parent test times out rather than passing.
 	raw, err := io.ReadAll(os.Stdin)
 	if err != nil {
@@ -130,18 +132,12 @@ func runFakeHerder(mode string) int {
 			"ip":     "172.28.0.4",
 		})
 	}
-	// Device logs belong on stderr, and enough of them to prove the adapter
+	// Device logs belong on stderr, and enough of them to prove the fixture
 	// drains that pipe too: a fixture that only read stdout would wedge here.
 	for i := range 200 {
 		fmt.Fprintf(os.Stderr, "fake herder: device log line %d\n", i)
 	}
 	emit(map[string]any{"protocol": 1, "event": "ready", "run_id": runID, "devices": devices})
-
-	if mode == "deaf" {
-		// Never answer the signal: the adapter must give up and kill it
-		// rather than wait forever.
-		select {}
-	}
 
 	sig := <-signals
 	report.Signal = sig.String()
@@ -169,12 +165,21 @@ func runFakeHerder(mode string) int {
 	}
 
 	emit(map[string]any{"protocol": 1, "event": "stopped", "run_id": runID, "reason": "signal"})
+	if mode == "twoterminals" {
+		// A failure after the clean stop: the run must not read as clean.
+		emit(map[string]any{
+			"protocol": 1, "event": "failed", "run_id": runID,
+			"phase": "runtime", "code": "device_exited",
+			"message":          "one or more device containers exited",
+			"cleanup_complete": true, "devices": []any{},
+		})
+	}
 	return 0
 }
 
-// fakeHerder points the adapter at this test binary in stand-in mode and
+// fakeHerder points the fixture at this test binary in stand-in mode and
 // returns the path of the report the child will write. The shim is a script
-// because the adapter builds the herder's whole command line itself, and the
+// because the fixture builds the herder's whole command line itself, and the
 // test binary needs its own -test.run before any of it.
 func fakeHerder(t *testing.T, mode string) string {
 	t.Helper()
@@ -216,7 +221,7 @@ func testController() *Controller {
 }
 
 // TestStartDevicesDrivesTheHerderProcess walks the whole child lifecycle: the
-// command line the adapter builds, the request reaching stdin and stdin being
+// command line the fixture builds, the request reaching stdin and stdin being
 // closed behind it, the identities coming back from ready, and cleanup ending
 // the run with SIGTERM rather than a kill.
 func TestStartDevicesDrivesTheHerderProcess(t *testing.T) {
@@ -255,7 +260,7 @@ func TestStartDevicesDrivesTheHerderProcess(t *testing.T) {
 		t.Errorf("child saw --synthetic-image %q", got.SyntheticImage)
 	}
 	if !got.StdinClosed {
-		t.Error("child never reached EOF on stdin; the adapter must close it after the request")
+		t.Error("child never reached EOF on stdin; the fixture must close it after the request")
 	}
 	want := `{"version":1,"devices":[{"model":"USM8P"},{"model":"UXGENT"}]}`
 	if string(got.Request) != want {
@@ -284,7 +289,7 @@ func TestStartDevicesOmitsTheImageFlagWhenUnset(t *testing.T) {
 }
 
 // TestStartDevicesSurvivesContextCancellation is the regression test for the
-// single most load-bearing line in the adapter: exec.Command, never
+// single most load-bearing property of the client: exec.Command, never
 // exec.CommandContext. Cancelling the test's context after the fleet is up
 // must not touch the child — it must still be alive to receive the SIGTERM
 // that makes it remove its containers. Under CommandContext the cancel kills
@@ -316,6 +321,7 @@ func TestStartDevicesSurvivesContextCancellation(t *testing.T) {
 type recordingReporter struct {
 	mu     sync.Mutex
 	errors []string
+	logs   []string
 }
 
 func (r *recordingReporter) Errorf(format string, args ...any) {
@@ -324,8 +330,13 @@ func (r *recordingReporter) Errorf(format string, args ...any) {
 	r.errors = append(r.errors, fmt.Sprintf(format, args...))
 }
 
-func (r *recordingReporter) Logf(string, ...any) {}
-func (r *recordingReporter) Helper()             {}
+func (r *recordingReporter) Logf(format string, args ...any) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.logs = append(r.logs, fmt.Sprintf(format, args...))
+}
+
+func (r *recordingReporter) Helper() {}
 
 func (r *recordingReporter) Failed() bool {
 	r.mu.Lock()
@@ -339,41 +350,42 @@ func (r *recordingReporter) joined() string {
 	return strings.Join(r.errors, "\n")
 }
 
-// spawnReadyHerder drives the already-configured stand-in herder to its
-// ready milestone by hand — spawn, request over stdin, stdin closed — for
-// the teardown tests, which need the run live but cannot go through
-// StartDevices because they assert on stop's own failure reporting.
-func spawnReadyHerder(t *testing.T) (*herder, *exec.Cmd) {
-	t.Helper()
-
-	cmd := exec.Command(os.Getenv(herderBinEnv), "--network", "n",
-		"--inform-url", "http://172.28.0.2:8080/inform", "--devices", "-")
-	h, stdin, err := spawnHerder(cmd)
-	if err != nil {
-		t.Fatalf("spawn stand-in herder: %v", err)
-	}
-	if err := encodeDeviceRequest(stdin, []DeviceRequest{{Model: "USM8P"}}); err != nil {
-		t.Fatalf("write request: %v", err)
-	}
-	if err := stdin.Close(); err != nil {
-		t.Fatalf("close stdin: %v", err)
-	}
-	if ready := h.stream.awaitReady(context.Background(), 30*time.Second); ready == nil {
-		t.Fatal("stand-in herder never became ready")
-	}
-	return h, cmd
+func (r *recordingReporter) logged() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return strings.Join(r.logs, "\n")
 }
 
-// TestHerderStopReportsATerminalFailure proves a run that ends in `failed`
-// rather than `stopped` fails the test and names the code and phase, instead
-// of being written off as an ordinary teardown. A fleet that died under the
-// test measuring it must never leave that test green.
-func TestHerderStopReportsATerminalFailure(t *testing.T) {
+// startReadyHerder runs the already-configured stand-in herder through the
+// client to its ready milestone, for the tests that assert on stopHerder's
+// own failure reporting and so cannot go through StartDevices.
+func startReadyHerder(t *testing.T) *herder.Run {
+	t.Helper()
+
+	run, err := herder.Start(herderOptions(testController(), []DeviceRequest{{Model: "USM8P"}}))
+	if err != nil {
+		t.Fatalf("start stand-in herder: %v", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if _, err := run.Ready(ctx); err != nil {
+		_ = run.Stop()
+		t.Fatalf("stand-in herder never became ready: %v", err)
+	}
+	return run
+}
+
+// TestStopHerderReportsATerminalFailure proves a run that ends in `failed`
+// rather than `stopped` fails the test, names the code and phase, and gets
+// the herder's stderr attached, instead of being written off as an ordinary
+// teardown. A fleet that died under the test measuring it must never leave
+// that test green.
+func TestStopHerderReportsATerminalFailure(t *testing.T) {
 	fakeHerder(t, "failterminal")
-	h, _ := spawnReadyHerder(t)
+	run := startReadyHerder(t)
 
 	rec := &recordingReporter{}
-	h.stop(rec)
+	stopHerder(rec, run)
 
 	got := rec.joined()
 	if !rec.Failed() {
@@ -384,50 +396,64 @@ func TestHerderStopReportsATerminalFailure(t *testing.T) {
 			t.Errorf("teardown reported %q, want it to name %q", got, want)
 		}
 	}
+	if !strings.Contains(rec.logged(), "fake herder: device log line") {
+		t.Error("a failed teardown did not attach the herder's stderr")
+	}
 }
 
-// TestHerderStopKillsAChildThatIgnoresSIGTERM proves teardown is bounded. A
-// child that never answers the signal must be killed and reaped and the whole
-// thing reported, so one wedged run cannot hold the suite until the test
-// binary's own timeout.
-func TestHerderStopKillsAChildThatIgnoresSIGTERM(t *testing.T) {
-	fakeHerder(t, "deaf")
-	shrinkHerderClock(t)
-	h, cmd := spawnReadyHerder(t)
+// TestStopHerderReportsAProtocolViolation pins the strictness the fixture
+// keeps through the client: a second terminal event must not be swallowed.
+// Dropping it would turn a run whose fleet died into a passing test, since
+// the first terminal event alone looks like a clean stop.
+func TestStopHerderReportsAProtocolViolation(t *testing.T) {
+	fakeHerder(t, "twoterminals")
+	run := startReadyHerder(t)
 
 	rec := &recordingReporter{}
-	start := time.Now()
-	h.stop(rec)
-	elapsed := time.Since(start)
+	stopHerder(rec, run)
 
 	if !rec.Failed() {
-		t.Error("teardown of an unresponsive herder reported success, want a failure")
+		t.Fatal("a second terminal event was accepted silently, want a failure")
 	}
-	if got := rec.joined(); !strings.Contains(got, "did not exit") && !strings.Contains(got, "no terminal event") {
-		t.Errorf("teardown reported %q, want it to name the unresponsive child", got)
-	}
-	// The clock is shrunk to sub-second timeouts, so anything near the real
-	// 60s budget means the bound is not being applied at all.
-	if elapsed > 20*time.Second {
-		t.Errorf("teardown took %s on a shortened clock; it is not bounded", elapsed)
-	}
-	// However badly it went, the process must not be left running.
-	if err := cmd.Process.Signal(syscall.Signal(0)); err == nil {
-		t.Error("stand-in herder is still alive after teardown")
+	if got := rec.joined(); !strings.Contains(got, "protocol violation") {
+		t.Errorf("teardown reported %q, want a protocol violation", got)
 	}
 }
 
-// shrinkHerderClock puts the adapter on a short clock for tests that
-// deliberately wait out a timeout.
-func shrinkHerderClock(t *testing.T) {
-	t.Helper()
+// TestStopHerderLeavesACleanRunQuiet proves a clean stop on a passing test
+// reports nothing and attaches no stderr: the evidence is for failures only.
+func TestStopHerderLeavesACleanRunQuiet(t *testing.T) {
+	fakeHerder(t, "ok")
+	run := startReadyHerder(t)
 
-	startup, stop, slack, grace := herderStartupTimeout, herderStopTimeout, herderSlack, herderKillGrace
-	t.Cleanup(func() {
-		herderStartupTimeout, herderStopTimeout, herderSlack, herderKillGrace = startup, stop, slack, grace
-	})
-	herderStartupTimeout = 5 * time.Second
-	herderStopTimeout = 500 * time.Millisecond
-	herderSlack = 500 * time.Millisecond
-	herderKillGrace = 500 * time.Millisecond
+	rec := &recordingReporter{}
+	stopHerder(rec, run)
+
+	if rec.Failed() {
+		t.Errorf("a clean stop reported %q", rec.joined())
+	}
+	if got := rec.logged(); got != "" {
+		t.Errorf("a clean stop logged %q, want nothing", got)
+	}
+}
+
+// TestStartDevicesWithoutAHerderStartsNothing pins the policy for a runner
+// with no herder installed: without UNIFI_TEST_REQUIRE the suite runs on
+// with no devices rather than failing.
+func TestStartDevicesWithoutAHerderStartsNothing(t *testing.T) {
+	t.Setenv(herderBinEnv, "")
+	t.Setenv("UNIFI_TEST_REQUIRE", "")
+
+	if devices := StartDevices(context.Background(), t, testController(), DeviceRequest{Model: "USM8P"}); devices != nil {
+		t.Errorf("devices = %+v, want nil", devices)
+	}
+}
+
+// TestDeviceBootIsTheRunsStartupBudget ties the budget guard to the run
+// StartDevices actually asks for: a startup timeout set on the options would
+// move the client's wait while deviceBoot stayed on the default.
+func TestDeviceBootIsTheRunsStartupBudget(t *testing.T) {
+	if got, want := herderOptions(testController(), nil).StartupBudget(), deviceBoot(); got != want {
+		t.Errorf("StartDevices waits up to %s for ready, but deviceBoot is %s", got, want)
+	}
 }

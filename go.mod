@@ -13,6 +13,7 @@ require (
 	github.com/ulikunitz/xz v0.5.16
 	go.yaml.in/yaml/v3 v3.0.5
 	golang.org/x/tools v0.50.0
+	oddparts.dev/unifi-emu v0.7.0
 	pault.ag/go/debian v0.21.0
 )
 

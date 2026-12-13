@@ -4,6 +4,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"oddparts.dev/unifi-emu/herder"
 )
 
 // A test's context has to hold every boot it waits on and then the test's
@@ -39,9 +41,10 @@ const (
 )
 
 // deviceBoot is what StartDevices, and AdoptGateway through it, wait for the
-// herder's devices to come up. A test that starts devices needs at least
-// this much work budget.
-func deviceBoot() time.Duration { return herderStartupTimeout + herderSlack }
+// herder's devices to come up: the herder client's own budget for the
+// default startup timeout, which StartDevices leaves in place. A test that
+// starts devices needs at least this much work budget.
+func deviceBoot() time.Duration { return herder.DefaultStartupBudget }
 
 // HarnessBoot is the boot budget of the controller StartForHarness picks
 // for this run's UNIFI_TEST_HARNESS.
