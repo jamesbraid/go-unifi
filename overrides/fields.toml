@@ -133,6 +133,15 @@ v2_route = "/api/site/{site}/trafficroutes"
 [TrafficRoute.field.attr_hidden_id]
 remove = true
 
+# The site's global network configuration: the gateway's mDNS proxy
+# (mdns_enabled_for, and the networks it covers under "some"), IGMP snooping
+# scope, IPv6 prefix-delegation interfaces and the default security posture.
+# The classes serve it at one path, GET to read and PUT to replace, with no
+# per-object id, so its client is hand-written (handWrittenCRUD).
+[GlobalConfigNetwork]
+path = "global/config/network"
+v2_route = "/api/site/{site}/global/config/network"
+
 [BGPConfig]
 path = "bgp/config"
 v2_route = "/api/site/{site}/bgp/config"

@@ -1,0 +1,60 @@
+{
+  "default_security_posture": {
+    "constants": [
+      "ALLOW_ALL",
+      "BLOCK_ALL"
+    ]
+  },
+  "igmp_snooping_for": {
+    "constants": [
+      "ALL",
+      "SOME",
+      "NONE"
+    ],
+    "json_value": {
+      "ALL": "all",
+      "NONE": "none",
+      "SOME": "some"
+    }
+  },
+  "ipv6_pd_interfaces.wan_networkgroup": {
+    "constants": [
+      "WAN",
+      "WAN2",
+      "WAN3",
+      "WAN4",
+      "WAN5",
+      "WAN6",
+      "WAN7",
+      "WAN8",
+      "WAN9",
+      "LTE_FAILOVER",
+      "WAN_MAGIC"
+    ],
+    "json_value": {
+      "LTE_FAILOVER": "WAN_LTE_FAILOVER",
+      "WAN": "WAN",
+      "WAN2": "WAN2",
+      "WAN3": "WAN3",
+      "WAN4": "WAN4",
+      "WAN5": "WAN5",
+      "WAN6": "WAN6",
+      "WAN7": "WAN7",
+      "WAN8": "WAN8",
+      "WAN9": "WAN9",
+      "WAN_MAGIC": "WAN_MAGIC"
+    }
+  },
+  "mdns_enabled_for": {
+    "constants": [
+      "ALL",
+      "SOME",
+      "NONE"
+    ],
+    "json_value": {
+      "ALL": "all",
+      "NONE": "none",
+      "SOME": "some"
+    }
+  }
+}

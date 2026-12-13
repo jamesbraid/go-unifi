@@ -1301,6 +1301,16 @@ var handWrittenCRUD = map[string]map[string]bool{
 		"Update": false,
 		"Delete": false,
 	},
+	"GlobalConfigNetwork": {
+		// One object per site at one path, read with GET and replaced with
+		// PUT (the controller's route declarations): no list, no id, and
+		// no create or delete. See global_config_network.go.
+		"List":   false,
+		"Get":    false,
+		"Create": false,
+		"Update": false,
+		"Delete": false,
+	},
 	"SiteHealth": {
 		"List":   false,
 		"Get":    false,

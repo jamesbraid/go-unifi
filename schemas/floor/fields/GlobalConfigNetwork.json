@@ -1,0 +1,30 @@
+{
+  "default_security_posture": "",
+  "flood_unknown_multicast_for_network_ids": [
+    ""
+  ],
+  "igmp_fastleave_for_network_ids": [
+    ""
+  ],
+  "igmp_querier_switches": [
+    {
+      "mac": "",
+      "network_id": "",
+      "querier_address": ""
+    }
+  ],
+  "igmp_snooping_for": "",
+  "igmp_snooping_for_network_ids": [
+    ""
+  ],
+  "ipv6_pd_interfaces": [
+    {
+      "wan_id": "",
+      "wan_networkgroup": ""
+    }
+  ],
+  "mdns_enabled_for": "",
+  "mdns_enabled_for_network_ids": [
+    ""
+  ]
+}

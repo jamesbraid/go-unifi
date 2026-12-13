@@ -84,7 +84,7 @@ func TestV2ResourcesFromFieldsToml(t *testing.T) {
 	}
 	require.Equal(t, []string{
 		"ApGroups", "BgpConfig", "ClientInfo", "ContentFiltering", "DeviceTag", "DnsRecord",
-		"FirewallPolicy", "FirewallZone", "Nat", "NetworkMembersGroup", "OSPFRouter",
+		"FirewallPolicy", "FirewallZone", "GlobalConfigNetwork", "Nat", "NetworkMembersGroup", "OSPFRouter",
 		"TrafficRoute", "WireGuardPeer",
 	}, slices.Sorted(slices.Values(docs)))
 }

@@ -6587,6 +6587,160 @@
         }
       ]
     },
+    "unifi.GlobalConfigNetwork": {
+      "package": "unifi",
+      "go_name": "GlobalConfigNetwork",
+      "generated": true,
+      "schema_resource": "GlobalConfigNetwork",
+      "schema_source": "classes",
+      "collection": "globalconfignetwork",
+      "fields": [
+        {
+          "wire": "_id",
+          "go_name": "ID",
+          "go_type": "string",
+          "omit_empty": true,
+          "envelope": true
+        },
+        {
+          "wire": "site_id",
+          "go_name": "SiteID",
+          "go_type": "string",
+          "omit_empty": true,
+          "envelope": true
+        },
+        {
+          "wire": "attr_hidden",
+          "go_name": "Hidden",
+          "go_type": "bool",
+          "omit_empty": true,
+          "envelope": true
+        },
+        {
+          "wire": "attr_hidden_id",
+          "go_name": "HiddenID",
+          "go_type": "string",
+          "omit_empty": true,
+          "envelope": true
+        },
+        {
+          "wire": "attr_no_delete",
+          "go_name": "NoDelete",
+          "go_type": "bool",
+          "omit_empty": true,
+          "envelope": true
+        },
+        {
+          "wire": "attr_no_edit",
+          "go_name": "NoEdit",
+          "go_type": "bool",
+          "omit_empty": true,
+          "envelope": true
+        },
+        {
+          "wire": "default_security_posture",
+          "go_name": "DefaultSecurityPosture",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "flood_unknown_multicast_for_network_ids",
+          "go_name": "FloodUnknownMulticastForNetworkIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "igmp_fastleave_for_network_ids",
+          "go_name": "IGMPFastleaveForNetworkIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "igmp_querier_switches",
+          "go_name": "IGMPQuerierSwitches",
+          "go_type": "[]GlobalConfigNetworkIGMPQuerierSwitches",
+          "omit_empty": true
+        },
+        {
+          "wire": "igmp_snooping_for",
+          "go_name": "IGMPSnoopingFor",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "igmp_snooping_for_network_ids",
+          "go_name": "IGMPSnoopingForNetworkIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "ipv6_pd_interfaces",
+          "go_name": "IPV6PDInterfaces",
+          "go_type": "[]GlobalConfigNetworkIPV6PDInterfaces",
+          "omit_empty": true
+        },
+        {
+          "wire": "mdns_enabled_for",
+          "go_name": "MdnsEnabledFor",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "mdns_enabled_for_network_ids",
+          "go_name": "MdnsEnabledForNetworkIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.GlobalConfigNetworkIGMPQuerierSwitches": {
+      "package": "unifi",
+      "go_name": "GlobalConfigNetworkIGMPQuerierSwitches",
+      "generated": true,
+      "schema_resource": "GlobalConfigNetworkIGMPQuerierSwitches",
+      "schema_source": "classes",
+      "fields": [
+        {
+          "wire": "mac",
+          "go_name": "MAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "network_id",
+          "go_name": "NetworkID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "querier_address",
+          "go_name": "QuerierAddress",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.GlobalConfigNetworkIPV6PDInterfaces": {
+      "package": "unifi",
+      "go_name": "GlobalConfigNetworkIPV6PDInterfaces",
+      "generated": true,
+      "schema_resource": "GlobalConfigNetworkIPV6PDInterfaces",
+      "schema_source": "classes",
+      "fields": [
+        {
+          "wire": "wan_id",
+          "go_name": "WANID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "wan_networkgroup",
+          "go_name": "WANNetworkGroup",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
     "unifi.Hotspot2Conf": {
       "package": "unifi",
       "go_name": "Hotspot2Conf",

@@ -18,6 +18,7 @@ FirewallGroup.json
 FirewallPolicy.json
 FirewallRule.json
 FirewallZone.json
+GlobalConfigNetwork.json
 Hotspot2Conf.json
 HotspotOp.json
 HotspotPackage.json

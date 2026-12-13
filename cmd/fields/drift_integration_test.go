@@ -47,6 +47,7 @@ var v2Probes = []struct {
 	{"BgpConfig.json", "/v2/api/site/%s/bgp/config"},
 	{"ApGroups.json", "/v2/api/site/%s/apgroups"},
 	{"NetworkMembersGroup.json", "/v2/api/site/%s/network-members-groups"},
+	{"GlobalConfigNetwork.json", "/v2/api/site/%s/global/config/network"},
 	{"DeviceTag.json", "/v2/api/site/%s/device-tags"},
 }
 

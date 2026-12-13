@@ -6,7 +6,7 @@
     "network_version": "10.6.109"
   },
   "source": {
-    "location": "ghcr.io/jamesbraid/unifi-network@sha256:aab76afd8a311c44314bd24e1fc08810421e8d3d2c6bdcc8202f735844e51aca?platform=linux/amd64\u0026manifest=sha256:45e61ca64a85eba5d61ccc1ac8dc406efbe072c80774cdefc63cfaf873500bf5\u0026layer=sha256:df444621ae0b00f71a226df6f34514049e9a94d536da03fb4a9c05d19065fdc7",
+    "location": "ghcr.io/jamesbraid/unifi-network@sha256:aab76afd8a311c44314bd24e1fc08810421e8d3d2c6bdcc8202f735844e51aca?platform=linux/amd64&manifest=sha256:45e61ca64a85eba5d61ccc1ac8dc406efbe072c80774cdefc63cfaf873500bf5&layer=sha256:df444621ae0b00f71a226df6f34514049e9a94d536da03fb4a9c05d19065fdc7",
     "media_type": "application/vnd.docker.image.rootfs.diff.tar.gzip",
     "byte_size": 322088664,
     "sha256": "df444621ae0b00f71a226df6f34514049e9a94d536da03fb4a9c05d19065fdc7",
@@ -17,10 +17,10 @@
     "generator_inputs_sha256": "65740feb83d1415eb3bbb37822d1028f8c5974f23aac32be2c8a516867261721"
   },
   "snapshots": {
-    "structural_sha256": "52d39c37d62a873ffc67e533ad2774c5135d6b49dcf073152e635cbccce1045b",
+    "structural_sha256": "ae12385293668922e5f2d8913b6dc5e957fa8e6a9bf90de9f09a66d73b6681ec",
     "sensitivity_sha256": "7cbf064aadf45fc601ed52bffcfb88e657d64460f35c1bb9719858cdee44434c",
     "field_documents": {
-      ".extracted": "d3558aec809aa8205585c015c9c8b682a9c181928f75c290b63edb39f60eec49",
+      ".extracted": "8501c8618864a29c74c9ea14ec91d014d31b1a7fabe392f79225fa99f13136b4",
       "Account.json": "7f661922852b06d5662a0a49197851b865c87f42646475f0c4227262202719bb",
       "ApGroups.json": "868a7093921da983dcf92eaa18340f37b79689926ece3047dcfd8335aa2f8938",
       "AuthenticationRequest.json": "5bff8bbbc83744a67af12a9f985251b80991b7b029d8362bfc9edfec9570613f",
@@ -41,6 +41,7 @@
       "FirewallPolicy.json": "5af30a4c35e0970f246c581954dada56d1e214a10d6314a70f89788d7ae20a35",
       "FirewallRule.json": "a631c0a7f2efecf89e47002c53484d8d2ce1752433a4159ed6a49b23623098ee",
       "FirewallZone.json": "20d5e56926562c40aa7a1be10d9c573785fdf8438c643ecffd4a8ec80f2a6f72",
+      "GlobalConfigNetwork.json": "6f9539c2e7bb4603f0e0631cbd7465404ac7d41740c5b616d6ff08efc45d4447",
       "Hotspot2Conf.json": "978f8c8299325e52c280b0c32cb39922b57e8a0ff2f252fe55a12e69168ff016",
       "HotspotOp.json": "bda349bfb5ac54eaef767a935d524d16e8cd68a3487f905e1a7ebcad8fe4fdb1",
       "HotspotPackage.json": "9be2981d486f407baf35edbe0fca9d28d9b0399d498e6bf3db2d54cff1e10a6c",
@@ -118,6 +119,7 @@
       "v2/DnsRecord.enum-candidates.json": "b1bbf44cb501c0e0d9ba9d7f8b88cb1680e81ec039aead1561f12bb9fa37fc43",
       "v2/FirewallPolicy.branches.json": "80eb67646f5d410bd2c2b78cd09d3dd4eebcbed82d876438aa7291652db51245",
       "v2/FirewallPolicy.enum-candidates.json": "0023074dca383db51fe5d365e117c84cd82991f1e9ee0ae05a4541eb847eab65",
+      "v2/GlobalConfigNetwork.enum-candidates.json": "1eec66ffcccf1dfa832ab3f9bb90e1c42a423bb8266798963b7c95fe7ae3da24",
       "v2/Nat.enum-candidates.json": "d2677b383426c559fa81e4f1101f539d4feca0f8b11033a0c4db9cc309361319",
       "v2/NetworkMembersGroup.enum-candidates.json": "88d437ee35e8aff08f53c44ba1f4cfb0c8770c006d7c6c4943de05822f8cdb8f",
       "v2/OSPFRouter.enum-candidates.json": "1cc7410c9aff14b4801f9dd78bacec7e668405e9ff5dabf978f3659b3e061d77",
