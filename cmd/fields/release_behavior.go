@@ -19,6 +19,9 @@ type releaseBehavior struct {
 	// Declared is the branches the release's classes declare for its
 	// polymorphic v2 objects, published beside the measured ones.
 	Declared map[string]declaredApplicability
+	// DeclaredReadOnly is the fields the release's classes declare
+	// read-only, per generated type.
+	DeclaredReadOnly map[string][]string
 }
 
 // loadReleaseBehaviors reads the floor's artifact and the captured release's,
@@ -490,9 +493,13 @@ var BehaviorByRelease = []ReleaseBehavior{
 		}
 		b.WriteString("\t\t},\n")
 
-		readOnly, inClear := map[string][]string{}, map[string][]string{}
+		readOnly, err := releaseReadOnly(r)
+		if err != nil {
+			return nil, err
+		}
+		inClear := map[string][]string{}
 		for name, w := range r.Measured.Writes {
-			readOnly[name], inClear[name] = w.ReadOnly, w.SecretInClear
+			inClear[name] = w.SecretInClear
 		}
 		writeListsByType(&b, "ReadOnly", readOnly)
 		writeListsByType(&b, "SecretInClear", inClear)

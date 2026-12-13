@@ -15,10 +15,10 @@
   },
   "inputs": {
     "extraction_rules_sha256": "e529cb6cb60472e1cecb8d00e659b31dddfea115739923831621d989af185d5c",
-    "generator_inputs_sha256": "563c6c8f750b933715faf022b4fc176534a8e3a555606cb8d14c00e9c4ea6448"
+    "generator_inputs_sha256": "4ae795ed32acab686add4ff7a306342d09aa9c9d61452f139643d479ed374c74"
   },
   "snapshots": {
-    "structural_sha256": "30794ebfcd7f82649b24820a498e51f390187c600913be721daeb7b866793b08",
+    "structural_sha256": "3c1a012dd91d5a4a25375c4a679bcb31e7d431bfee8a38c1948346c4a1e2c86d",
     "sensitivity_sha256": "1a3a0687a7c4a4101dc1afac2854949d74410c8a4fc3fb74c1a64019cfa0a34f",
     "field_documents": {
       ".extracted": "e8c8fbc628ea087621e404a5232c7f87c8194b85b5dcccfee842bb23f21f9ccc",
@@ -114,17 +114,20 @@
       "WireGuardPeer.json": "1a599648491ae2731344d70c32fbd8bec7d3c74c5397a1c474360e4f68de6a41",
       "WlanConf.json": "125293dbd6f897472b964c64672e5879287f96a12a31d7fcf6f6b62dd571e631",
       "v2/BgpConfig.enum-candidates.json": "88970c888a5d1009a6f2672515780e739b35724951ad8cfc7fc8ee3b22debd26",
+      "v2/BgpConfig.read-only.json": "e979932d9c6b0f5807ed7478d2bf76de579d593e79ba73291854f441389641bb",
       "v2/ClientInfo.branches.json": "e45f62297e00e90c291ac1134624422dc9e142eac78ae7edb2ad300c2192a62e",
       "v2/ClientInfo.enum-candidates.json": "370c9783d47765a5f7019f79b2b9ce48ef6e932cb63bac3e41b145e56430a4c6",
       "v2/ContentFiltering.enum-candidates.json": "f73abe101d4b70c91affad632b4478020ebb412487ebd6c84154805c55c6ce43",
       "v2/DnsRecord.enum-candidates.json": "b1bbf44cb501c0e0d9ba9d7f8b88cb1680e81ec039aead1561f12bb9fa37fc43",
       "v2/FirewallPolicy.branches.json": "80eb67646f5d410bd2c2b78cd09d3dd4eebcbed82d876438aa7291652db51245",
       "v2/FirewallPolicy.enum-candidates.json": "0023074dca383db51fe5d365e117c84cd82991f1e9ee0ae05a4541eb847eab65",
+      "v2/FirewallPolicy.read-only.json": "7691d55948ed0d5165b35c7b5ec239fb93d5804c05de658779aa139db1303cea",
       "v2/GlobalConfigNetwork.enum-candidates.json": "1eec66ffcccf1dfa832ab3f9bb90e1c42a423bb8266798963b7c95fe7ae3da24",
       "v2/Nat.enum-candidates.json": "47b228be196087e507e7b596d32faa30dcda478518dd904463fd73917712452f",
       "v2/NetworkMembersGroup.enum-candidates.json": "88d437ee35e8aff08f53c44ba1f4cfb0c8770c006d7c6c4943de05822f8cdb8f",
       "v2/OSPFRouter.enum-candidates.json": "1cc7410c9aff14b4801f9dd78bacec7e668405e9ff5dabf978f3659b3e061d77",
-      "v2/TrafficRoute.enum-candidates.json": "8c0addbab7d53ed3919ccc74a505eb0f74da137db98129d507179345f05802a1"
+      "v2/TrafficRoute.enum-candidates.json": "8c0addbab7d53ed3919ccc74a505eb0f74da137db98129d507179345f05802a1",
+      "v2/WireGuardPeer.read-only.json": "1c72ccc7d30e3972900d2505a9b440d2850789427fdbf1c18c0339b209d0c31f"
     }
   },
   "captured_at": "2026-11-27T06:29:15Z"

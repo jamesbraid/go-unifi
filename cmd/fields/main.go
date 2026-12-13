@@ -805,6 +805,9 @@ func main() {
 		if releaseBehaviors[i].Declared, err = loadDeclaredBranches(dir); err != nil {
 			panic(err)
 		}
+		if releaseBehaviors[i].DeclaredReadOnly, err = loadDeclaredReadOnly(dir); err != nil {
+			panic(err)
+		}
 		candidates, err := loadEnumCandidates(dir)
 		if err != nil {
 			panic(err)

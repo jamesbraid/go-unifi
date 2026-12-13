@@ -822,7 +822,9 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"x_wireguard_private_key":                             {"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=corporate", "purpose=guest", "purpose=remote-user-vpn,vpn_type=openvpn-server", "purpose=remote-user-vpn,vpn_type=wireguard-server", "purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=vlan-only", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual", "purpose=wan"},
 			},
 		},
-		ReadOnly: map[string][]string{},
+		ReadOnly: map[string][]string{
+			"BGPConfig": {"error", "last_error"},
+		},
 		SecretInClear: map[string][]string{
 			"Network": {"x_auth_key", "x_ca_key", "x_dh_key", "x_ipsec_pre_shared_key", "x_openvpn_password", "x_server_key", "x_shared_client_key", "x_wan_password", "x_wireguard_private_key"},
 		},
@@ -6520,7 +6522,11 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"x_wireguard_private_key":                             {"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=corporate", "purpose=guest", "purpose=remote-user-vpn,vpn_type=openvpn-server", "purpose=remote-user-vpn,vpn_type=wireguard-server", "purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=vlan-only", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual", "purpose=wan"},
 			},
 		},
-		ReadOnly: map[string][]string{},
+		ReadOnly: map[string][]string{
+			"BGPConfig":      {"error", "last_error"},
+			"FirewallPolicy": {"report_flow_supported"},
+			"WireGuardPeer":  {"legacy_id"},
+		},
 		SecretInClear: map[string][]string{
 			"Network": {"x_auth_key", "x_ca_key", "x_dh_key", "x_ipsec_pre_shared_key", "x_openvpn_password", "x_server_key", "x_shared_client_key", "x_wan_password", "x_wireguard_private_key"},
 		},

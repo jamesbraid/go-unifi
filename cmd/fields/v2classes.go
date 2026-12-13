@@ -914,10 +914,17 @@ type dtoMapper struct {
 	// branches maps a discriminator's wire path to each @JsonSubTypes name
 	// and the wire paths of the properties that branch carries.
 	branches map[string]map[string][]string
+	// readOnly holds the wire paths of properties Jackson only writes out:
+	// @JsonProperty(access = READ_ONLY). The controller never reads them
+	// from a request.
+	readOnly map[string]bool
 }
 
 func newDTOMapper(src classSource) *dtoMapper {
-	return &dtoMapper{src: src, enums: map[string]*enumCandidates{}, branches: map[string]map[string][]string{}}
+	return &dtoMapper{
+		src: src, enums: map[string]*enumCandidates{},
+		branches: map[string]map[string][]string{}, readOnly: map[string]bool{},
+	}
 }
 
 func (m *dtoMapper) addEnum(path string, c enumCandidates) {
@@ -1214,6 +1221,9 @@ func (m *dtoMapper) properties(name string, out *v2Type, path string, seen []str
 			return err
 		}
 		out.fields[wire] = t
+		if a, ok := findAnnotation(anns, annJSONProperty); ok && isReadOnlyAccess(a.str("access")) {
+			m.readOnly[joinPath(path, wire)] = true
+		}
 		return nil
 	}
 
@@ -1337,6 +1347,18 @@ type v2Definition struct {
 	fields   *v2Type
 	enums    map[string]*enumCandidates
 	branches map[string]map[string][]string
+	readOnly []string
+}
+
+// declaredReadOnlySuffix names the side file listing the wire paths a v2
+// object's classes declare read-only.
+const declaredReadOnlySuffix = ".read-only.json"
+
+// isReadOnlyAccess reports whether a @JsonProperty access element is
+// JsonProperty.Access.READ_ONLY, which the class file stores as the enum's
+// type descriptor and constant name.
+func isReadOnlyAccess(access string) bool {
+	return strings.HasSuffix(access, "$Access;.READ_ONLY")
 }
 
 // readV2Definition maps the DTOs a route's controller methods name. The
@@ -1362,11 +1384,12 @@ func readV2Definition(src classSource, routes []route, res v2Resource) (*v2Defin
 	for _, k := range envelopeJSONKeys {
 		delete(def.fields, k)
 		delete(m.enums, k)
+		delete(m.readOnly, k)
 	}
 	if len(def.fields) == 0 {
 		return nil, errors.New("the DTOs carry nothing beyond the envelope")
 	}
-	return &v2Definition{fields: def, enums: m.enums, branches: m.branches}, nil
+	return &v2Definition{fields: def, enums: m.enums, branches: m.branches, readOnly: slices.Sorted(maps.Keys(m.readOnly))}, nil
 }
 
 // extractV2Definitions writes the definitions of the routed resources into
@@ -1415,6 +1438,11 @@ func extractV2Definitions(zr *zip.Reader, fieldsDir string, resources []v2Resour
 		}
 		if len(def.branches) > 0 {
 			if err := writeJSONFile(filepath.Join(factsDir, res.Document+".branches.json"), def.branches); err != nil {
+				return err
+			}
+		}
+		if len(def.readOnly) > 0 {
+			if err := writeJSONFile(filepath.Join(factsDir, res.Document+declaredReadOnlySuffix), def.readOnly); err != nil {
 				return err
 			}
 		}

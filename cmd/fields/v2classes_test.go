@@ -533,3 +533,28 @@ func TestNestedListField(t *testing.T) {
 	_, err = r.fieldInfoFromValidation("cube", []any{[]any{[]any{"[0-9]+"}}})
 	require.ErrorContains(t, err, "not supported")
 }
+
+// READ_ONLY is recorded at the property's wire path, nested or not; any other
+// access, or none, is not.
+func TestReadOnlyAccessIsRecorded(t *testing.T) {
+	readOnly := ann(annJSONProperty, "value", "report_flow_supported",
+		"access", "Lcom/fasterxml/jackson/annotation/JsonProperty$Access;.READ_ONLY")
+	writeOnly := ann(annJSONProperty, "value", "secret",
+		"access", "Lcom/fasterxml/jackson/annotation/JsonProperty$Access;.WRITE_ONLY")
+	src := mapClasses{
+		"com/x/Policy": {name: "com/x/Policy", methods: []javaMember{
+			{name: "reportFlowSupported", typ: "Z", abstract: true, annotations: []annotation{readOnly}},
+			{name: "secret", typ: "Ljava/lang/String;", abstract: true, annotations: []annotation{writeOnly}},
+			{name: "name", typ: "Ljava/lang/String;", abstract: true, annotations: []annotation{prop("name")}},
+			{name: "source", typ: "Lcom/x/Side;", abstract: true, annotations: []annotation{prop("source")}},
+		}},
+		"com/x/Side": {name: "com/x/Side", methods: []javaMember{
+			{name: "hits", typ: "J", abstract: true, annotations: []annotation{
+				ann(annJSONProperty, "value", "hits", "access", "Lcom/fasterxml/jackson/annotation/JsonProperty$Access;.READ_ONLY"),
+			}},
+		}},
+	}
+	m, _, err := mapOne(t, src, "com/x/Policy")
+	require.NoError(t, err)
+	require.Equal(t, map[string]bool{"report_flow_supported": true, "source.hits": true}, m.readOnly)
+}
