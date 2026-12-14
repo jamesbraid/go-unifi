@@ -11,6 +11,7 @@ import (
 
 	"github.com/moby/moby/api/types/container"
 	"github.com/testcontainers/testcontainers-go"
+	tcexec "github.com/testcontainers/testcontainers-go/exec"
 	"github.com/testcontainers/testcontainers-go/wait"
 )
 
@@ -307,6 +308,8 @@ func StartUOSSeeded(ctx context.Context, t testing.TB) *Controller {
 		t.Fatalf("seeded UOS on network %s: %v", net.Name, err)
 	}
 
+	logCoreStartup(t, c)
+
 	root := fmt.Sprintf("https://%s:%s", host, port)
 	return &Controller{
 		UOSVersion: uosImageVersion(ctx, t, c),
@@ -377,4 +380,38 @@ func uosImageVersion(ctx context.Context, t testing.TB, c testcontainers.Contain
 		v = v[:i]
 	}
 	return v
+}
+
+// uosCorePreStartLog is where unifi-containers images record each attempt of
+// unifi-core's pre-start: its total time, its slowest steps, and the command
+// still running when systemd's start timeout killed it.
+const uosCorePreStartLog = "/var/log/unifi-core-pre-start.log"
+
+// logCoreStartup logs how unifi-core came up on a console that did come up:
+// the pre-start record and how often systemd restarted the unit. A slow boot
+// that passed otherwise leaves no trace, and these say whether a restart
+// rescued it and which step was slow. Missing data is logged, never fatal,
+// since an image older than the record has none.
+func logCoreStartup(t testing.TB, c testcontainers.Container) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if rc, err := c.CopyFileFromContainer(ctx, uosCorePreStartLog); err != nil {
+		t.Logf("unifi-core pre-start record: none (%v)", err)
+	} else {
+		raw, err := io.ReadAll(io.LimitReader(rc, 16<<10))
+		rc.Close()
+		if err != nil {
+			t.Logf("unifi-core pre-start record: unreadable: %v", err)
+		} else {
+			t.Logf("unifi-core pre-start record:\n%s", strings.TrimSpace(string(raw)))
+		}
+	}
+	code, out, err := c.Exec(ctx, []string{"systemctl", "show", "unifi-core", "-p", "NRestarts", "--value"}, tcexec.Multiplexed())
+	if err != nil || code != 0 {
+		t.Logf("unifi-core restarts: unknown (exit %d, %v)", code, err)
+		return
+	}
+	raw, _ := io.ReadAll(io.LimitReader(out, 256))
+	t.Logf("unifi-core restarts: %s", strings.TrimSpace(string(raw)))
 }
