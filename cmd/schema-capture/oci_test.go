@@ -10,16 +10,16 @@ import (
 )
 
 func TestParseImageRefRequiresADigest(t *testing.T) {
-	good := "ghcr.io/jamesbraid/unifi-os-server@sha256:" + string(bytes.Repeat([]byte("a"), 64))
+	good := "ghcr.io/oddparts/unifi-os-server@sha256:" + string(bytes.Repeat([]byte("a"), 64))
 	ref, err := parseImageRef(good)
-	if err != nil || ref.registry != "ghcr.io" || ref.repository != "jamesbraid/unifi-os-server" {
+	if err != nil || ref.registry != "ghcr.io" || ref.repository != "oddparts/unifi-os-server" {
 		t.Fatalf("parseImageRef(%q) = %+v, %v", good, ref, err)
 	}
 	for _, bad := range []string{
-		"ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc",
-		"ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc@sha256:" + string(bytes.Repeat([]byte("a"), 64)),
-		"jamesbraid/unifi-os-server@sha256:" + string(bytes.Repeat([]byte("a"), 64)),
-		"ghcr.io/jamesbraid/unifi-os-server@sha256:short",
+		"ghcr.io/oddparts/unifi-os-server:11.0.104-uos6.0.21",
+		"ghcr.io/oddparts/unifi-os-server:11.0.104-uos6.0.21@sha256:" + string(bytes.Repeat([]byte("a"), 64)),
+		"oddparts/unifi-os-server@sha256:" + string(bytes.Repeat([]byte("a"), 64)),
+		"ghcr.io/oddparts/unifi-os-server@sha256:short",
 	} {
 		if _, err := parseImageRef(bad); err == nil {
 			t.Errorf("parseImageRef(%q) accepted a reference that does not pin bytes", bad)

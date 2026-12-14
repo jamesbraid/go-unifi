@@ -282,7 +282,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(cat schemas/VERSION)"
-          image="ghcr.io/jamesbraid/unifi-network:${version}-sim"
+          image="ghcr.io/oddparts/unifi-network:${version}-sim"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$image" >> "$GITHUB_OUTPUT"
           if ! docker manifest inspect "$image"; then

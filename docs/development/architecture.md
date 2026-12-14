@@ -107,8 +107,8 @@ runner from `github.server_url`. Every other job carries a
 `github.server_url` guard naming where it runs.
 
 Every input the gates read is public: the controller CDN, the sim
-controller images (`ghcr.io/jamesbraid/unifi-network`, built from
-[jamesbraid/unifi-containers](https://github.com/jamesbraid/unifi-containers)),
+controller images (`ghcr.io/oddparts/unifi-network`, built from
+[oddparts/unifi-containers](https://github.com/oddparts/unifi-containers)),
 and the device emulator
 ([oddparts/unifi-emu](https://github.com/oddparts/unifi-emu)). The sim
 image's `admin`/`admin` credentials are part of the image contract, not

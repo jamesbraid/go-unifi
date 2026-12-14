@@ -6,7 +6,7 @@ UniFi Network release. The capture command and its flags are in
 and fact comes from are in
 [where-facts-come-from.md](where-facts-come-from.md).
 
-1. [unifi-containers](https://github.com/jamesbraid/unifi-containers)
+1. [unifi-containers](https://github.com/oddparts/unifi-containers)
    publishes the `<version>-sim` image (the one prerequisite outside this
    repo).
 2. Run the **capture** workflow with the artifact URL from Ubiquiti's

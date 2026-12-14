@@ -108,12 +108,12 @@ right version with no setup.
 To pin explicitly, or test another build:
 
 ```sh
-UNIFI_TEST_IMAGE="ghcr.io/jamesbraid/unifi-network:$(cat schemas/VERSION)-sim" \
+UNIFI_TEST_IMAGE="ghcr.io/oddparts/unifi-network:$(cat schemas/VERSION)-sim" \
   UNIFI_TEST_EXPECT_VERSION="$(cat schemas/VERSION)" \
   go test -tags integration ./internal/controllertest/ ./cmd/fields/
 ```
 
-Images are published by github.com/jamesbraid/unifi-containers.
+Images are published by github.com/oddparts/unifi-containers.
 `UNIFI_TEST_EXPECT_VERSION` makes the smoke test fail unless the booted
 controller reports exactly that version. CI uses it to verify the pin took.
 To use an existing controller instead, point `UNIFI_TEST_URL` at it. The
