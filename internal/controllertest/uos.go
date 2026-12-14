@@ -112,7 +112,7 @@ const (
 	// with a different bundled Network app turns that boot assertion red,
 	// which is the point: a stale pin nobody watches fails silently, a
 	// wrong one fails loudly.
-	uosDefaultImage = "ghcr.io/oddparts/unifi-os-server:10.6.109-uos6.0.24-sim@sha256:422db7026b29789ec6f64ebacd55a16d24f325154c12ee0d75b0eb04eac350a2" // renovate: datasource=docker
+	uosDefaultImage = "ghcr.io/oddparts/unifi-os-server:10.6.109-uos6.0.24-sim@sha256:aea618f67fdf27aa16be13d7b1c2b420d40ad54ead7c8e8336101aed7004cf55" // renovate: datasource=docker
 
 	// uosNetworkPort is where UOS_NETWORK_DIRECT (default in the -sim tags)
 	// proxies the bundled Network Application API, bypassing UOS SSO. Plain
@@ -130,7 +130,7 @@ const (
 	// the verdicts this image produces are recorded as facts about a named
 	// build, and two runs of the same commit have to measure the same one.
 	// Renovate keeps it moving instead.
-	uosSeededImage = "ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-seeded@sha256:58f2b153aeb4f5a07163cec4d5e09ba0cbdcdef7c70d3cce8cbf09fe67ef8d1f" // renovate: datasource=docker
+	uosSeededImage = "ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-seeded@sha256:56199c44b76d9f2139602271b013cfd17fdb5cc1b7698e3632a53dc942f0fa50" // renovate: datasource=docker
 
 	// The pinned images' own HEALTHCHECK settings. Docker counts no failed
 	// probe during the start period, and calls the container unhealthy only
