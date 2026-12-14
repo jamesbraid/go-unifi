@@ -25,7 +25,7 @@ type Device struct {
 
 	Adopted    bool `json:"adopted"`
 	AfcEnabled bool `json:"afc_enabled,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	AlarmRelayConfig                      *DeviceAlarmRelayConfig            `json:"alarm_relay_config,omitempty"`
 	AtfEnabled                            bool                               `json:"atf_enabled,omitempty"`
 	AudioInfo                             *DeviceAudioInfo                   `json:"audio_info,omitempty"`
@@ -123,9 +123,13 @@ type Device struct {
 	Type                                  string                             `json:"type,omitempty"`
 	UbbPairName                           string                             `json:"ubb_pair_name,omitempty"`                  // .{1,128}
 	UpsShutdownRemainingMinutes           *int64                             `json:"ups_shutdown_remaining_minutes,omitempty"` // [1-9]|1[0-5]
-	VbmsOverride                          *DeviceVbmsOverride                `json:"vbms_override,omitempty"`
-	VideoInfo                             *DeviceVideoInfo                   `json:"video_info,omitempty"`
-	Volume                                *int64                             `json:"volume,omitempty"` // [0-9]|[1-9][0-9]|100
+	// Only on UniFi Network 11.1.61 and later.
+	UsbEnabled bool `json:"usb_enabled,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	UsbOverIPClientMAC string              `json:"usb_over_ip_client_mac,omitempty"` // (^$|^([0-9a-f]{2}[:]){5}([0-9a-f]{2})$)
+	VbmsOverride       *DeviceVbmsOverride `json:"vbms_override,omitempty"`
+	VideoInfo          *DeviceVideoInfo    `json:"video_info,omitempty"`
+	Volume             *int64              `json:"volume,omitempty"` // [0-9]|[1-9][0-9]|100
 }
 
 // MarshalJSON fixes up the write shape of this type.
@@ -711,7 +715,10 @@ func (dst *DeviceOutletOverrides) UnmarshalJSON(b []byte) error {
 type DevicePortOverrides struct {
 	AggregateMembers             []int64           `json:"aggregate_members,omitempty"` // [1-9]|[1-4][0-9]|5[0-6]
 	Autoneg                      bool              `json:"autoneg,omitempty"`
-	Dot1XCtrl                    string            `json:"dot1x_ctrl,omitempty"`         // auto|force_authorized|force_unauthorized|mac_based|multi_host
+	Dot1XCtrl                    string            `json:"dot1x_ctrl,omitempty"`           // auto|force_authorized|force_unauthorized|mac_based|multi_host|identity
+	Dot1XIDentityScope           string            `json:"dot1x_identity_scope,omitempty"` // all|users|user_groups
+	Dot1XIDentityUlpUserGroupIDs []string          `json:"dot1x_identity_ulp_user_group_ids,omitempty"`
+	Dot1XIDentityUlpUserIDs      []string          `json:"dot1x_identity_ulp_user_ids,omitempty"`
 	Dot1XIDleTimeout             *int64            `json:"dot1x_idle_timeout,omitempty"` // [0-9]|[1-9][0-9]{1,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]
 	EeeEnabled                   bool              `json:"eee_enabled,omitempty"`
 	EgressRateLimitKbps          *int64            `json:"egress_rate_limit_kbps,omitempty"` // 6[4-9]|[7-9][0-9]|[1-9][0-9]{2,6}

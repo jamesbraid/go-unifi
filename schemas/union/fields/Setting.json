@@ -126,6 +126,7 @@
     "jumboframe_enabled": "true|false",
     "link_debounce": "0|[1-9]00|[1-4][0-9]00|5000",
     "poe_staging_delay_msec": "0|200|400|600|800|1000|1200|1400|1600|1800|2000",
+    "port_automation_identification_wait_minutes": "[1-9]|[1-5][0-9]|60",
     "radiusprofile_id": "",
     "stp_version": "stp|rstp|disabled",
     "switch_exclusions": [
@@ -138,10 +139,24 @@
     "auth_url": "^[^\\x00-\\x1F\\x7F]*$",
     "authorize_use_sandbox": "true|false",
     "custom_ip": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
+    "data_limit_slowdown_enabled": "true|false",
     "ec_enabled": "true|false",
     "expire": "[\\d]+|custom",
     "expire_number": "^[1-9][0-9]{0,5}|1000000$",
     "expire_unit": "1|60|1440",
+    "external_authorization_custom_fields": [
+      {
+        "id": "",
+        "label": "",
+        "required": "true|false"
+      }
+    ],
+    "external_authorization_enabled": "true|false",
+    "external_authorization_first_name_enabled": "true|false",
+    "external_authorization_last_name_enabled": "true|false",
+    "external_authorization_room_number_enabled": "true|false",
+    "external_authorization_timeout_message": "^[^\\x00-\\x1F\\x7F]{0,500}$",
+    "external_authorization_timeout_seconds": "^([5-9]|[1-5][0-9]|60)$",
     "facebook_app_id": "",
     "facebook_enabled": "true|false",
     "facebook_scope_email": "true|false",
@@ -150,11 +165,20 @@
     "google_domain": "",
     "google_enabled": "true|false",
     "google_scope_email": "true|false",
+    "guest_data_webhook_consent_required": "true|false",
+    "guest_data_webhook_enabled": "true|false",
+    "guest_data_webhook_signing_enabled": "true|false",
     "ippay_use_sandbox": "true|false",
     "merchantwarrior_use_sandbox": "false|true",
     "password_enabled": "true|false",
     "payment_enabled": "true|false",
     "paypal_use_sandbox": "true|false",
+    "personal_wifi_password_change_enabled": "true|false",
+    "personal_wifi_password_enabled": "true|false",
+    "personal_wifi_password_isolate_guests": "true|false",
+    "personal_wifi_password_network_id": "^[0-9a-fA-F-]{24,36}$|^$",
+    "personal_wifi_password_webhook_enabled": "true|false",
+    "personal_wifi_password_wlan_id": "^[0-9a-fA-F-]{24,36}$|^$",
     "portal_customized": "true|false",
     "portal_customized_authentication_text": "",
     "portal_customized_bg_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
@@ -170,6 +194,7 @@
     "portal_customized_button_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
     "portal_customized_button_text": "",
     "portal_customized_button_text_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
+    "portal_customized_collect_email_enabled": "true|false",
     "portal_customized_languages": [
       "^[a-z]{2}([_-][a-zA-Z]{2,4})*$"
     ],
@@ -178,6 +203,8 @@
     "portal_customized_logo_filename": "",
     "portal_customized_logo_position": "left|center|right",
     "portal_customized_logo_size": "6[4-9]|[7-9][0-9]|1[0-8][0-9]|19[0-2]",
+    "portal_customized_marketing_opt_in_enabled": "true|false",
+    "portal_customized_powered_by_enabled": "true|false",
     "portal_customized_success_text": "",
     "portal_customized_text_color": "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
     "portal_customized_title": "",
@@ -208,13 +235,20 @@
     "restricted_subnet_": "",
     "voucher_customized": "true|false",
     "voucher_enabled": "true|false",
+    "walled_garden_link_enabled": "true|false",
+    "walled_garden_link_text": "^[^\\x00-\\x1F\\x7F]{0,100}$",
+    "walled_garden_link_url": "^[^\\x00-\\x1F\\x7F]{0,2048}$",
     "wechat_app_id": "",
     "wechat_enabled": "true|false",
     "wechat_shop_id": "",
     "x_authorize_loginid": "",
     "x_authorize_transactionkey": "",
+    "x_external_authorization_secret": "^whsec_[A-Za-z0-9_-]{32,64}$|^$",
+    "x_external_authorization_url": "^https://[^\\x00-\\x20\\x7F]{1,2000}$|^$",
     "x_facebook_app_secret": "",
     "x_google_client_secret": "",
+    "x_guest_data_webhook_secret": "^whsec_[A-Za-z0-9_-]{32,64}$|^$",
+    "x_guest_data_webhook_url": "^https://[^\\x00-\\x20\\x7F]{1,2000}$|^$",
     "x_ippay_terminalid": "",
     "x_merchantwarrior_apikey": "",
     "x_merchantwarrior_apipassphrase": "",
@@ -319,11 +353,6 @@
   },
   "locale": {
     "timezone": ""
-  },
-  "lte": {
-    "lan_enabled_devices": [
-      "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"
-    ]
   },
   "magic_site_to_site_vpn": {
     "enabled": "true|false"

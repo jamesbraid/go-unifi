@@ -21,8 +21,14 @@ type PortProfile struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
-	Autoneg                      *bool                  `json:"autoneg,omitempty"`
-	Dot1XCtrl                    string                 `json:"dot1x_ctrl,omitempty"`         // auto|force_authorized|force_unauthorized|mac_based|multi_host
+	Autoneg   *bool  `json:"autoneg,omitempty"`
+	Dot1XCtrl string `json:"dot1x_ctrl,omitempty"` // auto|force_authorized|force_unauthorized|mac_based|multi_host|identity
+	// Only on UniFi Network 11.1.61 and later.
+	Dot1XIDentityScope string `json:"dot1x_identity_scope,omitempty"` // all|users|user_groups
+	// Only on UniFi Network 11.1.61 and later.
+	Dot1XIDentityUlpUserGroupIDs []string `json:"dot1x_identity_ulp_user_group_ids,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	Dot1XIDentityUlpUserIDs      []string               `json:"dot1x_identity_ulp_user_ids,omitempty"`
 	Dot1XIDleTimeout             *int64                 `json:"dot1x_idle_timeout,omitempty"` // [0-9]|[1-9][0-9]{1,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]
 	EeeEnabled                   bool                   `json:"eee_enabled"`
 	EgressRateLimitKbps          *int64                 `json:"egress_rate_limit_kbps,omitempty"` // 6[4-9]|[7-9][0-9]|[1-9][0-9]{2,6}

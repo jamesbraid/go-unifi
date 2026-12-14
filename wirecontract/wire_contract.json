@@ -1,9 +1,9 @@
 {
   "format_version": 1,
   "provenance": {
-    "controller_version": "11.0.104",
-    "controller_build": "v11.0.104+atag-11.0.104-37279",
-    "capture_sha256": "c9b1eaa07c66f7839d05dd7abd05e627edac6aa0a7a4bdb6dfbf59f96b58032e",
+    "controller_version": "11.1.61",
+    "controller_build": "v11.1.61+atag-11.1.61-38169",
+    "capture_sha256": "eea0528d68e28551c15432d6a8f0257b3737b92249bc02cacd7c72752a8a681a",
     "behavior_controller_version": "11.0.104"
   },
   "types": {
@@ -903,6 +903,12 @@
           "omit_empty": true
         },
         {
+          "wire": "guest_details",
+          "go_name": "GuestDetails",
+          "go_type": "*ClientInfoGuestDetails",
+          "omit_empty": true
+        },
+        {
           "wire": "gw_mac",
           "go_name": "GwMac",
           "go_type": "string",
@@ -1215,6 +1221,12 @@
           "omit_empty": true
         },
         {
+          "wire": "shared_usage_bytes",
+          "go_name": "SharedUsageBytes",
+          "go_type": "float64",
+          "omit_empty": true
+        },
+        {
           "wire": "signal",
           "go_name": "Signal",
           "go_type": "*int64",
@@ -1231,6 +1243,12 @@
           "go_name": "Status",
           "go_type": "string",
           "omit_empty": true
+        },
+        {
+          "wire": "support_wol",
+          "go_name": "SupportWol",
+          "go_type": "bool",
+          "omit_empty": false
         },
         {
           "wire": "sw_port",
@@ -1254,6 +1272,12 @@
           "wire": "token_id",
           "go_name": "TokenID",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "traffic_shares",
+          "go_name": "TrafficShares",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -1404,6 +1428,12 @@
           "wire": "virtual_network_override_id",
           "go_name": "VirtualNetworkOverrideId",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "wan_usage_bytes",
+          "go_name": "WANUsageBytes",
+          "go_type": "float64",
           "omit_empty": true
         },
         {
@@ -1816,6 +1846,51 @@
         }
       ]
     },
+    "unifi.ClientInfoGuestDetails": {
+      "package": "unifi",
+      "go_name": "ClientInfoGuestDetails",
+      "generated": true,
+      "schema_resource": "ClientInfoGuestDetails",
+      "schema_source": "classes",
+      "fields": [
+        {
+          "wire": "custom_fields",
+          "go_name": "CustomFields",
+          "go_type": "map[string]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "email",
+          "go_name": "Email",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "first_name",
+          "go_name": "FirstName",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "last_name",
+          "go_name": "LastName",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "personal_wifi_password",
+          "go_name": "PersonalWifiPassword",
+          "go_type": "*ClientInfoPersonalWifiPassword",
+          "omit_empty": true
+        },
+        {
+          "wire": "room_number",
+          "go_name": "RoomNumber",
+          "go_type": "string",
+          "omit_empty": true
+        }
+      ]
+    },
     "unifi.ClientInfoMatter": {
       "package": "unifi",
       "go_name": "ClientInfoMatter",
@@ -1992,6 +2067,27 @@
           "wire": "tx_rate",
           "go_name": "TxRate",
           "go_type": "*int64",
+          "omit_empty": true
+        }
+      ]
+    },
+    "unifi.ClientInfoPersonalWifiPassword": {
+      "package": "unifi",
+      "go_name": "ClientInfoPersonalWifiPassword",
+      "generated": true,
+      "schema_resource": "ClientInfoPersonalWifiPassword",
+      "schema_source": "classes",
+      "fields": [
+        {
+          "wire": "chosen_by_guest",
+          "go_name": "ChosenByGuest",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "password",
+          "go_name": "Password",
+          "go_type": "string",
           "omit_empty": true
         }
       ]
@@ -2222,6 +2318,12 @@
           "wire": "orchestration_id",
           "go_name": "OrchestrationID",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "order",
+          "go_name": "Order",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -2524,6 +2626,12 @@
           "wire": "orchestration_id",
           "go_name": "OrchestrationID",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "order",
+          "go_name": "Order",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -3319,6 +3427,18 @@
           "omit_empty": true
         },
         {
+          "wire": "usb_enabled",
+          "go_name": "UsbEnabled",
+          "go_type": "bool",
+          "omit_empty": true
+        },
+        {
+          "wire": "usb_over_ip_client_mac",
+          "go_name": "UsbOverIPClientMAC",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
           "wire": "vbms_override",
           "go_name": "VbmsOverride",
           "go_type": "*DeviceVbmsOverride",
@@ -3863,6 +3983,24 @@
           "wire": "dot1x_ctrl",
           "go_name": "Dot1XCtrl",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "dot1x_identity_scope",
+          "go_name": "Dot1XIDentityScope",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "dot1x_identity_ulp_user_group_ids",
+          "go_name": "Dot1XIDentityUlpUserGroupIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "dot1x_identity_ulp_user_ids",
+          "go_name": "Dot1XIDentityUlpUserIDs",
+          "go_type": "[]string",
           "omit_empty": true
         },
         {
@@ -5833,6 +5971,12 @@
           "omit_empty": true
         },
         {
+          "wire": "order",
+          "go_name": "Order",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
           "wire": "organization_id",
           "go_name": "OrganizationID",
           "go_type": "string",
@@ -6175,6 +6319,24 @@
           "wire": "ulp_user_ids",
           "go_name": "UlpUserIDs",
           "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "web_domains",
+          "go_name": "WebDomains",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "web_group_id",
+          "go_name": "WebGroupID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "web_matching_type",
+          "go_name": "WebMatchingType",
+          "go_type": "string",
           "omit_empty": true
         },
         {
@@ -6565,6 +6727,12 @@
           "wire": "orchestration_id",
           "go_name": "OrchestrationID",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "order",
+          "go_name": "Order",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -8924,6 +9092,12 @@
           "omit_empty": false
         },
         {
+          "wire": "lte_lan_enabled_devices",
+          "go_name": "LteLanEnabledDevices",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
           "wire": "mac_override",
           "go_name": "MACOverride",
           "go_type": "string",
@@ -9227,6 +9401,12 @@
           "wire": "single_network_lan",
           "go_name": "SingleNetworkLan",
           "go_type": "*string",
+          "omit_empty": true
+        },
+        {
+          "wire": "tagged_networkconf_ids",
+          "go_name": "TaggedNetworkIDs",
+          "go_type": "[]string",
           "omit_empty": true
         },
         {
@@ -9719,6 +9899,12 @@
           "wire": "wan_vlan_enabled",
           "go_name": "WANVLANEnabled",
           "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "wan_vlan_networkconf_id",
+          "go_name": "WANVLANNetworkID",
+          "go_type": "string",
           "omit_empty": false
         },
         {
@@ -10423,6 +10609,24 @@
           "wire": "dot1x_ctrl",
           "go_name": "Dot1XCtrl",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "dot1x_identity_scope",
+          "go_name": "Dot1XIDentityScope",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "dot1x_identity_ulp_user_group_ids",
+          "go_name": "Dot1XIDentityUlpUserGroupIDs",
+          "go_type": "[]string",
+          "omit_empty": true
+        },
+        {
+          "wire": "dot1x_identity_ulp_user_ids",
+          "go_name": "Dot1XIDentityUlpUserIDs",
+          "go_type": "[]string",
           "omit_empty": true
         },
         {
@@ -12048,6 +12252,12 @@
           "wire": "orchestration_id",
           "go_name": "OrchestrationID",
           "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "order",
+          "go_name": "Order",
+          "go_type": "*int64",
           "omit_empty": true
         },
         {
@@ -14244,6 +14454,12 @@
           "omit_empty": true
         },
         {
+          "wire": "port_automation_identification_wait_minutes",
+          "go_name": "PortAutomationIDentificationWaitMinutes",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
           "wire": "radiusprofile_id",
           "go_name": "RADIUSProfileID",
           "go_type": "string",
@@ -14316,6 +14532,12 @@
           "omit_empty": false
         },
         {
+          "wire": "data_limit_slowdown_enabled",
+          "go_name": "DataLimitSlowdownEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
           "wire": "ec_enabled",
           "go_name": "EcEnabled",
           "go_type": "bool",
@@ -14338,6 +14560,60 @@
           "go_name": "ExpireUnit",
           "go_type": "*int64",
           "omit_empty": true
+        },
+        {
+          "wire": "external_authorization_custom_fields",
+          "go_name": "ExternalAuthorizationCustomFields",
+          "go_type": "[]SettingGuestAccessExternalAuthorizationCustomFields",
+          "omit_empty": true
+        },
+        {
+          "wire": "external_authorization_enabled",
+          "go_name": "ExternalAuthorizationEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "external_authorization_first_name_enabled",
+          "go_name": "ExternalAuthorizationFirstNameEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "external_authorization_last_name_enabled",
+          "go_name": "ExternalAuthorizationLastNameEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "external_authorization_room_number_enabled",
+          "go_name": "ExternalAuthorizationRoomNumberEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "x_external_authorization_secret",
+          "go_name": "ExternalAuthorizationSecret",
+          "go_type": "string",
+          "omit_empty": false
+        },
+        {
+          "wire": "external_authorization_timeout_message",
+          "go_name": "ExternalAuthorizationTimeoutMessage",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "external_authorization_timeout_seconds",
+          "go_name": "ExternalAuthorizationTimeoutSeconds",
+          "go_type": "*int64",
+          "omit_empty": true
+        },
+        {
+          "wire": "x_external_authorization_url",
+          "go_name": "ExternalAuthorizationUrl",
+          "go_type": "string",
+          "omit_empty": false
         },
         {
           "wire": "facebook_app_id",
@@ -14397,6 +14673,36 @@
           "wire": "google_scope_email",
           "go_name": "GoogleScopeEmail",
           "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "guest_data_webhook_consent_required",
+          "go_name": "GuestDataWebhookConsentRequired",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "guest_data_webhook_enabled",
+          "go_name": "GuestDataWebhookEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "x_guest_data_webhook_secret",
+          "go_name": "GuestDataWebhookSecret",
+          "go_type": "string",
+          "omit_empty": false
+        },
+        {
+          "wire": "guest_data_webhook_signing_enabled",
+          "go_name": "GuestDataWebhookSigningEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "x_guest_data_webhook_url",
+          "go_name": "GuestDataWebhookUrl",
+          "go_type": "string",
           "omit_empty": false
         },
         {
@@ -14476,6 +14782,42 @@
           "go_name": "PaypalUsername",
           "go_type": "string",
           "omit_empty": true
+        },
+        {
+          "wire": "personal_wifi_password_change_enabled",
+          "go_name": "PersonalWifiPasswordChangeEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "personal_wifi_password_enabled",
+          "go_name": "PersonalWifiPasswordEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "personal_wifi_password_isolate_guests",
+          "go_name": "PersonalWifiPasswordIsolateGuests",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "personal_wifi_password_network_id",
+          "go_name": "PersonalWifiPasswordNetworkID",
+          "go_type": "string",
+          "omit_empty": false
+        },
+        {
+          "wire": "personal_wifi_password_wlan_id",
+          "go_name": "PersonalWifiPasswordWLANID",
+          "go_type": "string",
+          "omit_empty": false
+        },
+        {
+          "wire": "personal_wifi_password_webhook_enabled",
+          "go_name": "PersonalWifiPasswordWebhookEnabled",
+          "go_type": "bool",
+          "omit_empty": false
         },
         {
           "wire": "portal_customized",
@@ -14568,6 +14910,12 @@
           "omit_empty": false
         },
         {
+          "wire": "portal_customized_collect_email_enabled",
+          "go_name": "PortalCustomizedCollectEmailEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
           "wire": "portal_customized_languages",
           "go_name": "PortalCustomizedLanguages",
           "go_type": "[]string",
@@ -14602,6 +14950,18 @@
           "go_name": "PortalCustomizedLogoSize",
           "go_type": "*int64",
           "omit_empty": true
+        },
+        {
+          "wire": "portal_customized_marketing_opt_in_enabled",
+          "go_name": "PortalCustomizedMarketingOptInEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "portal_customized_powered_by_enabled",
+          "go_name": "PortalCustomizedPoweredByEnabled",
+          "go_type": "bool",
+          "omit_empty": false
         },
         {
           "wire": "portal_customized_success_text",
@@ -14794,6 +15154,24 @@
           "go_name": "VoucherEnabled",
           "go_type": "bool",
           "omit_empty": false
+        },
+        {
+          "wire": "walled_garden_link_enabled",
+          "go_name": "WalledGardenLinkEnabled",
+          "go_type": "bool",
+          "omit_empty": false
+        },
+        {
+          "wire": "walled_garden_link_text",
+          "go_name": "WalledGardenLinkText",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "walled_garden_link_url",
+          "go_name": "WalledGardenLinkUrl",
+          "go_type": "string",
+          "omit_empty": true
         },
         {
           "wire": "wechat_app_id",
@@ -15091,24 +15469,6 @@
           "wire": "timezone",
           "go_name": "Timezone",
           "go_type": "string",
-          "omit_empty": true
-        }
-      ]
-    },
-    "unifi/settings.Lte": {
-      "package": "unifi/settings",
-      "go_name": "Lte",
-      "generated": true,
-      "schema_resource": "SettingLte",
-      "schema_source": "api/fields",
-      "embeds": [
-        "BaseSetting"
-      ],
-      "fields": [
-        {
-          "wire": "lan_enabled_devices",
-          "go_name": "LanEnabledDevices",
-          "go_type": "[]string",
           "omit_empty": true
         }
       ]
@@ -15837,6 +16197,33 @@
           "go_name": "SourceNetwork",
           "go_type": "string",
           "omit_empty": true
+        }
+      ]
+    },
+    "unifi/settings.SettingGuestAccessExternalAuthorizationCustomFields": {
+      "package": "unifi/settings",
+      "go_name": "SettingGuestAccessExternalAuthorizationCustomFields",
+      "generated": true,
+      "schema_resource": "SettingGuestAccessExternalAuthorizationCustomFields",
+      "schema_source": "api/fields",
+      "fields": [
+        {
+          "wire": "id",
+          "go_name": "ID",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "label",
+          "go_name": "Label",
+          "go_type": "string",
+          "omit_empty": true
+        },
+        {
+          "wire": "required",
+          "go_name": "Required",
+          "go_type": "bool",
+          "omit_empty": false
         }
       ]
     },
@@ -18241,6 +18628,17 @@
           "MaxLength": 0,
           "HasLength": false
         },
+        "usb_over_ip_client_mac": {
+          "Pattern": "(^$|^([0-9a-f]{2}[:]){5}([0-9a-f]{2})$)",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
         "volume": {
           "Pattern": "[0-9]|[1-9][0-9]|100",
           "Values": null,
@@ -18638,13 +19036,29 @@
           "HasLength": false
         },
         "dot1x_ctrl": {
-          "Pattern": "auto|force_authorized|force_unauthorized|mac_based|multi_host",
+          "Pattern": "auto|force_authorized|force_unauthorized|mac_based|multi_host|identity",
           "Values": [
             "auto",
             "force_authorized",
             "force_unauthorized",
             "mac_based",
-            "multi_host"
+            "multi_host",
+            "identity"
+          ],
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "dot1x_identity_scope": {
+          "Pattern": "all|users|user_groups",
+          "Values": [
+            "all",
+            "users",
+            "user_groups"
           ],
           "Int64Values": null,
           "Min": 0,
@@ -21875,6 +22289,17 @@
           "MaxLength": 0,
           "HasLength": false
         },
+        "lte_lan_enabled_devices": {
+          "Pattern": "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
         "mac_override": {
           "Pattern": "(^$|^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$)",
           "Values": null,
@@ -22192,6 +22617,17 @@
             "auto",
             "manual"
           ],
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "tagged_networkconf_ids": {
+          "Pattern": "[\\d\\w-]+",
+          "Values": null,
           "Int64Values": null,
           "Min": 0,
           "Max": 0,
@@ -22781,6 +23217,17 @@
           "MaxLength": 0,
           "HasLength": false
         },
+        "wan_vlan_networkconf_id": {
+          "Pattern": "[\\d\\w-]+|^$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
         "wireguard_client_mode": {
           "Pattern": "file|manual",
           "Values": [
@@ -23255,13 +23702,29 @@
       },
       "PortProfile": {
         "dot1x_ctrl": {
-          "Pattern": "auto|force_authorized|force_unauthorized|mac_based|multi_host",
+          "Pattern": "auto|force_authorized|force_unauthorized|mac_based|multi_host|identity",
           "Values": [
             "auto",
             "force_authorized",
             "force_unauthorized",
             "mac_based",
-            "multi_host"
+            "multi_host",
+            "identity"
+          ],
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "dot1x_identity_scope": {
+          "Pattern": "all|users|user_groups",
+          "Values": [
+            "all",
+            "users",
+            "user_groups"
           ],
           "Int64Values": null,
           "Min": 0,
@@ -25577,6 +26040,17 @@
           "MaxLength": 0,
           "HasLength": false
         },
+        "port_automation_identification_wait_minutes": {
+          "Pattern": "[1-9]|[1-5][0-9]|60",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 1,
+          "Max": 60,
+          "HasBounds": true,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
         "stp_version": {
           "Pattern": "stp|rstp|disabled",
           "Values": [
@@ -25679,6 +26153,28 @@
           "MaxLength": 0,
           "HasLength": false
         },
+        "external_authorization_timeout_message": {
+          "Pattern": "^[^\\x00-\\x1F\\x7F]{0,500}$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "external_authorization_timeout_seconds": {
+          "Pattern": "^([5-9]|[1-5][0-9]|60)$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 5,
+          "Max": 60,
+          "HasBounds": true,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
         "gateway": {
           "Pattern": "paypal|stripe|authorize|quickpay|merchantwarrior|ippay",
           "Values": [
@@ -25689,6 +26185,28 @@
             "merchantwarrior",
             "ippay"
           ],
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "personal_wifi_password_network_id": {
+          "Pattern": "^[0-9a-fA-F-]{24,36}$|^$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "personal_wifi_password_wlan_id": {
+          "Pattern": "^[0-9a-fA-F-]{24,36}$|^$",
+          "Values": null,
           "Int64Values": null,
           "Min": 0,
           "Max": 0,
@@ -25911,6 +26429,72 @@
         },
         "restricted_dns_servers": {
           "Pattern": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "walled_garden_link_text": {
+          "Pattern": "^[^\\x00-\\x1F\\x7F]{0,100}$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "walled_garden_link_url": {
+          "Pattern": "^[^\\x00-\\x1F\\x7F]{0,2048}$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "x_external_authorization_secret": {
+          "Pattern": "^whsec_[A-Za-z0-9_-]{32,64}$|^$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "x_external_authorization_url": {
+          "Pattern": "^https://[^\\x00-\\x20\\x7F]{1,2000}$|^$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "x_guest_data_webhook_secret": {
+          "Pattern": "^whsec_[A-Za-z0-9_-]{32,64}$|^$",
+          "Values": null,
+          "Int64Values": null,
+          "Min": 0,
+          "Max": 0,
+          "HasBounds": false,
+          "MinLength": 0,
+          "MaxLength": 0,
+          "HasLength": false
+        },
+        "x_guest_data_webhook_url": {
+          "Pattern": "^https://[^\\x00-\\x20\\x7F]{1,2000}$|^$",
           "Values": null,
           "Int64Values": null,
           "Min": 0,
@@ -26198,19 +26782,6 @@
           "Min": 10,
           "Max": 3600,
           "HasBounds": true,
-          "MinLength": 0,
-          "MaxLength": 0,
-          "HasLength": false
-        }
-      },
-      "SettingLte": {
-        "lan_enabled_devices": {
-          "Pattern": "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
-          "Values": null,
-          "Int64Values": null,
-          "Min": 0,
-          "Max": 0,
-          "HasBounds": false,
           "MinLength": 0,
           "MaxLength": 0,
           "HasLength": false

@@ -59,6 +59,7 @@ type TrafficRouteCloudTemplate struct {
 	ConfigID        string `json:"config_id,omitempty"`
 	Detached        bool   `json:"detached"`
 	OrchestrationID string `json:"orchestration_id,omitempty"`
+	Order           *int64 `json:"order,omitempty"`
 	OrganizationID  string `json:"organization_id,omitempty"`
 	RevisionID      string `json:"revision_id,omitempty"`
 	TemplateID      string `json:"template_id,omitempty"`
@@ -67,6 +68,8 @@ type TrafficRouteCloudTemplate struct {
 func (dst *TrafficRouteCloudTemplate) UnmarshalJSON(b []byte) error {
 	type Alias TrafficRouteCloudTemplate
 	aux := &struct {
+		Order *types.Number `json:"order"`
+
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -75,6 +78,14 @@ func (dst *TrafficRouteCloudTemplate) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+	if aux.Order != nil {
+		if val, err := aux.Order.Int64(); err == nil {
+			dst.Order = &val
+		} else if string(*aux.Order) == "" {
+			var zero int64
+			dst.Order = &zero
+		}
 	}
 
 	return nil

@@ -72,6 +72,8 @@ var asciiClassFields = []string{
 	"FirewallRule.src_networkconf_id",
 	"Network.dpigroup_id",
 	"Network.local_vpn_networkconf_ids",
+	"Network.tagged_networkconf_ids",
+	"Network.wan_vlan_networkconf_id",
 	"Routing.static-route_interface",
 	"SpatialRecordPosition.x",
 	"SpatialRecordPosition.y",

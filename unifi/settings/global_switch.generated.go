@@ -25,16 +25,19 @@ type GlobalSwitch struct {
 	JumboframeEnabled              bool                                `json:"jumboframe_enabled"`
 	LinkDebounce                   *int64                              `json:"link_debounce,omitempty"`          // 0|[1-9]00|[1-4][0-9]00|5000
 	PoeStagingDelayMsec            *int64                              `json:"poe_staging_delay_msec,omitempty"` // 0|200|400|600|800|1000|1200|1400|1600|1800|2000
-	RADIUSProfileID                string                              `json:"radiusprofile_id,omitempty"`
-	StpVersion                     string                              `json:"stp_version,omitempty"`       // stp|rstp|disabled
-	SwitchExclusions               []string                            `json:"switch_exclusions,omitempty"` // ^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$
+	// Only on UniFi Network 11.1.61 and later.
+	PortAutomationIDentificationWaitMinutes *int64   `json:"port_automation_identification_wait_minutes,omitempty"` // [1-9]|[1-5][0-9]|60
+	RADIUSProfileID                         string   `json:"radiusprofile_id,omitempty"`
+	StpVersion                              string   `json:"stp_version,omitempty"`       // stp|rstp|disabled
+	SwitchExclusions                        []string `json:"switch_exclusions,omitempty"` // ^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$
 }
 
 func (dst *GlobalSwitch) UnmarshalJSON(b []byte) error {
 	type Alias GlobalSwitch
 	aux := &struct {
-		LinkDebounce        *types.Number `json:"link_debounce"`
-		PoeStagingDelayMsec *types.Number `json:"poe_staging_delay_msec"`
+		LinkDebounce                            *types.Number `json:"link_debounce"`
+		PoeStagingDelayMsec                     *types.Number `json:"poe_staging_delay_msec"`
+		PortAutomationIDentificationWaitMinutes *types.Number `json:"port_automation_identification_wait_minutes"`
 
 		*Alias
 	}{
@@ -64,6 +67,14 @@ func (dst *GlobalSwitch) UnmarshalJSON(b []byte) error {
 		} else if string(*aux.PoeStagingDelayMsec) == "" {
 			var zero int64
 			dst.PoeStagingDelayMsec = &zero
+		}
+	}
+	if aux.PortAutomationIDentificationWaitMinutes != nil {
+		if val, err := aux.PortAutomationIDentificationWaitMinutes.Int64(); err == nil {
+			dst.PortAutomationIDentificationWaitMinutes = &val
+		} else if string(*aux.PortAutomationIDentificationWaitMinutes) == "" {
+			var zero int64
+			dst.PortAutomationIDentificationWaitMinutes = &zero
 		}
 	}
 

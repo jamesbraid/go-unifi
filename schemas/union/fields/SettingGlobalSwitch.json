@@ -20,6 +20,7 @@
   "jumboframe_enabled": "true|false",
   "link_debounce": "0|[1-9]00|[1-4][0-9]00|5000",
   "poe_staging_delay_msec": "0|200|400|600|800|1000|1200|1400|1600|1800|2000",
+  "port_automation_identification_wait_minutes": "[1-9]|[1-5][0-9]|60",
   "radiusprofile_id": "",
   "stp_version": "stp|rstp|disabled",
   "switch_exclusions": [

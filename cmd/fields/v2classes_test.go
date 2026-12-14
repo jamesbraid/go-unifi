@@ -265,8 +265,8 @@ func TestTypeMappingFailsLoudly(t *testing.T) {
 		want    string
 	}{
 		"JDK type": {
-			classes: mapClasses{"com/x/Dto": {name: "com/x/Dto", fields: []javaMember{field("m", "Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;")}}},
-			want:    "no mapping for JDK type java/util/Map",
+			classes: mapClasses{"com/x/Dto": {name: "com/x/Dto", fields: []javaMember{field("m", "Ljava/time/Duration;")}}},
+			want:    "no mapping for JDK type java/time/Duration",
 		},
 		"missing class": {
 			classes: mapClasses{"com/x/Dto": {name: "com/x/Dto", fields: []javaMember{field("c", "Lcom/x/Gone;")}}},
@@ -557,4 +557,43 @@ func TestReadOnlyAccessIsRecorded(t *testing.T) {
 	m, _, err := mapOne(t, src, "com/x/Policy")
 	require.NoError(t, err)
 	require.Equal(t, map[string]bool{"report_flow_supported": true, "source.hits": true}, m.readOnly)
+}
+
+// A String-keyed map of a scalar renders in the map notation. Any other key,
+// or a value with structure, is refused.
+func TestMapTypes(t *testing.T) {
+	ok := mapClasses{"com/x/Guest": {name: "com/x/Guest", fields: []javaMember{
+		field("customFields", "Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;", prop("custom_fields")),
+		field("counts", "Ljava/util/Map<Ljava/lang/String;Ljava/lang/Integer;>;", prop("counts")),
+	}}}
+	_, got, err := mapOne(t, ok, "com/x/Guest")
+	require.NoError(t, err)
+	require.Equal(t, map[string]any{
+		"custom_fields": map[string]any{mapKeyNotation: ""},
+		"counts":        map[string]any{mapKeyNotation: "[0-9]+"},
+	}, got)
+
+	for name, typ := range map[string]string{
+		"integer key":  "Ljava/util/Map<Ljava/lang/Integer;Ljava/lang/String;>;",
+		"list value":   "Ljava/util/Map<Ljava/lang/String;Ljava/util/List<Ljava/lang/String;>;>;",
+		"object value": "Ljava/util/Map<Ljava/lang/String;Lcom/x/Leaf;>;",
+	} {
+		src := mapClasses{
+			"com/x/Bad":  {name: "com/x/Bad", fields: []javaMember{field("m", typ, prop("m"))}},
+			"com/x/Leaf": {name: "com/x/Leaf", fields: []javaMember{field("x", "Ljava/lang/String;")}},
+		}
+		_, _, err := mapOne(t, src, "com/x/Bad")
+		require.Error(t, err, name)
+	}
+}
+
+func TestMapNotationGeneratesAMap(t *testing.T) {
+	r := NewResource("ClientInfo", "clientinfo")
+	f, err := r.fieldInfoFromValidation("custom_fields", map[string]any{mapKeyNotation: ""})
+	require.NoError(t, err)
+	require.Equal(t, "map[string]string", f.FieldType)
+	require.True(t, f.OmitEmpty)
+
+	_, err = r.fieldInfoFromValidation("bad", map[string]any{mapKeyNotation: "", "other": ""})
+	require.ErrorContains(t, err, "only key")
 }

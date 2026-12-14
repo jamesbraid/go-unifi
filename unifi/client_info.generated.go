@@ -12,14 +12,14 @@ import (
 
 type ClientInfo struct {
 
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	AiIcon       *ClientInfoAiIcon       `json:"ai_icon,omitempty"`
 	Anomalies    *int64                  `json:"anomalies,omitempty"`
 	ApMac        string                  `json:"ap_mac,omitempty"`
 	AssignedUser *ClientInfoAssignedUser `json:"assigned_user,omitempty"`
 	AssocTime    *int64                  `json:"assoc_time,omitempty"`
 	Authorized   bool                    `json:"authorized,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	AverageRssi    *int64                   `json:"average_rssi,omitempty"`
 	Blocked        bool                     `json:"blocked,omitempty"`
 	Bssid          string                   `json:"bssid,omitempty"`
@@ -27,40 +27,42 @@ type ClientInfo struct {
 	Channel        *int64                   `json:"channel,omitempty"`
 	ChannelWidth   string                   `json:"channel_width,omitempty"`
 	DetailedStates ClientInfoDetailedStates `json:"detailed_states"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	DeviceSupervisor *ClientInfoDeviceSupervisor `json:"device_supervisor,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	DeviceTypeID      *int64 `json:"device_type_id,omitempty"`
 	DhcpendTime       *int64 `json:"dhcpend_time,omitempty"`
 	DisplayName       string `json:"display_name,omitempty"`
 	Dot1XIdentity     string `json:"1x_identity,omitempty"`
 	EagerlyDiscovered bool   `json:"eagerly_discovered"`
 	Essid             string `json:"essid,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
-	ExternalClientID                    string                `json:"external_client_id,omitempty"`
-	Fingerprint                         ClientInfoFingerprint `json:"fingerprint"`
-	FirstSeen                           *int64                `json:"first_seen,omitempty"`
-	FixedApEnabled                      bool                  `json:"fixed_ap_enabled,omitempty"`
-	FixedApMAC                          string                `json:"fixed_ap_mac,omitempty"`
-	FixedIP                             string                `json:"fixed_ip,omitempty"`
-	GracefulShutdownTriggeredAt         *int64                `json:"graceful_shutdown_triggered_at,omitempty"`
-	GwMac                               string                `json:"gw_mac,omitempty"`
-	Hostname                            string                `json:"hostname,omitempty"`
-	IP                                  string                `json:"ip,omitempty"`
-	Id                                  string                `json:"id,omitempty"`
-	Idletime                            *int64                `json:"idletime,omitempty"`
-	Ipv4LeaseExpirationTimestampSeconds *int64                `json:"ipv4_lease_expiration_timestamp_seconds,omitempty"`
-	Ipv6Address                         []string              `json:"ipv6_address,omitempty"`
-	IsAllowedInVisualProgramming        bool                  `json:"is_allowed_in_visual_programming,omitempty"`
-	IsGuest                             bool                  `json:"is_guest,omitempty"`
-	IsMlo                               bool                  `json:"is_mlo,omitempty"`
-	IsWired                             bool                  `json:"is_wired,omitempty"`
-	LastConnectionNetworkId             string                `json:"last_connection_network_id,omitempty"`
-	LastConnectionNetworkName           string                `json:"last_connection_network_name,omitempty"`
-	LastIP                              string                `json:"last_ip,omitempty"`
-	LastIpv6                            []string              `json:"last_ipv6,omitempty"`
-	LastRadio                           string                `json:"last_radio,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
+	ExternalClientID            string                `json:"external_client_id,omitempty"`
+	Fingerprint                 ClientInfoFingerprint `json:"fingerprint"`
+	FirstSeen                   *int64                `json:"first_seen,omitempty"`
+	FixedApEnabled              bool                  `json:"fixed_ap_enabled,omitempty"`
+	FixedApMAC                  string                `json:"fixed_ap_mac,omitempty"`
+	FixedIP                     string                `json:"fixed_ip,omitempty"`
+	GracefulShutdownTriggeredAt *int64                `json:"graceful_shutdown_triggered_at,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	GuestDetails                        *ClientInfoGuestDetails `json:"guest_details,omitempty"`
+	GwMac                               string                  `json:"gw_mac,omitempty"`
+	Hostname                            string                  `json:"hostname,omitempty"`
+	IP                                  string                  `json:"ip,omitempty"`
+	Id                                  string                  `json:"id,omitempty"`
+	Idletime                            *int64                  `json:"idletime,omitempty"`
+	Ipv4LeaseExpirationTimestampSeconds *int64                  `json:"ipv4_lease_expiration_timestamp_seconds,omitempty"`
+	Ipv6Address                         []string                `json:"ipv6_address,omitempty"`
+	IsAllowedInVisualProgramming        bool                    `json:"is_allowed_in_visual_programming,omitempty"`
+	IsGuest                             bool                    `json:"is_guest,omitempty"`
+	IsMlo                               bool                    `json:"is_mlo,omitempty"`
+	IsWired                             bool                    `json:"is_wired,omitempty"`
+	LastConnectionNetworkId             string                  `json:"last_connection_network_id,omitempty"`
+	LastConnectionNetworkName           string                  `json:"last_connection_network_name,omitempty"`
+	LastIP                              string                  `json:"last_ip,omitempty"`
+	LastIpv6                            []string                `json:"last_ipv6,omitempty"`
+	LastRadio                           string                  `json:"last_radio,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
 	LastRssi               *int64 `json:"last_rssi,omitempty"`
 	LastSeen               *int64 `json:"last_seen,omitempty"`
 	LastUplinkMac          string `json:"last_uplink_mac,omitempty"`
@@ -71,7 +73,7 @@ type ClientInfo struct {
 	LocalDNSRecord         string `json:"local_dns_record,omitempty"`
 	LocalDNSRecordEnabled  bool   `json:"local_dns_record_enabled,omitempty"`
 	Mac                    string `json:"mac,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	Matter                 *ClientInfoMatter      `json:"matter,omitempty"`
 	Mimo                   string                 `json:"mimo,omitempty"`
 	MldMAC                 string                 `json:"mld_mac,omitempty"`
@@ -98,14 +100,20 @@ type ClientInfo struct {
 	RxBytesR               *int64                 `json:"rx_bytes-r,omitempty"`
 	RxPackets              *int64                 `json:"rx_packets,omitempty"`
 	RxRate                 *int64                 `json:"rx_rate,omitempty"`
-	Signal                 *int64                 `json:"signal,omitempty"`
-	SiteId                 string                 `json:"site_id,omitempty"`
-	Status                 string                 `json:"status,omitempty"`
-	SwPort                 *int64                 `json:"sw_port,omitempty"`
-	SwPortUnitID           *int64                 `json:"sw_port_unit_id,omitempty"`
-	Tags                   []string               `json:"tags,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
-	TokenID         string                     `json:"token_id,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	SharedUsageBytes float64 `json:"shared_usage_bytes,omitempty"`
+	Signal           *int64  `json:"signal,omitempty"`
+	SiteId           string  `json:"site_id,omitempty"`
+	Status           string  `json:"status,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	SupportWol   bool     `json:"support_wol"`
+	SwPort       *int64   `json:"sw_port,omitempty"`
+	SwPortUnitID *int64   `json:"sw_port_unit_id,omitempty"`
+	Tags         []string `json:"tags,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	TokenID string `json:"token_id,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	TrafficShares   *int64                     `json:"traffic_shares,omitempty"`
 	TxBytes         *int64                     `json:"tx_bytes,omitempty"`
 	TxBytesR        *int64                     `json:"tx_bytes-r,omitempty"`
 	TxMcsIndex      *int64                     `json:"tx_mcs_index,omitempty"`
@@ -114,16 +122,16 @@ type ClientInfo struct {
 	Type            string                     `json:"type,omitempty"`
 	UnifiDevice     bool                       `json:"unifi_device,omitempty"`
 	UnifiDeviceInfo *ClientInfoUnifiDeviceInfo `json:"unifi_device_info,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	UplinkConfident bool `json:"uplink_confident"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	UplinkID  string `json:"uplink_id,omitempty"`
 	UplinkMac string `json:"uplink_mac,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	UplinkName string `json:"uplink_name,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	UplinkTbrMAC string `json:"uplink_tbr_mac,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	UplinkTbrName                 string               `json:"uplink_tbr_name,omitempty"`
 	UpsDevice                     *ClientInfoUpsDevice `json:"ups_device,omitempty"`
 	Uptime                        *int64               `json:"uptime,omitempty"`
@@ -136,12 +144,14 @@ type ClientInfo struct {
 	VPNType                       string               `json:"vpn_type,omitempty"`
 	VirtualNetworkOverrideEnabled bool                 `json:"virtual_network_override_enabled,omitempty"`
 	VirtualNetworkOverrideId      string               `json:"virtual_network_override_id,omitempty"`
-	WifiExperienceAverage         *int64               `json:"wifi_experience_average,omitempty"`
-	WifiExperienceScore           *int64               `json:"wifi_experience_score,omitempty"`
-	WifiTxAttempts                *int64               `json:"wifi_tx_attempts,omitempty"`
-	WifiTxRetriesPercentage       float64              `json:"wifi_tx_retries_percentage,omitempty"`
-	WiredRateMbps                 *int64               `json:"wired_rate_mbps,omitempty"`
-	WlanconfId                    string               `json:"wlanconf_id,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	WANUsageBytes           float64 `json:"wan_usage_bytes,omitempty"`
+	WifiExperienceAverage   *int64  `json:"wifi_experience_average,omitempty"`
+	WifiExperienceScore     *int64  `json:"wifi_experience_score,omitempty"`
+	WifiTxAttempts          *int64  `json:"wifi_tx_attempts,omitempty"`
+	WifiTxRetriesPercentage float64 `json:"wifi_tx_retries_percentage,omitempty"`
+	WiredRateMbps           *int64  `json:"wired_rate_mbps,omitempty"`
+	WlanconfId              string  `json:"wlanconf_id,omitempty"`
 }
 
 func (dst *ClientInfo) UnmarshalJSON(b []byte) error {
@@ -171,9 +181,11 @@ func (dst *ClientInfo) UnmarshalJSON(b []byte) error {
 		RxBytesR                            *types.Number `json:"rx_bytes-r"`
 		RxPackets                           *types.Number `json:"rx_packets"`
 		RxRate                              *types.Number `json:"rx_rate"`
+		SharedUsageBytes                    types.Number  `json:"shared_usage_bytes"`
 		Signal                              *types.Number `json:"signal"`
 		SwPort                              *types.Number `json:"sw_port"`
 		SwPortUnitID                        *types.Number `json:"sw_port_unit_id"`
+		TrafficShares                       *types.Number `json:"traffic_shares"`
 		TxBytes                             *types.Number `json:"tx_bytes"`
 		TxBytesR                            *types.Number `json:"tx_bytes-r"`
 		TxMcsIndex                          *types.Number `json:"tx_mcs_index"`
@@ -182,6 +194,7 @@ func (dst *ClientInfo) UnmarshalJSON(b []byte) error {
 		Uptime                              *types.Number `json:"uptime"`
 		UsageBytes                          types.Number  `json:"usage_bytes"`
 		VLAN                                *types.Number `json:"vlan"`
+		WANUsageBytes                       types.Number  `json:"wan_usage_bytes"`
 		WifiExperienceAverage               *types.Number `json:"wifi_experience_average"`
 		WifiExperienceScore                 *types.Number `json:"wifi_experience_score"`
 		WifiTxAttempts                      *types.Number `json:"wifi_tx_attempts"`
@@ -389,6 +402,9 @@ func (dst *ClientInfo) UnmarshalJSON(b []byte) error {
 			dst.RxRate = &zero
 		}
 	}
+	if val, err := aux.SharedUsageBytes.Float64(); err == nil {
+		dst.SharedUsageBytes = val
+	}
 	if aux.Signal != nil {
 		if val, err := aux.Signal.Int64(); err == nil {
 			dst.Signal = &val
@@ -411,6 +427,14 @@ func (dst *ClientInfo) UnmarshalJSON(b []byte) error {
 		} else if string(*aux.SwPortUnitID) == "" {
 			var zero int64
 			dst.SwPortUnitID = &zero
+		}
+	}
+	if aux.TrafficShares != nil {
+		if val, err := aux.TrafficShares.Int64(); err == nil {
+			dst.TrafficShares = &val
+		} else if string(*aux.TrafficShares) == "" {
+			var zero int64
+			dst.TrafficShares = &zero
 		}
 	}
 	if aux.TxBytes != nil {
@@ -471,6 +495,9 @@ func (dst *ClientInfo) UnmarshalJSON(b []byte) error {
 			var zero int64
 			dst.VLAN = &zero
 		}
+	}
+	if val, err := aux.WANUsageBytes.Float64(); err == nil {
+		dst.WANUsageBytes = val
 	}
 	if aux.WifiExperienceAverage != nil {
 		if val, err := aux.WifiExperienceAverage.Int64(); err == nil {
@@ -962,6 +989,31 @@ func (dst *ClientInfoFingerprint) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+type ClientInfoGuestDetails struct {
+	CustomFields         map[string]string               `json:"custom_fields,omitempty"`
+	Email                string                          `json:"email,omitempty"`
+	FirstName            string                          `json:"first_name,omitempty"`
+	LastName             string                          `json:"last_name,omitempty"`
+	PersonalWifiPassword *ClientInfoPersonalWifiPassword `json:"personal_wifi_password,omitempty"`
+	RoomNumber           string                          `json:"room_number,omitempty"`
+}
+
+func (dst *ClientInfoGuestDetails) UnmarshalJSON(b []byte) error {
+	type Alias ClientInfoGuestDetails
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+
+	return nil
+}
+
 type ClientInfoMatter struct {
 	BasicInfo  *ClientInfoBasicInfo  `json:"basic_info,omitempty"`
 	Connection string                `json:"connection,omitempty"`
@@ -1159,6 +1211,27 @@ func (dst *ClientInfoMloDetails) UnmarshalJSON(b []byte) error {
 			var zero int64
 			dst.TxRate = &zero
 		}
+	}
+
+	return nil
+}
+
+type ClientInfoPersonalWifiPassword struct {
+	ChosenByGuest bool   `json:"chosen_by_guest"`
+	Password      string `json:"password,omitempty"`
+}
+
+func (dst *ClientInfoPersonalWifiPassword) UnmarshalJSON(b []byte) error {
+	type Alias ClientInfoPersonalWifiPassword
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
 	}
 
 	return nil

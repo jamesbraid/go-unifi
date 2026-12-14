@@ -101,6 +101,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"stp_version":                                 "stp|rstp|disabled",
 		"ubb_pair_name":                               ".{1,128}",
 		"ups_shutdown_remaining_minutes":              "[1-9]|1[0-5]",
+		"usb_over_ip_client_mac":                      "(^$|^([0-9a-f]{2}[:]){5}([0-9a-f]{2})$)",
 		"volume":                                      "[0-9]|[1-9][0-9]|100",
 		"x_baresip_password":                          "^[a-zA-Z0-9_.\\-!~*'()]*",
 	},
@@ -155,7 +156,8 @@ var FieldValidationPatterns = map[string]map[string]string{
 	},
 	"DevicePortOverrides": {
 		"aggregate_members":         "[1-9]|[1-4][0-9]|5[0-6]",
-		"dot1x_ctrl":                "auto|force_authorized|force_unauthorized|mac_based|multi_host",
+		"dot1x_ctrl":                "auto|force_authorized|force_unauthorized|mac_based|multi_host|identity",
+		"dot1x_identity_scope":      "all|users|user_groups",
 		"dot1x_idle_timeout":        "[0-9]|[1-9][0-9]{1,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]",
 		"egress_rate_limit_kbps":    "6[4-9]|[7-9][0-9]|[1-9][0-9]{2,6}",
 		"fec_mode":                  "rs-fec|fc-fec|default|disabled",
@@ -462,6 +464,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"local_vpn_networkconf_ids":           "[\\d\\w-]+|^$",
 		"local_vpn_subnets":                   "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\/([1-9]|[1-2][0-9]|3[0-2])$|^$",
 		"local_vpn_subnets_mode":              "all|selected_networks|custom",
+		"lte_lan_enabled_devices":             "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
 		"mac_override":                        "(^$|^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$)",
 		"mss_clamp":                           "auto|custom|disabled",
 		"mss_clamp_ipv6":                      "auto|custom|disabled",
@@ -489,6 +492,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"routed_lag_idx":                      "([0-9]|[1-9][0-9])",
 		"routed_port_idx":                     "([0-9]|[1-9][0-9])",
 		"setting_preference":                  "auto|manual",
+		"tagged_networkconf_ids":              "[\\d\\w-]+",
 		"uid_public_gateway_port":             "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$",
 		"uid_vpn_custom_routing":              "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\/([1-9]|[1-2][0-9]|3[0-2])$",
 		"uid_vpn_max_connection_time_seconds": "^[1-9][0-9]*$",
@@ -536,6 +540,7 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"wan_type_v6":                         "disabled|slaac|dhcpv6|static",
 		"wan_username":                        "[^\"' ]+|^$",
 		"wan_vlan":                            "[0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$",
+		"wan_vlan_networkconf_id":             "[\\d\\w-]+|^$",
 		"wireguard_client_mode":               "file|manual",
 		"wireguard_client_peer_port":          "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$",
 		"wireguard_interface":                 "wan[2-9]?",
@@ -596,7 +601,8 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"interface":      "wan[2-9]?",
 	},
 	"PortProfile": {
-		"dot1x_ctrl":                "auto|force_authorized|force_unauthorized|mac_based|multi_host",
+		"dot1x_ctrl":                "auto|force_authorized|force_unauthorized|mac_based|multi_host|identity",
+		"dot1x_identity_scope":      "all|users|user_groups",
 		"dot1x_idle_timeout":        "[0-9]|[1-9][0-9]{1,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]",
 		"egress_rate_limit_kbps":    "6[4-9]|[7-9][0-9]|[1-9][0-9]{2,6}",
 		"fec_mode":                  "rs-fec|fc-fec|default|disabled",
@@ -1071,7 +1077,10 @@ const (
 )
 
 // DevicePortOverridesDot1XCtrlValues are the values the controller accepts for DevicePortOverrides.dot1x_ctrl.
-var DevicePortOverridesDot1XCtrlValues = []string{"auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host"}
+var DevicePortOverridesDot1XCtrlValues = []string{"auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host", "identity"}
+
+// DevicePortOverridesDot1XIDentityScopeValues are the values the controller accepts for DevicePortOverrides.dot1x_identity_scope.
+var DevicePortOverridesDot1XIDentityScopeValues = []string{"all", "users", "user_groups"}
 
 // DevicePortOverridesDot1XIDleTimeoutMin and DevicePortOverridesDot1XIDleTimeoutMax are the inclusive bounds the controller accepts for DevicePortOverrides.dot1x_idle_timeout.
 const (
@@ -2046,7 +2055,10 @@ var PortForwardProtoValues = []string{"tcp_udp", "tcp", "udp"}
 var PortForwardSrcLimitingTypeValues = []string{"ip", "firewall_group"}
 
 // PortProfileDot1XCtrlValues are the values the controller accepts for PortProfile.dot1x_ctrl.
-var PortProfileDot1XCtrlValues = []string{"auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host"}
+var PortProfileDot1XCtrlValues = []string{"auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host", "identity"}
+
+// PortProfileDot1XIDentityScopeValues are the values the controller accepts for PortProfile.dot1x_identity_scope.
+var PortProfileDot1XIDentityScopeValues = []string{"all", "users", "user_groups"}
 
 // PortProfileDot1XIDleTimeoutMin and PortProfileDot1XIDleTimeoutMax are the inclusive bounds the controller accepts for PortProfile.dot1x_idle_timeout.
 const (
@@ -2604,6 +2616,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"stp_version":                                 {Pattern: "stp|rstp|disabled", Values: []string{"stp", "rstp", "disabled"}},
 		"ubb_pair_name":                               {Pattern: ".{1,128}", MinLength: 1, MaxLength: 128, HasLength: true},
 		"ups_shutdown_remaining_minutes":              {Pattern: "[1-9]|1[0-5]", Min: 1, Max: 15, HasBounds: true},
+		"usb_over_ip_client_mac":                      {Pattern: "(^$|^([0-9a-f]{2}[:]){5}([0-9a-f]{2})$)"},
 		"volume":                                      {Pattern: "[0-9]|[1-9][0-9]|100", Min: 0, Max: 100, HasBounds: true},
 		"x_baresip_password":                          {Pattern: "^[a-zA-Z0-9_.\\-!~*'()]*"},
 	},
@@ -2658,7 +2671,8 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	},
 	"DevicePortOverrides": {
 		"aggregate_members":         {Pattern: "[1-9]|[1-4][0-9]|5[0-6]", Min: 1, Max: 56, HasBounds: true},
-		"dot1x_ctrl":                {Pattern: "auto|force_authorized|force_unauthorized|mac_based|multi_host", Values: []string{"auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host"}},
+		"dot1x_ctrl":                {Pattern: "auto|force_authorized|force_unauthorized|mac_based|multi_host|identity", Values: []string{"auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host", "identity"}},
+		"dot1x_identity_scope":      {Pattern: "all|users|user_groups", Values: []string{"all", "users", "user_groups"}},
 		"dot1x_idle_timeout":        {Pattern: "[0-9]|[1-9][0-9]{1,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]", Min: 0, Max: 65535, HasBounds: true},
 		"egress_rate_limit_kbps":    {Pattern: "6[4-9]|[7-9][0-9]|[1-9][0-9]{2,6}"},
 		"fec_mode":                  {Pattern: "rs-fec|fc-fec|default|disabled", Values: []string{"rs-fec", "fc-fec", "default", "disabled"}},
@@ -2965,6 +2979,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"local_vpn_networkconf_ids":           {Pattern: "[\\d\\w-]+|^$"},
 		"local_vpn_subnets":                   {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\/([1-9]|[1-2][0-9]|3[0-2])$|^$"},
 		"local_vpn_subnets_mode":              {Pattern: "all|selected_networks|custom", Values: []string{"all", "selected_networks", "custom"}},
+		"lte_lan_enabled_devices":             {Pattern: "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"},
 		"mac_override":                        {Pattern: "(^$|^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$)"},
 		"mss_clamp":                           {Pattern: "auto|custom|disabled", Values: []string{"auto", "custom", "disabled"}},
 		"mss_clamp_ipv6":                      {Pattern: "auto|custom|disabled", Values: []string{"auto", "custom", "disabled"}},
@@ -2992,6 +3007,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"routed_lag_idx":                      {Pattern: "([0-9]|[1-9][0-9])", Min: 0, Max: 99, HasBounds: true},
 		"routed_port_idx":                     {Pattern: "([0-9]|[1-9][0-9])", Min: 0, Max: 99, HasBounds: true},
 		"setting_preference":                  {Pattern: "auto|manual", Values: []string{"auto", "manual"}},
+		"tagged_networkconf_ids":              {Pattern: "[\\d\\w-]+"},
 		"uid_public_gateway_port":             {Pattern: "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$", Min: 1, Max: 65535, HasBounds: true},
 		"uid_vpn_custom_routing":              {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\/([1-9]|[1-2][0-9]|3[0-2])$"},
 		"uid_vpn_max_connection_time_seconds": {Pattern: "^[1-9][0-9]*$"},
@@ -3039,6 +3055,7 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"wan_type_v6":                         {Pattern: "disabled|slaac|dhcpv6|static", Values: []string{"disabled", "slaac", "dhcpv6", "static"}},
 		"wan_username":                        {Pattern: "[^\"' ]+|^$"},
 		"wan_vlan":                            {Pattern: "[0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$", Min: 0, Max: 4094, HasBounds: true},
+		"wan_vlan_networkconf_id":             {Pattern: "[\\d\\w-]+|^$"},
 		"wireguard_client_mode":               {Pattern: "file|manual", Values: []string{"file", "manual"}},
 		"wireguard_client_peer_port":          {Pattern: "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$", Min: 1, Max: 65535, HasBounds: true},
 		"wireguard_interface":                 {Pattern: "wan[2-9]?"},
@@ -3099,7 +3116,8 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"interface":      {Pattern: "wan[2-9]?"},
 	},
 	"PortProfile": {
-		"dot1x_ctrl":                {Pattern: "auto|force_authorized|force_unauthorized|mac_based|multi_host", Values: []string{"auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host"}},
+		"dot1x_ctrl":                {Pattern: "auto|force_authorized|force_unauthorized|mac_based|multi_host|identity", Values: []string{"auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host", "identity"}},
+		"dot1x_identity_scope":      {Pattern: "all|users|user_groups", Values: []string{"all", "users", "user_groups"}},
 		"dot1x_idle_timeout":        {Pattern: "[0-9]|[1-9][0-9]{1,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]", Min: 0, Max: 65535, HasBounds: true},
 		"egress_rate_limit_kbps":    {Pattern: "6[4-9]|[7-9][0-9]|[1-9][0-9]{2,6}"},
 		"fec_mode":                  {Pattern: "rs-fec|fc-fec|default|disabled", Values: []string{"rs-fec", "fc-fec", "default", "disabled"}},

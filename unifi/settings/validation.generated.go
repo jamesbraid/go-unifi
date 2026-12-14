@@ -58,11 +58,12 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"mode": "auto|custom|off",
 	},
 	"SettingGlobalSwitch": {
-		"dot1x_fallback_networkconf_id": "[\\d\\w-]+|",
-		"link_debounce":                 "0|[1-9]00|[1-4][0-9]00|5000",
-		"poe_staging_delay_msec":        "0|200|400|600|800|1000|1200|1400|1600|1800|2000",
-		"stp_version":                   "stp|rstp|disabled",
-		"switch_exclusions":             "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
+		"dot1x_fallback_networkconf_id":               "[\\d\\w-]+|",
+		"link_debounce":                               "0|[1-9]00|[1-4][0-9]00|5000",
+		"poe_staging_delay_msec":                      "0|200|400|600|800|1000|1200|1400|1600|1800|2000",
+		"port_automation_identification_wait_minutes": "[1-9]|[1-5][0-9]|60",
+		"stp_version":                                 "stp|rstp|disabled",
+		"switch_exclusions":                           "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
 	},
 	"SettingGuestAccess": {
 		"auth":                                    "none|hotspot|custom",
@@ -71,7 +72,11 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"expire":                                  "[\\d]+|custom",
 		"expire_number":                           "^[1-9][0-9]{0,5}|1000000$",
 		"expire_unit":                             "1|60|1440",
+		"external_authorization_timeout_message":  "^[^\\x00-\\x1F\\x7F]{0,500}$",
+		"external_authorization_timeout_seconds":  "^([5-9]|[1-5][0-9]|60)$",
 		"gateway":                                 "paypal|stripe|authorize|quickpay|merchantwarrior|ippay",
+		"personal_wifi_password_network_id":       "^[0-9a-fA-F-]{24,36}$|^$",
+		"personal_wifi_password_wlan_id":          "^[0-9a-fA-F-]{24,36}$|^$",
 		"portal_customized_bg_color":              "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
 		"portal_customized_bg_type":               "color|image|gallery",
 		"portal_customized_box_color":             "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$",
@@ -91,6 +96,12 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"radius_auth_type":                        "chap|mschapv2",
 		"radius_disconnect_port":                  "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]",
 		"restricted_dns_servers":                  "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$",
+		"walled_garden_link_text":                 "^[^\\x00-\\x1F\\x7F]{0,100}$",
+		"walled_garden_link_url":                  "^[^\\x00-\\x1F\\x7F]{0,2048}$",
+		"x_external_authorization_secret":         "^whsec_[A-Za-z0-9_-]{32,64}$|^$",
+		"x_external_authorization_url":            "^https://[^\\x00-\\x20\\x7F]{1,2000}$|^$",
+		"x_guest_data_webhook_secret":             "^whsec_[A-Za-z0-9_-]{32,64}$|^$",
+		"x_guest_data_webhook_url":                "^https://[^\\x00-\\x20\\x7F]{1,2000}$|^$",
 	},
 	"SettingIgmpSnooping": {
 		"querier_mode":              "PRIMARY_AND_FAILOVER|CUSTOM|OFF",
@@ -122,9 +133,6 @@ var FieldValidationPatterns = map[string]map[string]string{
 	"SettingLcm": {
 		"brightness":   "[1-9]|[1-9][0-9]|100",
 		"idle_timeout": "[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600",
-	},
-	"SettingLte": {
-		"lan_enabled_devices": "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$",
 	},
 	"SettingMdns": {
 		"mode": "all|auto|custom",
@@ -317,6 +325,12 @@ var SettingGlobalNatModeValues = []string{"auto", "custom", "off"}
 // SettingGlobalSwitchPoeStagingDelayMsecValues are the values the controller accepts for SettingGlobalSwitch.poe_staging_delay_msec.
 var SettingGlobalSwitchPoeStagingDelayMsecValues = []int64{0, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000}
 
+// SettingGlobalSwitchPortAutomationIDentificationWaitMinutesMin and SettingGlobalSwitchPortAutomationIDentificationWaitMinutesMax are the inclusive bounds the controller accepts for SettingGlobalSwitch.port_automation_identification_wait_minutes.
+const (
+	SettingGlobalSwitchPortAutomationIDentificationWaitMinutesMin int64 = 1
+	SettingGlobalSwitchPortAutomationIDentificationWaitMinutesMax int64 = 60
+)
+
 // SettingGlobalSwitchStpVersionValues are the values the controller accepts for SettingGlobalSwitch.stp_version.
 var SettingGlobalSwitchStpVersionValues = []string{"stp", "rstp", "disabled"}
 
@@ -325,6 +339,12 @@ var SettingGuestAccessAuthValues = []string{"none", "hotspot", "custom"}
 
 // SettingGuestAccessExpireUnitValues are the values the controller accepts for SettingGuestAccess.expire_unit.
 var SettingGuestAccessExpireUnitValues = []int64{1, 60, 1440}
+
+// SettingGuestAccessExternalAuthorizationTimeoutSecondsMin and SettingGuestAccessExternalAuthorizationTimeoutSecondsMax are the inclusive bounds the controller accepts for SettingGuestAccess.external_authorization_timeout_seconds.
+const (
+	SettingGuestAccessExternalAuthorizationTimeoutSecondsMin int64 = 5
+	SettingGuestAccessExternalAuthorizationTimeoutSecondsMax int64 = 60
+)
 
 // SettingGuestAccessGatewayValues are the values the controller accepts for SettingGuestAccess.gateway.
 var SettingGuestAccessGatewayValues = []string{"paypal", "stripe", "authorize", "quickpay", "merchantwarrior", "ippay"}
@@ -683,11 +703,12 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"mode": {Pattern: "auto|custom|off", Values: []string{"auto", "custom", "off"}},
 	},
 	"SettingGlobalSwitch": {
-		"dot1x_fallback_networkconf_id": {Pattern: "[\\d\\w-]+|"},
-		"link_debounce":                 {Pattern: "0|[1-9]00|[1-4][0-9]00|5000"},
-		"poe_staging_delay_msec":        {Pattern: "0|200|400|600|800|1000|1200|1400|1600|1800|2000", Int64Values: []int64{0, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000}},
-		"stp_version":                   {Pattern: "stp|rstp|disabled", Values: []string{"stp", "rstp", "disabled"}},
-		"switch_exclusions":             {Pattern: "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"},
+		"dot1x_fallback_networkconf_id":               {Pattern: "[\\d\\w-]+|"},
+		"link_debounce":                               {Pattern: "0|[1-9]00|[1-4][0-9]00|5000"},
+		"poe_staging_delay_msec":                      {Pattern: "0|200|400|600|800|1000|1200|1400|1600|1800|2000", Int64Values: []int64{0, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000}},
+		"port_automation_identification_wait_minutes": {Pattern: "[1-9]|[1-5][0-9]|60", Min: 1, Max: 60, HasBounds: true},
+		"stp_version":                                 {Pattern: "stp|rstp|disabled", Values: []string{"stp", "rstp", "disabled"}},
+		"switch_exclusions":                           {Pattern: "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"},
 	},
 	"SettingGuestAccess": {
 		"auth":                                    {Pattern: "none|hotspot|custom", Values: []string{"none", "hotspot", "custom"}},
@@ -696,7 +717,11 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"expire":                                  {Pattern: "[\\d]+|custom"},
 		"expire_number":                           {Pattern: "^[1-9][0-9]{0,5}|1000000$"},
 		"expire_unit":                             {Pattern: "1|60|1440", Int64Values: []int64{1, 60, 1440}},
+		"external_authorization_timeout_message":  {Pattern: "^[^\\x00-\\x1F\\x7F]{0,500}$"},
+		"external_authorization_timeout_seconds":  {Pattern: "^([5-9]|[1-5][0-9]|60)$", Min: 5, Max: 60, HasBounds: true},
 		"gateway":                                 {Pattern: "paypal|stripe|authorize|quickpay|merchantwarrior|ippay", Values: []string{"paypal", "stripe", "authorize", "quickpay", "merchantwarrior", "ippay"}},
+		"personal_wifi_password_network_id":       {Pattern: "^[0-9a-fA-F-]{24,36}$|^$"},
+		"personal_wifi_password_wlan_id":          {Pattern: "^[0-9a-fA-F-]{24,36}$|^$"},
 		"portal_customized_bg_color":              {Pattern: "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$"},
 		"portal_customized_bg_type":               {Pattern: "color|image|gallery", Values: []string{"color", "image", "gallery"}},
 		"portal_customized_box_color":             {Pattern: "^#[a-zA-Z0-9]{6}$|^#[a-zA-Z0-9]{3}$|^$"},
@@ -716,6 +741,12 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"radius_auth_type":                        {Pattern: "chap|mschapv2", Values: []string{"chap", "mschapv2"}},
 		"radius_disconnect_port":                  {Pattern: "[1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5]", Min: 1, Max: 65535, HasBounds: true},
 		"restricted_dns_servers":                  {Pattern: "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$"},
+		"walled_garden_link_text":                 {Pattern: "^[^\\x00-\\x1F\\x7F]{0,100}$"},
+		"walled_garden_link_url":                  {Pattern: "^[^\\x00-\\x1F\\x7F]{0,2048}$"},
+		"x_external_authorization_secret":         {Pattern: "^whsec_[A-Za-z0-9_-]{32,64}$|^$"},
+		"x_external_authorization_url":            {Pattern: "^https://[^\\x00-\\x20\\x7F]{1,2000}$|^$"},
+		"x_guest_data_webhook_secret":             {Pattern: "^whsec_[A-Za-z0-9_-]{32,64}$|^$"},
+		"x_guest_data_webhook_url":                {Pattern: "^https://[^\\x00-\\x20\\x7F]{1,2000}$|^$"},
 	},
 	"SettingIgmpSnooping": {
 		"querier_mode":              {Pattern: "PRIMARY_AND_FAILOVER|CUSTOM|OFF", Values: []string{"PRIMARY_AND_FAILOVER", "CUSTOM", "OFF"}},
@@ -747,9 +778,6 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 	"SettingLcm": {
 		"brightness":   {Pattern: "[1-9]|[1-9][0-9]|100", Min: 1, Max: 100, HasBounds: true},
 		"idle_timeout": {Pattern: "[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600", Min: 10, Max: 3600, HasBounds: true},
-	},
-	"SettingLte": {
-		"lan_enabled_devices": {Pattern: "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"},
 	},
 	"SettingMdns": {
 		"mode": {Pattern: "all|auto|custom", Values: []string{"all", "auto", "custom"}},

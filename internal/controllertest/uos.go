@@ -100,19 +100,18 @@ const (
 	// own, make the gateway-dependent features (BGP, firewall zones, NAT,
 	// route-based IPsec) available: those need an adopted gateway device, and
 	// UOS reports them unsupported exactly like the standalone controller
-	// (verified 2026-07-22). Its tag names the UniFi OS Server release, not
-	// the Network app, but the image runs the product's own app updater at
-	// build time against a pinned Network version, so the controller it boots
-	// reports schemas/VERSION just as the standalone image does. Bump it
-	// alongside the captured version; TestIntegrationControllerBoots fails
-	// when the two part company.
+	// (verified 2026-07-22). Its tag names both releases: the Network app it
+	// bundles, then the UniFi OS Server it runs on. It boots the floor
+	// (schemas/FLOOR_VERSION), as the standalone image does, because the uos
+	// lane records into the floor's artifact. TestIntegrationControllerBoots
+	// fails when the image and the floor part company.
 	//
 	// The trailing marker is what makes the pin visible to Renovate; see
 	// renovate.json for the manager that reads it. A bump that lands here
 	// with a different bundled Network app turns that boot assertion red,
 	// which is the point: a stale pin nobody watches fails silently, a
 	// wrong one fails loudly.
-	uosDefaultImage = "ghcr.io/jamesbraid/unifi-os-server:5.1.42-sim@sha256:880ff4aab1033eb6aea10db89a55a7498ae2d6fc181628656034f8b70714e5d8" // renovate: datasource=docker
+	uosDefaultImage = "ghcr.io/oddparts/unifi-os-server:10.6.109-uos6.0.24-sim@sha256:422db7026b29789ec6f64ebacd55a16d24f325154c12ee0d75b0eb04eac350a2" // renovate: datasource=docker
 
 	// uosNetworkPort is where UOS_NETWORK_DIRECT (default in the -sim tags)
 	// proxies the bundled Network Application API, bypassing UOS SSO. Plain
@@ -130,7 +129,7 @@ const (
 	// the verdicts this image produces are recorded as facts about a named
 	// build, and two runs of the same commit have to measure the same one.
 	// Renovate keeps it moving instead.
-	uosSeededImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:6f3277296df59ee35ad12aa8c5aca079a7347459c919376fb2974ff0e9a7f81e" // renovate: datasource=docker
+	uosSeededImage = "ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-seeded@sha256:58f2b153aeb4f5a07163cec4d5e09ba0cbdcdef7c70d3cce8cbf09fe67ef8d1f" // renovate: datasource=docker
 
 	// The pinned images' own HEALTHCHECK settings. Docker counts no failed
 	// probe during the start period, and calls the container unhealthy only

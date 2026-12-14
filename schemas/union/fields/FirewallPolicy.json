@@ -5,6 +5,7 @@
     "config_id": "",
     "detached": "true|false",
     "orchestration_id": "",
+    "order": "[0-9]+",
     "organization_id": "",
     "revision_id": "",
     "template_id": ""
@@ -118,6 +119,11 @@
     "ulp_user_ids": [
       ""
     ],
+    "web_domains": [
+      ""
+    ],
+    "web_group_id": "",
+    "web_matching_type": "",
     "wireguard_user_ids": [
       ""
     ],

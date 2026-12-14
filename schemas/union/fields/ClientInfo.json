@@ -68,6 +68,19 @@
   "fixed_ap_mac": "",
   "fixed_ip": "",
   "graceful_shutdown_triggered_at": "[0-9]+",
+  "guest_details": {
+    "custom_fields": {
+      "\u003ckey\u003e": ""
+    },
+    "email": "",
+    "first_name": "",
+    "last_name": "",
+    "personal_wifi_password": {
+      "chosen_by_guest": "true|false",
+      "password": ""
+    },
+    "room_number": ""
+  },
   "gw_mac": "",
   "hostname": "",
   "id": "",
@@ -187,14 +200,17 @@
   "rx_bytes-r": "[0-9]+",
   "rx_packets": "[0-9]+",
   "rx_rate": "[0-9]+",
+  "shared_usage_bytes": "[0-9]+\\.[0-9]+",
   "signal": "[0-9]+",
   "status": "",
+  "support_wol": "true|false",
   "sw_port": "[0-9]+",
   "sw_port_unit_id": "[0-9]+",
   "tags": [
     ""
   ],
   "token_id": "",
+  "traffic_shares": "[0-9]+",
   "tx_bytes": "[0-9]+",
   "tx_bytes-r": "[0-9]+",
   "tx_mcs_index": "[0-9]+",
@@ -231,6 +247,7 @@
   "vlan": "[0-9]+",
   "vpn_interface": "",
   "vpn_type": "",
+  "wan_usage_bytes": "[0-9]+\\.[0-9]+",
   "wifi_experience_average": "[0-9]+",
   "wifi_experience_score": "[0-9]+",
   "wifi_tx_attempts": "[0-9]+",

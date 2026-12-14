@@ -790,7 +790,14 @@ const (
 	kindFloat
 	kindList
 	kindObject
+	kindMap
 )
+
+// mapKeyNotation is the single key under which the api/fields notation
+// renders a map's value type: {"<key>": "<value>"} is a JSON object with
+// string keys and values of that type. No wire name can be spelled this way,
+// so it cannot be mistaken for an object with one field.
+const mapKeyNotation = "<key>"
 
 // v2Type is the mapped type of a DTO property, before it is rendered into
 // the api/fields notation.
@@ -821,6 +828,8 @@ func (t *v2Type) render() any {
 			out[k] = f.render()
 		}
 		return out
+	case kindMap:
+		return map[string]any{mapKeyNotation: t.elem.render()}
 	}
 	return t.pattern
 }
@@ -833,7 +842,7 @@ func (a *v2Type) merge(b *v2Type, path string) error {
 		return fmt.Errorf("%s is %s in one DTO and %s in another", path, a.kind, b.kind)
 	}
 	switch a.kind {
-	case kindList:
+	case kindList, kindMap:
 		return a.elem.merge(b.elem, path)
 	case kindObject:
 		for _, k := range slices.Sorted(maps.Keys(b.fields)) {
@@ -850,7 +859,7 @@ func (a *v2Type) merge(b *v2Type, path string) error {
 }
 
 func (k v2Kind) String() string {
-	return [...]string{"a string", "a boolean", "an integer", "a number", "a list", "an object"}[k]
+	return [...]string{"a string", "a boolean", "an integer", "a number", "a list", "an object", "a map"}[k]
 }
 
 func joinPath(parent, name string) string {
@@ -982,6 +991,24 @@ func (m *dtoMapper) typeOf(t string, anns, elemAnns []annotation, path string, s
 			return nil, err
 		}
 		return &v2Type{kind: kindList, elem: e}, nil
+	case "java/util/Map", "java/util/SortedMap", "java/util/LinkedHashMap", "java/util/HashMap", "java/util/TreeMap":
+		// JSON object keys are strings, so only a String-keyed map has a
+		// wire shape, and only a scalar value has a Go type the notation
+		// can name. Anything else is refused rather than guessed.
+		if len(args) != 2 {
+			return nil, fmt.Errorf("%s: %s without key and value types", path, name)
+		}
+		if key, _, _ := classType(args[0]); key != "java/lang/String" {
+			return nil, fmt.Errorf("%s: %s keyed by %s, which JSON cannot carry", path, name, args[0])
+		}
+		e, err := m.typeOf(args[1], elemAnns, nil, path, seen)
+		if err != nil {
+			return nil, err
+		}
+		if e.kind == kindList || e.kind == kindObject || e.kind == kindMap {
+			return nil, fmt.Errorf("%s: %s of %s, which this reader does not model", path, name, e.kind)
+		}
+		return &v2Type{kind: kindMap, elem: e}, nil
 	case "java/util/Optional":
 		if len(args) != 1 {
 			return nil, fmt.Errorf("%s: Optional without a type argument", path)

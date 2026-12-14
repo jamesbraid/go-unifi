@@ -148,157 +148,163 @@ type Network struct {
 	LocalVPNSubnets               []string                     `json:"local_vpn_subnets,omitempty"`         // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|3[0-2])$|^$
 	LocalVPNSubnetsMode           *string                      `json:"local_vpn_subnets_mode,omitempty"`    // all|selected_networks|custom
 	LteLanEnabled                 bool                         `json:"lte_lan_enabled"`
-	MACOverride                   string                       `json:"mac_override"` // (^$|^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$)
-	MACOverrideEnabled            bool                         `json:"mac_override_enabled"`
+	// Only on UniFi Network 11.1.61 and later.
+	LteLanEnabledDevices []string `json:"lte_lan_enabled_devices,omitempty"` // ^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$
+	MACOverride          string   `json:"mac_override"`                      // (^$|^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$)
+	MACOverrideEnabled   bool     `json:"mac_override_enabled"`
 	// Multicast DNS on this network. The controller stores and returns it (measured on 10.6.101) but publishes no schema for it, so it carries no validation.
-	MdnsEnabled                                   bool                            `json:"mdns_enabled"`
-	MssClamp                                      *string                         `json:"mss_clamp,omitempty"`          // auto|custom|disabled
-	MssClampIPV6                                  *string                         `json:"mss_clamp_ipv6,omitempty"`     // auto|custom|disabled
-	MssClampMss                                   *int64                          `json:"mss_clamp_mss,omitempty"`      // ^(50[0-9]|5[1-9][0-9]|[6-9][0-9]{2}|[1-7][0-9]{3}|8[0-8][0-9]{2}|89[0-5][0-9]|8960)$
-	MssClampMssIPV6                               *int64                          `json:"mss_clamp_mss_ipv6,omitempty"` // ^(50[0-9]|5[1-9][0-9]|[6-9][0-9]{2}|[1-7][0-9]{3}|8[0-8][0-9]{2}|89[0-5][0-9]|8960)$
-	NATOutboundIPAddresses                        []NetworkNATOutboundIPAddresses `json:"nat_outbound_ip_addresses,omitempty"`
-	Name                                          *string                         `json:"name,omitempty"`         // .{1,128}
-	NetworkGroup                                  *string                         `json:"networkgroup,omitempty"` // LAN[2-8]?
-	NetworkIsolationEnabled                       bool                            `json:"network_isolation_enabled"`
-	OpenVPNCompressionDisabled                    bool                            `json:"openvpn_compression_disabled"`
-	OpenVPNConfiguration                          *string                         `json:"openvpn_configuration,omitempty"`
-	OpenVPNConfigurationFilename                  *string                         `json:"openvpn_configuration_filename,omitempty"`
-	OpenVPNEncryptionCipher                       *string                         `json:"openvpn_encryption_cipher,omitempty"` // AES_256_CBC|AES_192_CBC|AES_128_CBC|BF_CBC
-	OpenVPNInterface                              *string                         `json:"openvpn_interface,omitempty"`         // wan[2-9]?
-	OpenVPNLocalAddress                           *string                         `json:"openvpn_local_address,omitempty"`     // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
-	OpenVPNLocalPort                              *int64                          `json:"openvpn_local_port,omitempty"`        // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
-	OpenVPNLocalWANIP                             *string                         `json:"openvpn_local_wan_ip,omitempty"`      // ^any$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
-	OpenVPNMode                                   *string                         `json:"openvpn_mode,omitempty"`              // site-to-site|client|server
-	OpenVPNPassword                               *string                         `json:"x_openvpn_password,omitempty"`
-	OpenVPNRemoteAddress                          *string                         `json:"openvpn_remote_address,omitempty"`      // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
-	OpenVPNRemoteHost                             *string                         `json:"openvpn_remote_host,omitempty"`         // [^\"\' ]+|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
-	OpenVPNRemotePort                             *int64                          `json:"openvpn_remote_port,omitempty"`         // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
-	OpenVPNSharedSecretKey                        *string                         `json:"x_openvpn_shared_secret_key,omitempty"` // [0-9A-Fa-f]{512}
-	OpenVPNUsername                               *string                         `json:"openvpn_username,omitempty"`
-	PptpcPassword                                 *string                         `json:"x_pptpc_password,omitempty"` // [^\"\' ]+
-	PptpcRequireMppe                              bool                            `json:"pptpc_require_mppe"`
-	PptpcRouteDistance                            *int64                          `json:"pptpc_route_distance,omitempty"` // ^[1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]$|^$
-	PptpcServerIP                                 *string                         `json:"pptpc_server_ip,omitempty"`      // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|(?=^.{3,253}$)(^((?!-)[a-zA-Z0-9-]{1,63}(?<!-)\.)+[a-zA-Z]{2,63}$)|^[a-zA-Z0-9-]{1,63}$
-	PptpcUsername                                 *string                         `json:"pptpc_username,omitempty"`       // [^\"\' ]+
-	Priority                                      *int64                          `json:"priority,omitempty"`             // [1-4]
-	Purpose                                       string                          `json:"purpose"`                        // corporate|guest|remote-user-vpn|site-vpn|vlan-only|vpn-client|wan
-	RADIUSProfileID                               *string                         `json:"radiusprofile_id,omitempty"`
-	RemoteSiteID                                  *string                         `json:"remote_site_id,omitempty"`
-	RemoteSiteSubnets                             []string                        `json:"remote_site_subnets,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|30)$|^$
-	RemoteVPNDynamicSubnetsEnabled                bool                            `json:"remote_vpn_dynamic_subnets_enabled"`
-	RemoteVPNSubnets                              []string                        `json:"remote_vpn_subnets,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|3[0-2])$|^$
-	ReportWANEvent                                bool                            `json:"report_wan_event"`
-	RequireMschapv2                               bool                            `json:"require_mschapv2"`
-	RouteDistance                                 *int64                          `json:"route_distance,omitempty"`  // ^[1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]$|^$
-	RoutedLagIDX                                  *int64                          `json:"routed_lag_idx,omitempty"`  // ([0-9]|[1-9][0-9])
-	RoutedPortIDX                                 *int64                          `json:"routed_port_idx,omitempty"` // ([0-9]|[1-9][0-9])
-	SdwanRemoteSiteID                             *string                         `json:"sdwan_remote_site_id,omitempty"`
-	SdwanUnderlay                                 bool                            `json:"sdwan_underlay"`
-	ServerCrt                                     *string                         `json:"x_server_crt,omitempty"`
-	ServerKey                                     *string                         `json:"x_server_key,omitempty"`
-	SettingPreference                             *string                         `json:"setting_preference,omitempty"` // auto|manual
-	SharedClientCrt                               *string                         `json:"x_shared_client_crt,omitempty"`
-	SharedClientKey                               *string                         `json:"x_shared_client_key,omitempty"`
-	SingleNetworkLan                              *string                         `json:"single_network_lan,omitempty"`
-	UPnPEnabled                                   *bool                           `json:"upnp_enabled,omitempty"`
-	UPnPLanEnabled                                bool                            `json:"upnp_lan_enabled"`
-	UPnPNatPMPEnabled                             *bool                           `json:"upnp_nat_pmp_enabled,omitempty"`
-	UPnPSecureMode                                *bool                           `json:"upnp_secure_mode,omitempty"`
-	UPnPWANInterface                              *string                         `json:"upnp_wan_interface,omitempty"`
-	UidPolicyEnabled                              bool                            `json:"uid_policy_enabled"`
-	UidPolicyName                                 *string                         `json:"uid_policy_name,omitempty"`
-	UidPublicGatewayPort                          *int64                          `json:"uid_public_gateway_port,omitempty"` // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
-	UidTrafficRulesAllowedIPsAndHostnames         []string                        `json:"uid_traffic_rules_allowed_ips_and_hostnames,omitempty"`
-	UidTrafficRulesEnabled                        bool                            `json:"uid_traffic_rules_enabled"`
-	UidVPNCustomRouting                           []string                        `json:"uid_vpn_custom_routing,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|3[0-2])$
-	UidVPNDefaultDNSSuffix                        *string                         `json:"uid_vpn_default_dns_suffix,omitempty"`
-	UidVPNMasqueradeEnabled                       bool                            `json:"uid_vpn_masquerade_enabled"`
-	UidVPNMaxConnectionTimeSeconds                *int64                          `json:"uid_vpn_max_connection_time_seconds,omitempty"` // ^[1-9][0-9]*$
-	UidVPNSyncPublicIP                            bool                            `json:"uid_vpn_sync_public_ip"`
-	UidVPNType                                    *string                         `json:"uid_vpn_type,omitempty"` // openvpn|wireguard
-	UidWorkspaceUrl                               *string                         `json:"uid_workspace_url,omitempty"`
-	UplinkBand                                    *string                         `json:"uplink_band,omitempty"`       // ng|na|6e
-	UplinkIDentity                                *string                         `json:"uplink_identity,omitempty"`   // ^.{0,128}$
-	UplinkPassword                                *string                         `json:"x_uplink_password,omitempty"` // ^.{0,256}$
-	UplinkSSID                                    *string                         `json:"uplink_ssid,omitempty"`       // ^.{0,32}$
-	UplinkSecurity                                *string                         `json:"uplink_security,omitempty"`   // Open|Enhanced Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise
-	UserGroupID                                   *string                         `json:"usergroup_id,omitempty"`
-	VLAN                                          *int64                          `json:"vlan,omitempty"` // [2-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|400[0-9]|401[0-8]|^$
-	VLANEnabled                                   bool                            `json:"vlan_enabled"`
-	VPNBindingMode                                *string                         `json:"vpn_binding_mode,omitempty"` // static|interface|any
-	VPNClientConfigurationRemoteIPOverride        *string                         `json:"vpn_client_configuration_remote_ip_override,omitempty"`
-	VPNClientConfigurationRemoteIPOverrideEnabled bool                            `json:"vpn_client_configuration_remote_ip_override_enabled"`
-	VPNClientDefaultRoute                         bool                            `json:"vpn_client_default_route"`
-	VPNClientPullDNS                              bool                            `json:"vpn_client_pull_dns"`
-	VPNProtocol                                   *string                         `json:"vpn_protocol,omitempty"`       // TCP|UDP
-	VPNType                                       *string                         `json:"vpn_type,omitempty"`           // auto|ipsec-vpn|openvpn-client|openvpn-server|openvpn-vpn|pptp-client|l2tp-server|pptp-server|sdwan-hub-spoke-tunnel|sdwan-mesh-tunnel|uid-server|wireguard-server|wireguard-client
-	VrrpIPSubnetGw1                               *string                         `json:"vrrp_ip_subnet_gw1,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|30)$
-	VrrpIPSubnetGw2                               *string                         `json:"vrrp_ip_subnet_gw2,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|30)$
-	VrrpVrid                                      *int64                          `json:"vrrp_vrid,omitempty"`          // [1-9]|[1-9][0-9]
-	WANDHCPCos                                    *int64                          `json:"wan_dhcp_cos,omitempty"`       // [0-7]|^$
-	WANDHCPOptions                                []NetworkWANDHCPOptions         `json:"wan_dhcp_options,omitempty"`
-	WANDHCPv6Cos                                  *int64                          `json:"wan_dhcpv6_cos,omitempty"` // [0-7]|^$
-	WANDHCPv6Options                              []NetworkWANDHCPv6Options       `json:"wan_dhcpv6_options,omitempty"`
-	WANDHCPv6PDSize                               *int64                          `json:"wan_dhcpv6_pd_size,omitempty"` // ^(4[89]|5[0-9]|6[0-4])$|^$
-	WANDHCPv6PDSizeAuto                           bool                            `json:"wan_dhcpv6_pd_size_auto"`
-	WANDNS1                                       *string                         `json:"wan_dns1,omitempty"`           // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
-	WANDNS2                                       *string                         `json:"wan_dns2,omitempty"`           // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
-	WANDNS3                                       string                          `json:"wan_dns3"`                     // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
-	WANDNS4                                       string                          `json:"wan_dns4"`                     // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
-	WANDNSPreference                              *string                         `json:"wan_dns_preference,omitempty"` // auto|manual
-	WANDsliteRemoteHost                           *string                         `json:"wan_dslite_remote_host,omitempty"`
-	WANDsliteRemoteHostAuto                       bool                            `json:"wan_dslite_remote_host_auto"`
-	WANEgressQOS                                  *int64                          `json:"wan_egress_qos,omitempty"` // [1-7]|^$
-	WANEgressQOSEnabled                           *bool                           `json:"wan_egress_qos_enabled,omitempty"`
-	WANFailoverPriority                           *int64                          `json:"wan_failover_priority,omitempty"`   // [1-9]
-	WANGateway                                    *string                         `json:"wan_gateway,omitempty"`             // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
-	WANGatewayV6                                  string                          `json:"wan_gateway_v6"`                    // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
-	WANIP                                         *string                         `json:"wan_ip,omitempty"`                  // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
-	WANIPAliases                                  []string                        `json:"wan_ip_aliases,omitempty"`          // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([8-9]|[1-2][0-9]|3[0-2])$|^$
-	WANIPV6                                       string                          `json:"wan_ipv6"`                          // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
-	WANIPV6DNS1                                   *string                         `json:"wan_ipv6_dns1,omitempty"`           // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
-	WANIPV6DNS2                                   *string                         `json:"wan_ipv6_dns2,omitempty"`           // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
-	WANIPV6DNSPreference                          *string                         `json:"wan_ipv6_dns_preference,omitempty"` // auto|manual
-	// Only on UniFi Network 11.0.104 and later.
+	MdnsEnabled                    bool                            `json:"mdns_enabled"`
+	MssClamp                       *string                         `json:"mss_clamp,omitempty"`          // auto|custom|disabled
+	MssClampIPV6                   *string                         `json:"mss_clamp_ipv6,omitempty"`     // auto|custom|disabled
+	MssClampMss                    *int64                          `json:"mss_clamp_mss,omitempty"`      // ^(50[0-9]|5[1-9][0-9]|[6-9][0-9]{2}|[1-7][0-9]{3}|8[0-8][0-9]{2}|89[0-5][0-9]|8960)$
+	MssClampMssIPV6                *int64                          `json:"mss_clamp_mss_ipv6,omitempty"` // ^(50[0-9]|5[1-9][0-9]|[6-9][0-9]{2}|[1-7][0-9]{3}|8[0-8][0-9]{2}|89[0-5][0-9]|8960)$
+	NATOutboundIPAddresses         []NetworkNATOutboundIPAddresses `json:"nat_outbound_ip_addresses,omitempty"`
+	Name                           *string                         `json:"name,omitempty"`         // .{1,128}
+	NetworkGroup                   *string                         `json:"networkgroup,omitempty"` // LAN[2-8]?
+	NetworkIsolationEnabled        bool                            `json:"network_isolation_enabled"`
+	OpenVPNCompressionDisabled     bool                            `json:"openvpn_compression_disabled"`
+	OpenVPNConfiguration           *string                         `json:"openvpn_configuration,omitempty"`
+	OpenVPNConfigurationFilename   *string                         `json:"openvpn_configuration_filename,omitempty"`
+	OpenVPNEncryptionCipher        *string                         `json:"openvpn_encryption_cipher,omitempty"` // AES_256_CBC|AES_192_CBC|AES_128_CBC|BF_CBC
+	OpenVPNInterface               *string                         `json:"openvpn_interface,omitempty"`         // wan[2-9]?
+	OpenVPNLocalAddress            *string                         `json:"openvpn_local_address,omitempty"`     // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
+	OpenVPNLocalPort               *int64                          `json:"openvpn_local_port,omitempty"`        // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
+	OpenVPNLocalWANIP              *string                         `json:"openvpn_local_wan_ip,omitempty"`      // ^any$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
+	OpenVPNMode                    *string                         `json:"openvpn_mode,omitempty"`              // site-to-site|client|server
+	OpenVPNPassword                *string                         `json:"x_openvpn_password,omitempty"`
+	OpenVPNRemoteAddress           *string                         `json:"openvpn_remote_address,omitempty"`      // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
+	OpenVPNRemoteHost              *string                         `json:"openvpn_remote_host,omitempty"`         // [^\"\' ]+|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
+	OpenVPNRemotePort              *int64                          `json:"openvpn_remote_port,omitempty"`         // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
+	OpenVPNSharedSecretKey         *string                         `json:"x_openvpn_shared_secret_key,omitempty"` // [0-9A-Fa-f]{512}
+	OpenVPNUsername                *string                         `json:"openvpn_username,omitempty"`
+	PptpcPassword                  *string                         `json:"x_pptpc_password,omitempty"` // [^\"\' ]+
+	PptpcRequireMppe               bool                            `json:"pptpc_require_mppe"`
+	PptpcRouteDistance             *int64                          `json:"pptpc_route_distance,omitempty"` // ^[1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]$|^$
+	PptpcServerIP                  *string                         `json:"pptpc_server_ip,omitempty"`      // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|(?=^.{3,253}$)(^((?!-)[a-zA-Z0-9-]{1,63}(?<!-)\.)+[a-zA-Z]{2,63}$)|^[a-zA-Z0-9-]{1,63}$
+	PptpcUsername                  *string                         `json:"pptpc_username,omitempty"`       // [^\"\' ]+
+	Priority                       *int64                          `json:"priority,omitempty"`             // [1-4]
+	Purpose                        string                          `json:"purpose"`                        // corporate|guest|remote-user-vpn|site-vpn|vlan-only|vpn-client|wan
+	RADIUSProfileID                *string                         `json:"radiusprofile_id,omitempty"`
+	RemoteSiteID                   *string                         `json:"remote_site_id,omitempty"`
+	RemoteSiteSubnets              []string                        `json:"remote_site_subnets,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|30)$|^$
+	RemoteVPNDynamicSubnetsEnabled bool                            `json:"remote_vpn_dynamic_subnets_enabled"`
+	RemoteVPNSubnets               []string                        `json:"remote_vpn_subnets,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|3[0-2])$|^$
+	ReportWANEvent                 bool                            `json:"report_wan_event"`
+	RequireMschapv2                bool                            `json:"require_mschapv2"`
+	RouteDistance                  *int64                          `json:"route_distance,omitempty"`  // ^[1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]$|^$
+	RoutedLagIDX                   *int64                          `json:"routed_lag_idx,omitempty"`  // ([0-9]|[1-9][0-9])
+	RoutedPortIDX                  *int64                          `json:"routed_port_idx,omitempty"` // ([0-9]|[1-9][0-9])
+	SdwanRemoteSiteID              *string                         `json:"sdwan_remote_site_id,omitempty"`
+	SdwanUnderlay                  bool                            `json:"sdwan_underlay"`
+	ServerCrt                      *string                         `json:"x_server_crt,omitempty"`
+	ServerKey                      *string                         `json:"x_server_key,omitempty"`
+	SettingPreference              *string                         `json:"setting_preference,omitempty"` // auto|manual
+	SharedClientCrt                *string                         `json:"x_shared_client_crt,omitempty"`
+	SharedClientKey                *string                         `json:"x_shared_client_key,omitempty"`
+	SingleNetworkLan               *string                         `json:"single_network_lan,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	TaggedNetworkIDs                              []string                  `json:"tagged_networkconf_ids,omitempty"` // [\d\w-]+
+	UPnPEnabled                                   *bool                     `json:"upnp_enabled,omitempty"`
+	UPnPLanEnabled                                bool                      `json:"upnp_lan_enabled"`
+	UPnPNatPMPEnabled                             *bool                     `json:"upnp_nat_pmp_enabled,omitempty"`
+	UPnPSecureMode                                *bool                     `json:"upnp_secure_mode,omitempty"`
+	UPnPWANInterface                              *string                   `json:"upnp_wan_interface,omitempty"`
+	UidPolicyEnabled                              bool                      `json:"uid_policy_enabled"`
+	UidPolicyName                                 *string                   `json:"uid_policy_name,omitempty"`
+	UidPublicGatewayPort                          *int64                    `json:"uid_public_gateway_port,omitempty"` // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
+	UidTrafficRulesAllowedIPsAndHostnames         []string                  `json:"uid_traffic_rules_allowed_ips_and_hostnames,omitempty"`
+	UidTrafficRulesEnabled                        bool                      `json:"uid_traffic_rules_enabled"`
+	UidVPNCustomRouting                           []string                  `json:"uid_vpn_custom_routing,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|3[0-2])$
+	UidVPNDefaultDNSSuffix                        *string                   `json:"uid_vpn_default_dns_suffix,omitempty"`
+	UidVPNMasqueradeEnabled                       bool                      `json:"uid_vpn_masquerade_enabled"`
+	UidVPNMaxConnectionTimeSeconds                *int64                    `json:"uid_vpn_max_connection_time_seconds,omitempty"` // ^[1-9][0-9]*$
+	UidVPNSyncPublicIP                            bool                      `json:"uid_vpn_sync_public_ip"`
+	UidVPNType                                    *string                   `json:"uid_vpn_type,omitempty"` // openvpn|wireguard
+	UidWorkspaceUrl                               *string                   `json:"uid_workspace_url,omitempty"`
+	UplinkBand                                    *string                   `json:"uplink_band,omitempty"`       // ng|na|6e
+	UplinkIDentity                                *string                   `json:"uplink_identity,omitempty"`   // ^.{0,128}$
+	UplinkPassword                                *string                   `json:"x_uplink_password,omitempty"` // ^.{0,256}$
+	UplinkSSID                                    *string                   `json:"uplink_ssid,omitempty"`       // ^.{0,32}$
+	UplinkSecurity                                *string                   `json:"uplink_security,omitempty"`   // Open|Enhanced Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise
+	UserGroupID                                   *string                   `json:"usergroup_id,omitempty"`
+	VLAN                                          *int64                    `json:"vlan,omitempty"` // [2-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|400[0-9]|401[0-8]|^$
+	VLANEnabled                                   bool                      `json:"vlan_enabled"`
+	VPNBindingMode                                *string                   `json:"vpn_binding_mode,omitempty"` // static|interface|any
+	VPNClientConfigurationRemoteIPOverride        *string                   `json:"vpn_client_configuration_remote_ip_override,omitempty"`
+	VPNClientConfigurationRemoteIPOverrideEnabled bool                      `json:"vpn_client_configuration_remote_ip_override_enabled"`
+	VPNClientDefaultRoute                         bool                      `json:"vpn_client_default_route"`
+	VPNClientPullDNS                              bool                      `json:"vpn_client_pull_dns"`
+	VPNProtocol                                   *string                   `json:"vpn_protocol,omitempty"`       // TCP|UDP
+	VPNType                                       *string                   `json:"vpn_type,omitempty"`           // auto|ipsec-vpn|openvpn-client|openvpn-server|openvpn-vpn|pptp-client|l2tp-server|pptp-server|sdwan-hub-spoke-tunnel|sdwan-mesh-tunnel|uid-server|wireguard-server|wireguard-client
+	VrrpIPSubnetGw1                               *string                   `json:"vrrp_ip_subnet_gw1,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|30)$
+	VrrpIPSubnetGw2                               *string                   `json:"vrrp_ip_subnet_gw2,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|30)$
+	VrrpVrid                                      *int64                    `json:"vrrp_vrid,omitempty"`          // [1-9]|[1-9][0-9]
+	WANDHCPCos                                    *int64                    `json:"wan_dhcp_cos,omitempty"`       // [0-7]|^$
+	WANDHCPOptions                                []NetworkWANDHCPOptions   `json:"wan_dhcp_options,omitempty"`
+	WANDHCPv6Cos                                  *int64                    `json:"wan_dhcpv6_cos,omitempty"` // [0-7]|^$
+	WANDHCPv6Options                              []NetworkWANDHCPv6Options `json:"wan_dhcpv6_options,omitempty"`
+	WANDHCPv6PDSize                               *int64                    `json:"wan_dhcpv6_pd_size,omitempty"` // ^(4[89]|5[0-9]|6[0-4])$|^$
+	WANDHCPv6PDSizeAuto                           bool                      `json:"wan_dhcpv6_pd_size_auto"`
+	WANDNS1                                       *string                   `json:"wan_dns1,omitempty"`           // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
+	WANDNS2                                       *string                   `json:"wan_dns2,omitempty"`           // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
+	WANDNS3                                       string                    `json:"wan_dns3"`                     // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
+	WANDNS4                                       string                    `json:"wan_dns4"`                     // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
+	WANDNSPreference                              *string                   `json:"wan_dns_preference,omitempty"` // auto|manual
+	WANDsliteRemoteHost                           *string                   `json:"wan_dslite_remote_host,omitempty"`
+	WANDsliteRemoteHostAuto                       bool                      `json:"wan_dslite_remote_host_auto"`
+	WANEgressQOS                                  *int64                    `json:"wan_egress_qos,omitempty"` // [1-7]|^$
+	WANEgressQOSEnabled                           *bool                     `json:"wan_egress_qos_enabled,omitempty"`
+	WANFailoverPriority                           *int64                    `json:"wan_failover_priority,omitempty"`   // [1-9]
+	WANGateway                                    *string                   `json:"wan_gateway,omitempty"`             // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
+	WANGatewayV6                                  string                    `json:"wan_gateway_v6"`                    // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
+	WANIP                                         *string                   `json:"wan_ip,omitempty"`                  // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
+	WANIPAliases                                  []string                  `json:"wan_ip_aliases,omitempty"`          // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([8-9]|[1-2][0-9]|3[0-2])$|^$
+	WANIPV6                                       string                    `json:"wan_ipv6"`                          // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
+	WANIPV6DNS1                                   *string                   `json:"wan_ipv6_dns1,omitempty"`           // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
+	WANIPV6DNS2                                   *string                   `json:"wan_ipv6_dns2,omitempty"`           // ^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$
+	WANIPV6DNSPreference                          *string                   `json:"wan_ipv6_dns_preference,omitempty"` // auto|manual
+	// Only on UniFi Network 11.1.61 and later.
 	WANIPipIPV6Gateway *string `json:"wan_ipip_ipv6_gateway,omitempty"` // ^[A-Za-z0-9:._-]{0,253}$
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	WANIPipIPV6IDentifier *string `json:"wan_ipip_ipv6_identifier,omitempty"` // ^[A-Fa-f0-9:]{0,45}$
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	WANIPipPassword *string `json:"x_wan_ipip_password,omitempty"` // ^.{0,64}$
-	// Only on UniFi Network 11.0.104 and later.
-	WANIPipUsername                        *string                         `json:"wan_ipip_username,omitempty"`       // ^[^"' ]{0,64}$
-	WANLoadBalanceType                     *string                         `json:"wan_load_balance_type,omitempty"`   // failover-only|weighted
-	WANLoadBalanceWeight                   *int64                          `json:"wan_load_balance_weight,omitempty"` // ^$|[1-9]|[1-9][0-9]
-	WANNetmask                             *string                         `json:"wan_netmask,omitempty"`             // ^((128|192|224|240|248|252|254)\.0\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0)|255\.(0|128|192|224|240|248|252|254|255)))))$
-	WANNetworkGroup                        *string                         `json:"wan_networkgroup,omitempty"`        // WAN[2-9]?|WAN_LTE_FAILOVER
-	WANPassword                            string                          `json:"x_wan_password"`                    // [^"' ]+|^$
-	WANPppoePasswordEnabled                bool                            `json:"wan_pppoe_password_enabled"`
-	WANPppoeRfc4638Enabled                 bool                            `json:"wan_pppoe_rfc4638_enabled"`
-	WANPppoeUsernameEnabled                bool                            `json:"wan_pppoe_username_enabled"`
-	WANPrefixlen                           *int64                          `json:"wan_prefixlen,omitempty"` // ^([1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$
-	WANProviderCapabilities                *NetworkWANProviderCapabilities `json:"wan_provider_capabilities,omitempty"`
-	WANSla                                 *string                         `json:"wan_sla,omitempty"`
-	WANSmartQDownRate                      *int64                          `json:"wan_smartq_down_rate,omitempty"` // [0-9]{1,9}|1000000000
-	WANSmartQEnabled                       bool                            `json:"wan_smartq_enabled"`
-	WANSmartQUpRate                        *int64                          `json:"wan_smartq_up_rate,omitempty"` // [0-9]{1,9}|1000000000
-	WANType                                *string                         `json:"wan_type,omitempty"`           // disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe|ipip,asahi|ipip,jpix|ipip,multifeed|ipip,ntt
-	WANTypeV6                              *string                         `json:"wan_type_v6,omitempty"`        // disabled|slaac|dhcpv6|static
-	WANUsername                            string                          `json:"wan_username"`                 // [^"' ]+|^$
-	WANVLAN                                *int64                          `json:"wan_vlan,omitempty"`           // [0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$
-	WANVLANEnabled                         bool                            `json:"wan_vlan_enabled"`
-	WireguardClientConfigurationFile       *string                         `json:"wireguard_client_configuration_file,omitempty"`
-	WireguardClientConfigurationFilename   *string                         `json:"wireguard_client_configuration_filename,omitempty"`
-	WireguardClientMode                    *string                         `json:"wireguard_client_mode,omitempty"` // file|manual
-	WireguardClientPeerIP                  *string                         `json:"wireguard_client_peer_ip,omitempty"`
-	WireguardClientPeerPort                *int64                          `json:"wireguard_client_peer_port,omitempty"` // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
-	WireguardClientPeerPublicKey           *string                         `json:"wireguard_client_peer_public_key,omitempty"`
-	WireguardClientPresharedKey            *string                         `json:"wireguard_client_preshared_key,omitempty"`
-	WireguardClientPresharedKeyEnabled     bool                            `json:"wireguard_client_preshared_key_enabled"`
-	WireguardInterface                     *string                         `json:"wireguard_interface,omitempty"`                         // wan[2-9]?
-	WireguardInterfaceBindingModeIPVersion *string                         `json:"wireguard_interface_binding_mode_ip_version,omitempty"` // ^(v4|v6)$
-	WireguardLocalWANIP                    *string                         `json:"wireguard_local_wan_ip,omitempty"`
-	WireguardPrivateKey                    *string                         `json:"x_wireguard_private_key,omitempty"`
-	WireguardPublicKey                     *string                         `json:"wireguard_public_key,omitempty"`
+	// Only on UniFi Network 11.1.61 and later.
+	WANIPipUsername         *string                         `json:"wan_ipip_username,omitempty"`       // ^[^"' ]{0,64}$
+	WANLoadBalanceType      *string                         `json:"wan_load_balance_type,omitempty"`   // failover-only|weighted
+	WANLoadBalanceWeight    *int64                          `json:"wan_load_balance_weight,omitempty"` // ^$|[1-9]|[1-9][0-9]
+	WANNetmask              *string                         `json:"wan_netmask,omitempty"`             // ^((128|192|224|240|248|252|254)\.0\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0)|255\.(0|128|192|224|240|248|252|254|255)))))$
+	WANNetworkGroup         *string                         `json:"wan_networkgroup,omitempty"`        // WAN[2-9]?|WAN_LTE_FAILOVER
+	WANPassword             string                          `json:"x_wan_password"`                    // [^"' ]+|^$
+	WANPppoePasswordEnabled bool                            `json:"wan_pppoe_password_enabled"`
+	WANPppoeRfc4638Enabled  bool                            `json:"wan_pppoe_rfc4638_enabled"`
+	WANPppoeUsernameEnabled bool                            `json:"wan_pppoe_username_enabled"`
+	WANPrefixlen            *int64                          `json:"wan_prefixlen,omitempty"` // ^([1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$
+	WANProviderCapabilities *NetworkWANProviderCapabilities `json:"wan_provider_capabilities,omitempty"`
+	WANSla                  *string                         `json:"wan_sla,omitempty"`
+	WANSmartQDownRate       *int64                          `json:"wan_smartq_down_rate,omitempty"` // [0-9]{1,9}|1000000000
+	WANSmartQEnabled        bool                            `json:"wan_smartq_enabled"`
+	WANSmartQUpRate         *int64                          `json:"wan_smartq_up_rate,omitempty"` // [0-9]{1,9}|1000000000
+	WANType                 *string                         `json:"wan_type,omitempty"`           // disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe|ipip,asahi|ipip,jpix|ipip,multifeed|ipip,ntt
+	WANTypeV6               *string                         `json:"wan_type_v6,omitempty"`        // disabled|slaac|dhcpv6|static
+	WANUsername             string                          `json:"wan_username"`                 // [^"' ]+|^$
+	WANVLAN                 *int64                          `json:"wan_vlan,omitempty"`           // [0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$
+	WANVLANEnabled          bool                            `json:"wan_vlan_enabled"`
+	// Only on UniFi Network 11.1.61 and later.
+	WANVLANNetworkID                       string  `json:"wan_vlan_networkconf_id"` // [\d\w-]+|^$
+	WireguardClientConfigurationFile       *string `json:"wireguard_client_configuration_file,omitempty"`
+	WireguardClientConfigurationFilename   *string `json:"wireguard_client_configuration_filename,omitempty"`
+	WireguardClientMode                    *string `json:"wireguard_client_mode,omitempty"` // file|manual
+	WireguardClientPeerIP                  *string `json:"wireguard_client_peer_ip,omitempty"`
+	WireguardClientPeerPort                *int64  `json:"wireguard_client_peer_port,omitempty"` // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
+	WireguardClientPeerPublicKey           *string `json:"wireguard_client_peer_public_key,omitempty"`
+	WireguardClientPresharedKey            *string `json:"wireguard_client_preshared_key,omitempty"`
+	WireguardClientPresharedKeyEnabled     bool    `json:"wireguard_client_preshared_key_enabled"`
+	WireguardInterface                     *string `json:"wireguard_interface,omitempty"`                         // wan[2-9]?
+	WireguardInterfaceBindingModeIPVersion *string `json:"wireguard_interface_binding_mode_ip_version,omitempty"` // ^(v4|v6)$
+	WireguardLocalWANIP                    *string `json:"wireguard_local_wan_ip,omitempty"`
+	WireguardPrivateKey                    *string `json:"x_wireguard_private_key,omitempty"`
+	WireguardPublicKey                     *string `json:"wireguard_public_key,omitempty"`
 }
 
 func (dst *Network) UnmarshalJSON(b []byte) error {

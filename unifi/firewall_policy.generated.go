@@ -43,9 +43,9 @@ type FirewallPolicy struct {
 	OriginType            string                       `json:"origin_type,omitempty"`
 	Predefined            bool                         `json:"predefined"`
 	Protocol              string                       `json:"protocol,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	ReportFlow *bool `json:"report_flow,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	ReportFlowSupported *bool                   `json:"report_flow_supported,omitempty"`
 	Schedule            *FirewallPolicySchedule `json:"schedule,omitempty"`
 	Source              *FirewallPolicySource   `json:"source,omitempty"`
@@ -127,6 +127,7 @@ type FirewallPolicyCloudTemplate struct {
 	ConfigID        string `json:"config_id,omitempty"`
 	Detached        bool   `json:"detached"`
 	OrchestrationID string `json:"orchestration_id,omitempty"`
+	Order           *int64 `json:"order,omitempty"`
 	OrganizationID  string `json:"organization_id,omitempty"`
 	RevisionID      string `json:"revision_id,omitempty"`
 	TemplateID      string `json:"template_id,omitempty"`
@@ -135,6 +136,8 @@ type FirewallPolicyCloudTemplate struct {
 func (dst *FirewallPolicyCloudTemplate) UnmarshalJSON(b []byte) error {
 	type Alias FirewallPolicyCloudTemplate
 	aux := &struct {
+		Order *types.Number `json:"order"`
+
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -143,6 +146,14 @@ func (dst *FirewallPolicyCloudTemplate) UnmarshalJSON(b []byte) error {
 	err := json.Unmarshal(b, &aux)
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+	if aux.Order != nil {
+		if val, err := aux.Order.Int64(); err == nil {
+			dst.Order = &val
+		} else if string(*aux.Order) == "" {
+			var zero int64
+			dst.Order = &zero
+		}
 	}
 
 	return nil
@@ -254,6 +265,9 @@ type FirewallPolicySource struct {
 	Regions               []string `json:"regions,omitempty"`
 	UlpUserGroupIDs       []string `json:"ulp_user_group_ids,omitempty"`
 	UlpUserIDs            []string `json:"ulp_user_ids,omitempty"`
+	WebDomains            []string `json:"web_domains,omitempty"`
+	WebGroupID            string   `json:"web_group_id,omitempty"`
+	WebMatchingType       string   `json:"web_matching_type,omitempty"`
 	WireguardUserIDs      []string `json:"wireguard_user_ids,omitempty"`
 	ZoneID                string   `json:"zone_id"`
 }

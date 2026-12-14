@@ -1417,6 +1417,9 @@ func (r *ResourceInfo) fieldInfoFromValidation(name string, validation any) (*Fi
 		return fieldInfo, err
 
 	case map[string]any:
+		if elemValidation, ok := validation[mapKeyNotation]; ok {
+			return r.mapFieldInfo(name, fieldName, elemValidation, len(validation))
+		}
 		typeName := r.StructName + fieldName
 
 		result := NewFieldInfo(fieldName, name, typeName, "", true, false, true, "")
@@ -1545,4 +1548,24 @@ func normalizeValidation(re string) string {
 	re = strings.TrimSuffix(re, "$")
 
 	return re
+}
+
+// mapFieldInfo is a field whose definition is the map notation
+// {"<key>": <value>}: a JSON object with string keys, generated as
+// map[string] of the value's Go type. Only a scalar value is modelled; the
+// class reader refuses anything else, and so does this.
+func (r *ResourceInfo) mapFieldInfo(name, fieldName string, elemValidation any, keys int) (*FieldInfo, error) {
+	if keys != 1 {
+		return nil, fmt.Errorf("%s.%s: the map notation %q must be the object's only key", r.StructName, name, mapKeyNotation)
+	}
+	elem, err := r.fieldInfoFromValidation(name, elemValidation)
+	if err != nil {
+		return nil, err
+	}
+	if elem.IsArray || elem.Fields != nil {
+		return nil, fmt.Errorf("%s.%s: a map of %s is not modelled", r.StructName, name, elem.FieldType)
+	}
+	result := NewFieldInfo(fieldName, name, "map[string]"+elem.FieldType, "", true, false, false, "")
+	err = r.FieldProcessor(fieldName, result)
+	return result, err
 }

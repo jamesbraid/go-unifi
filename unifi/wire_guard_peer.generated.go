@@ -14,7 +14,7 @@ type WireGuardPeer struct {
 	AllowedIPs    []string `json:"allowed_ips"`
 	InterfaceIP   string   `json:"interface_ip"`
 	InterfaceIPV6 string   `json:"interface_ipv6,omitempty"`
-	// Only on UniFi Network 11.0.104 and later.
+	// Only on UniFi Network 11.1.61 and later.
 	LegacyID     string  `json:"legacy_id,omitempty"`
 	Name         string  `json:"name"`
 	NetworkID    string  `json:"network_id,omitempty"`

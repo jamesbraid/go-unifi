@@ -7,6 +7,6 @@ package unifi
 // span the generated types cover; behaviour that differs between them is in
 // BehaviorByRelease and PreferenceOwnedFieldsByRelease.
 const (
-	UnifiVersion = "11.0.104"
+	UnifiVersion = "11.1.61"
 	FloorVersion = "10.6.109"
 )
