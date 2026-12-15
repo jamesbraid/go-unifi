@@ -546,8 +546,7 @@
           "wire": "display_name",
           "go_name": "DisplayName",
           "go_type": "string",
-          "omit_empty": true,
-          "envelope": true
+          "omit_empty": true
         },
         {
           "wire": "blocked",
@@ -2829,8 +2828,7 @@
           "wire": "mac",
           "go_name": "MAC",
           "go_type": "string",
-          "omit_empty": true,
-          "envelope": true
+          "omit_empty": true
         },
         {
           "wire": "adopted",

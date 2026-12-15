@@ -6,7 +6,6 @@ import (
 	"go/format"
 	"maps"
 	"slices"
-	"strings"
 )
 
 // resourceIndexEntry is what the generator knows about one generated
@@ -20,15 +19,21 @@ type resourceIndexEntry struct {
 	Envelope []string
 }
 
-// resourceIndex returns r's entry. The envelope fields are the base type's
-// entries NewResource adds under space-prefixed keys. Overrides retag them
+// envelopeFieldKeys are the keys NewResource files the envelope's fields
+// under in a resource's base type. Other fields share the leading spaces,
+// which only sort them to the top of the struct (Device's mac, Client's
+// display_name), so the envelope is named key by key.
+var envelopeFieldKeys = []string{"   ID", "   SiteID", "  Hidden", "  HiddenID", "  NoDelete", "  NoEdit"}
+
+// resourceIndex returns r's entry. Overrides retag the envelope's fields
 // (NetworkMembersGroup's _id is id on the wire) or remove them (a true v2
-// object has no site_id), but the key survives either way, so what is left
-// under it is exactly the envelope the generated type carries.
+// object has no site_id), but their keys survive either way, so what is
+// left under them is exactly the envelope the generated type carries.
 func resourceIndex(r *ResourceInfo) resourceIndexEntry {
 	entry := resourceIndexEntry{Collection: r.Collection, Envelope: []string{}}
-	for key, f := range r.Types[r.StructName].Fields {
-		if f != nil && strings.HasPrefix(key, " ") {
+	base := r.Types[r.StructName].Fields
+	for _, key := range envelopeFieldKeys {
+		if f := base[key]; f != nil {
 			entry.Envelope = append(entry.Envelope, f.JSONName)
 		}
 	}
