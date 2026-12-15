@@ -141,6 +141,13 @@ type ReleaseBehavior struct {
 	// is left out rather than guessed.
 	UISendsWhen map[string]map[string][]map[string]string
 
+	// StoredWhenWritten gives, per generated type and wire field path that
+	// no branch governs, what a write of a valid value did to it, in
+	// FieldOutcomes' terms: "stored" and "accepted, not stored as sent" are
+	// evidence a client can set it, "stripped" and a refusal say it cannot,
+	// and "unmeasured: <reason>" says nothing either way.
+	StoredWhenWritten map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -5849,6 +5856,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"x_wan_password":                              {"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=corporate", "purpose=guest", "purpose=remote-user-vpn,vpn_type=openvpn-server", "purpose=remote-user-vpn,vpn_type=wireguard-server", "purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=vlan-only", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual", "purpose=wan"},
 			},
 		},
+		StoredWhenWritten: map[string]map[string]string{},
 		UISendsWhen: map[string]map[string][]map[string]string{
 			"Network": {
 				"interface_mtu_enabled":                       {{"vpn_type": "ipsec-vpn"}, {"vpn_type": "openvpn-vpn"}},
@@ -11651,6 +11659,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"x_wan_password":                              {"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=corporate", "purpose=guest", "purpose=remote-user-vpn,vpn_type=openvpn-server", "purpose=remote-user-vpn,vpn_type=wireguard-server", "purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=vlan-only", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual", "purpose=wan"},
 			},
 		},
+		StoredWhenWritten: map[string]map[string]string{},
 		UISendsWhen: map[string]map[string][]map[string]string{
 			"Network": {
 				"interface_mtu_enabled":                       {{"vpn_type": "ipsec-vpn"}, {"vpn_type": "openvpn-vpn"}},

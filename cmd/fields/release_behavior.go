@@ -250,6 +250,13 @@ type ReleaseBehavior struct {
 	// is left out rather than guessed.
 	UISendsWhen map[string]map[string][]map[string]string
 
+	// StoredWhenWritten gives, per generated type and wire field path that
+	// no branch governs, what a write of a valid value did to it, in
+	// FieldOutcomes' terms: "stored" and "accepted, not stored as sent" are
+	// evidence a client can set it, "stripped" and a refusal say it cannot,
+	// and "unmeasured: <reason>" says nothing either way.
+	StoredWhenWritten map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -540,6 +547,19 @@ var BehaviorByRelease = []ReleaseBehavior{
 		}
 		b.WriteString("\t\t},\n")
 		writeListMapsByType(&b, "ValidatedOn", validated)
+		b.WriteString("\t\tStoredWhenWritten: map[string]map[string]string{\n")
+		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
+			sww := r.Measured.Writes[name].StoredWhenWritten
+			if len(sww) == 0 {
+				continue
+			}
+			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)
+			for _, field := range slices.Sorted(maps.Keys(sww)) {
+				fmt.Fprintf(&b, "\t\t\t\t%q: %q,\n", field, sww[field])
+			}
+			b.WriteString("\t\t\t},\n")
+		}
+		b.WriteString("\t\t},\n")
 		b.WriteString("\t\tUISendsWhen: map[string]map[string][]map[string]string{\n")
 		for _, name := range slices.Sorted(maps.Keys(r.UISendsWhen)) {
 			fmt.Fprintf(&b, "\t\t\t%q: {\n", name)

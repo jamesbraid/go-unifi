@@ -381,6 +381,14 @@ type WriteContract struct {
 	// one of these; AppliesWhen counts it as stored only when it is, and
 	// UnexplainedGaps names any that is not.
 	BranchBodies map[string][]string `json:"branch_bodies,omitempty"`
+
+	// StoredWhenWritten: per wire field path outside any branch, what a
+	// write of a valid value did to it on an otherwise valid object, in
+	// FieldOutcomes' terms ("stored", "accepted, not stored as sent",
+	// "stripped", "refused ...", "unmeasured: ..."). It is FieldOutcomes for
+	// a field no branch governs, kept apart so every FieldOutcomes key
+	// stays a branch.
+	StoredWhenWritten map[string]string `json:"stored_when_written,omitempty"`
 }
 
 // EnumVocabulary is what one enum-typed field was measured to take.
