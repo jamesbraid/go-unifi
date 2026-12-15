@@ -6,11 +6,13 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 	"github.com/ubiquiti-community/go-unifi/internal/controllertest"
 )
 
@@ -138,7 +140,9 @@ var v2ClassDroppedFirewallFields = []struct {
 // record run writes that create's outcome into FirewallPolicy value_verdicts
 // (see externalSourceVerdict).
 func TestIntegrationV2ClassFieldsStored(t *testing.T) {
-	ctx, c, s := controllertest.MutatingHarness(t, 30*time.Minute)
+	// About 500 creates, each read back and deleted: every field the
+	// classes declare on a side, on every target whose control stores.
+	ctx, c, s := controllertest.MutatingHarness(t, 45*time.Minute)
 	root, _, running := behaviorGate(ctx, t, s, c.Site)
 	path := "/v2/api/site/" + c.Site + "/firewall-policies"
 
@@ -216,10 +220,15 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 	// and what the listing answered after it ("" for a JSON 200), for the
 	// EXTERNAL_SOURCE verdict.
 	lastStatus, lastListing := 0, ""
+	// lastRefusal is the body of the latest create's refusal.
+	var lastRefusal any
 	// create posts one policy whose side carries sideFields, rereads the
 	// collection, deletes what landed, and returns the stored side or the
 	// refusal.
-	create := func(side string, sideFields map[string]any, pair [2]string) (map[string]any, string) {
+	// createDoc posts one policy built by edit from a fresh base on pair,
+	// rereads the collection, deletes what landed, and returns the stored
+	// policy or the refusal.
+	createDoc := func(pair [2]string, edit func(doc map[string]any)) (map[string]any, string) {
 		if broken != "" {
 			return nil, "unmeasured: " + broken
 		}
@@ -230,17 +239,12 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 		// Gateway destination whatever else the body says
 		// (TestIntegrationFirewallPolicyZoneKindSpotCheck).
 		doc["create_allow_respond"] = false
-		zone := doc[side].(map[string]any)["zone_id"]
-		sideDoc := map[string]any{"zone_id": zone}
-		for k, v := range sideFields {
-			sideDoc[k] = v
-		}
-		doc[side] = sideDoc
+		edit(doc)
 		body, status, err := s.PostJSON(ctx, path, doc)
 		if status == 0 {
 			t.Fatalf("transport to %s: %v", path, err)
 		}
-		lastStatus, lastListing = status, ""
+		lastStatus, lastListing, lastRefusal = status, "", body
 		if status/100 != 2 {
 			why := refusalWithMessage(status, body)
 			// A create the controller crashed on may still have stored
@@ -277,6 +281,21 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 		if stored == nil {
 			return nil, fmt.Sprintf("accepted (HTTP %d) but absent on reread", status)
 		}
+		return stored, ""
+	}
+	// create posts a policy whose side carries sideFields and returns the
+	// stored side or the refusal.
+	create := func(side string, sideFields map[string]any, pair [2]string) (map[string]any, string) {
+		stored, why := createDoc(pair, func(doc map[string]any) {
+			sideDoc := map[string]any{"zone_id": doc[side].(map[string]any)["zone_id"]}
+			for k, v := range sideFields {
+				sideDoc[k] = v
+			}
+			doc[side] = sideDoc
+		})
+		if stored == nil {
+			return nil, why
+		}
 		got, _ := stored[side].(map[string]any)
 		return got, ""
 	}
@@ -295,6 +314,14 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 			}
 		}
 	}
+
+	// outcomes is the stored-when-written sweep: per branch, every field
+	// the classes declare on that side, as FieldOutcomes spells it.
+	sideCandidates := map[string][]applicabilityCandidate{
+		"source":      firewallPolicySideCandidates(t, root, running, "source"),
+		"destination": firewallPolicySideCandidates(t, root, running, "destination"),
+	}
+	outcomes := map[string]map[string]string{}
 
 	got := map[string]string{}
 	for _, st := range append(withClass, without...) {
@@ -332,6 +359,29 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 			}
 		}
 
+		outcomes[branch] = map[string]string{}
+		for _, c := range sideCandidates[side] {
+			own := branchFields(target)
+			if _, sent := own[c.wire]; sent {
+				continue // part of the branch's own body
+			}
+			key := side + "." + c.wire
+			switch {
+			case !built:
+				outcomes[branch][key] = behavior.OutcomeUnmeasured("no zone pair accepts the branch without the field, last " + last)
+				continue
+			case c.unmeasured != "":
+				outcomes[branch][key] = behavior.OutcomeUnmeasured(c.unmeasured)
+				continue
+			}
+			own[c.wire] = c.values[0]
+			stored, why := create(side, own, pair)
+			if why == "" && stored == nil {
+				why = "stored, but the reread has no " + side
+			}
+			outcomes[branch][key] = writeOutcome(stored, c.wire, c.values[0], lastStatus, lastRefusal, why)
+		}
+
 		for _, f := range v2ClassDroppedFirewallFields {
 			if f.side != side {
 				continue
@@ -363,6 +413,39 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 		}
 	}
 
+	// The fields no branch governs, each written onto a base policy that
+	// sends neither side anything but its zone and ANY.
+	base := firewallPolicyProbeBase("", 0, "", "")
+	topLevel := map[string]string{}
+	basePair := [2]string{"internal", "external"}
+	for _, c := range v2TopLevelCandidates(t, root, running, "FirewallPolicy", reflect.TypeFor[FirewallPolicy]()) {
+		if _, sent := base[c.wire]; sent {
+			continue
+		}
+		if c.unmeasured != "" {
+			topLevel[c.wire] = behavior.OutcomeUnmeasured(c.unmeasured)
+			continue
+		}
+		stored, why := createDoc(basePair, func(doc map[string]any) { doc[c.wire] = c.values[0] })
+		topLevel[c.wire] = writeOutcome(stored, c.wire, c.values[0], lastStatus, lastRefusal, why)
+	}
+
+	if behaviorWriteRequested() {
+		mergeBehaviorArtifact(t, root, running, func(a *behavior.Artifact) {
+			if a.Writes == nil {
+				a.Writes = map[string]behavior.WriteContract{}
+			}
+			w := a.Writes["FirewallPolicy"]
+			w.StoredWhenWritten = topLevel
+			// The branches stay class-declared: only the outcomes are
+			// written, so no measured AppliesWhen competes with them.
+			w.FieldOutcomes = outcomes
+			a.Writes["FirewallPolicy"] = w
+		})
+	} else {
+		compareFieldOutcomes(t, root, "FirewallPolicy", outcomes)
+		compareStoredWhenWritten(t, root, "FirewallPolicy", topLevel)
+	}
 	checkFacts(t, "V2ClassFieldsStored", running, got, v2ClassFieldsStoredFacts)
 }
 
