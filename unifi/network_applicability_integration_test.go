@@ -122,6 +122,7 @@ func newApplicabilityRun(ctx context.Context, t *testing.T, s *controllertest.Se
 			Measured:  map[string]map[string]behavior.FieldApplicability{},
 			Populates: map[string][]string{},
 			Outcomes:  map[string]map[string]string{},
+			Bodies:    map[string][]string{},
 		},
 	}
 	for _, f := range SensitiveFieldsByCollection["networkconf"] {
@@ -614,6 +615,7 @@ func (r *applicabilityRun) branch(b applicabilityBranch) {
 	r.sweep.Measured[key] = results
 	r.sweep.Populates[key] = populates
 	r.sweep.Outcomes[key] = outcomes
+	r.sweep.Bodies[key] = slices.Sorted(maps.Keys(skip))
 
 	elapsed := time.Since(started)
 	var refusedLines []string
@@ -721,7 +723,15 @@ func (r *applicabilityRun) finish(probeName string) {
 			if a.Writes == nil {
 				a.Writes = map[string]behavior.WriteContract{}
 			}
-			a.Writes["Network"] = behavior.MergeApplicability(a.Writes["Network"], r.sweep)
+			merged := behavior.MergeApplicability(a.Writes["Network"], r.sweep)
+			// Every candidate is tried on every branch, so a field with no
+			// outcome must be one the branch's own body sent. Anything else
+			// went unrecorded, and is not written as a fact.
+			if gaps := behavior.UnexplainedGaps(merged); len(gaps) > 0 {
+				t.Fatalf("applicability left fields unrecorded on a branch whose body did not send them: %s",
+					strings.Join(gaps, "; "))
+			}
+			a.Writes["Network"] = merged
 		})
 		return
 	}

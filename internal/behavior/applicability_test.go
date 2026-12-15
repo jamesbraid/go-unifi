@@ -115,10 +115,44 @@ func TestDeriveAppliesWhenBaseBody(t *testing.T) {
 			"peer_ip": OutcomeStripped, "mtu": OutcomeStored,
 			"mtu" + InvalidSuffix: refusal,
 		},
-	})
+	}, nil)
 	want := map[string][]string{"peer_ip": {"k=client"}, "mtu": {"k=lan"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("applies_when = %v, want %v", got, want)
+	}
+}
+
+// TestUnexplainedGapsNeedARecordedBody checks the gap rule once bodies are
+// recorded: a field with no outcome on a branch whose body sent it is
+// stored there, and one the body did not send is neither listed nor
+// silently counted, but named.
+func TestUnexplainedGapsNeedARecordedBody(t *testing.T) {
+	w := WriteContract{
+		Branches: []string{"k=client", "k=lan"},
+		FieldOutcomes: map[string]map[string]string{
+			// peer_ip is in the client body; dns has no outcome on the
+			// client and the body did not send it.
+			"k=client": {"mtu": OutcomeStripped},
+			"k=lan":    {"peer_ip": OutcomeStripped, "mtu": OutcomeStored, "dns": OutcomeStored},
+		},
+		BranchBodies: map[string][]string{
+			"k=client": {"k", "peer_ip"},
+			"k=lan":    {"k"},
+		},
+	}
+	got := DeriveAppliesWhen(w.Branches, w.FieldOutcomes, w.BranchBodies)
+	want := map[string][]string{"peer_ip": {"k=client"}, "mtu": {"k=lan"}, "dns": {"k=lan"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("applies_when = %v, want %v", got, want)
+	}
+	if gaps := UnexplainedGaps(w); !reflect.DeepEqual(gaps, []string{"k=client: dns"}) {
+		t.Errorf("gaps = %v, want [k=client: dns]", gaps)
+	}
+
+	// A branch recorded before bodies were kept is not checked.
+	w.BranchBodies = nil
+	if gaps := UnexplainedGaps(w); gaps != nil {
+		t.Errorf("gaps without bodies = %v, want none", gaps)
 	}
 }
 

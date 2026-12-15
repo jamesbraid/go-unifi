@@ -7,7 +7,7 @@
     "uos_version": "6.0.24-1"
   },
   "source": {
-    "location": "ghcr.io/oddparts/unifi-os-server@sha256:c17574d5d2d14c563a5d47fce3bf35282c6dd2405e9797bc5a468f266f792cbe?platform=linux/amd64\u0026manifest=sha256:aa12e97f8ed489cc70369163e7484c9fe64762dd837c6808004a2c38c6359fd2\u0026layer=sha256:eea0528d68e28551c15432d6a8f0257b3737b92249bc02cacd7c72752a8a681a",
+    "location": "ghcr.io/oddparts/unifi-os-server@sha256:c17574d5d2d14c563a5d47fce3bf35282c6dd2405e9797bc5a468f266f792cbe?platform=linux/amd64&manifest=sha256:aa12e97f8ed489cc70369163e7484c9fe64762dd837c6808004a2c38c6359fd2&layer=sha256:eea0528d68e28551c15432d6a8f0257b3737b92249bc02cacd7c72752a8a681a",
     "media_type": "application/vnd.docker.image.rootfs.diff.tar.gzip",
     "byte_size": 290699489,
     "sha256": "eea0528d68e28551c15432d6a8f0257b3737b92249bc02cacd7c72752a8a681a",
@@ -15,7 +15,7 @@
   },
   "inputs": {
     "extraction_rules_sha256": "01bbdc01a682a5e3f830cd1eb7d253782a59696caa952bf53e060deef96de5c2",
-    "generator_inputs_sha256": "7e54063c373f20fa3ce5d63f7b073a1143b29479f64350f92f7ce5cc44ae5dea"
+    "generator_inputs_sha256": "5dc9bc2e72c9ac8cb59aa9d2e6f96e3e9538b62e1244f6ce8e24a9b756810f1b"
   },
   "snapshots": {
     "structural_sha256": "45c0306a069f5e39e68bd049aa164feb58fdc51698f7ca214af754cdfa1bd3bf",

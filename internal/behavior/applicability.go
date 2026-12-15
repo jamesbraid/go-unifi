@@ -47,6 +47,9 @@ type ApplicabilitySweep struct {
 	// outcome as WriteContract.FieldOutcomes spells it, including the
 	// fields the branch could not measure.
 	Outcomes map[string]map[string]string
+	// Bodies holds, per branch in Measured, the wire fields its base create
+	// sent (see WriteContract.BranchBodies).
+	Bodies map[string][]string
 }
 
 // verdict folds a per-branch flag over the branches that stored the field:
@@ -181,7 +184,22 @@ func MergeApplicability(w WriteContract, s ApplicabilitySweep) WriteContract {
 	if len(outcomes) == 0 {
 		w.FieldOutcomes = nil
 	}
-	w.AppliesWhen = DeriveAppliesWhen(w.Branches, w.FieldOutcomes)
+	bodies := map[string][]string{}
+	for _, b := range branches {
+		if body, ok := w.BranchBodies[b]; ok {
+			bodies[b] = body
+		}
+	}
+	for _, b := range measured {
+		if body, ok := s.Bodies[b]; ok {
+			bodies[b] = slices.Sorted(slices.Values(body))
+		}
+	}
+	w.BranchBodies = bodies
+	if len(bodies) == 0 {
+		w.BranchBodies = nil
+	}
+	w.AppliesWhen = DeriveAppliesWhen(w.Branches, w.FieldOutcomes, w.BranchBodies)
 	w.ValidatedOn = validatedOn(outcomes)
 	return w
 }
@@ -195,7 +213,7 @@ func Rederive(w WriteContract) WriteContract {
 	if len(w.FieldOutcomes) == 0 {
 		return w
 	}
-	w.AppliesWhen = DeriveAppliesWhen(w.Branches, w.FieldOutcomes)
+	w.AppliesWhen = DeriveAppliesWhen(w.Branches, w.FieldOutcomes, w.BranchBodies)
 	w.ValidatedOn = validatedOn(w.FieldOutcomes)
 	return w
 }
@@ -215,6 +233,12 @@ func Rederive(w WriteContract) WriteContract {
 // WireGuard file-mode bodies) or extended for the site (a guest network's
 // hotspot zone), which no fixed definition could say.
 //
+// A branch whose base body was recorded (bodies) is not left to that
+// inference: a field with no outcome there counts as stored only when the
+// recorded body sent it. A gap the body does not explain is not listed, and
+// UnexplainedGaps names it. A branch recorded before bodies were kept falls
+// back to the inference.
+//
 // A field is present when some branch stores it or stripped it. An empty
 // list means it was tried and stored nowhere. A field every branch refused
 // or could not measure is absent: a value every branch refuses says more
@@ -222,7 +246,7 @@ func Rederive(w WriteContract) WriteContract {
 // A field no branch tried (one every base body sends, like name) is absent
 // too, since nothing distinguishes the branches for it. A branch with no
 // recorded outcomes says nothing about any field.
-func DeriveAppliesWhen(branches []string, outcomes map[string]map[string]string) map[string][]string {
+func DeriveAppliesWhen(branches []string, outcomes map[string]map[string]string, bodies map[string][]string) map[string][]string {
 	fields := map[string]bool{}
 	for _, b := range branches {
 		for key := range outcomes[b] {
@@ -240,6 +264,9 @@ func DeriveAppliesWhen(branches []string, outcomes map[string]map[string]string)
 				continue
 			}
 			outcome, candidate := byField[f]
+			if body, recorded := bodies[b]; !candidate && recorded && !slices.Contains(body, f) {
+				continue
+			}
 			switch {
 			case !candidate, outcome == OutcomeStored:
 				list = append(list, b)
@@ -257,6 +284,35 @@ func DeriveAppliesWhen(branches []string, outcomes map[string]map[string]string)
 		return nil
 	}
 	return out
+}
+
+// UnexplainedGaps lists, as "branch: field", every field with an outcome on
+// some branch but none on a branch whose recorded base body did not send it.
+// The sweep tries every candidate on every branch it measures, so such a gap
+// means a candidate went unrecorded, and AppliesWhen cannot say whether the
+// branch stores it. Branches recorded without a body are not checked.
+func UnexplainedGaps(w WriteContract) []string {
+	fields := map[string]bool{}
+	for _, b := range w.Branches {
+		for key := range w.FieldOutcomes[b] {
+			if !strings.HasSuffix(key, InvalidSuffix) {
+				fields[key] = true
+			}
+		}
+	}
+	var gaps []string
+	for _, b := range w.Branches {
+		body, recorded := w.BranchBodies[b]
+		if !recorded || len(w.FieldOutcomes[b]) == 0 {
+			continue
+		}
+		for _, f := range slices.Sorted(maps.Keys(fields)) {
+			if _, ok := w.FieldOutcomes[b][f]; !ok && !slices.Contains(body, f) {
+				gaps = append(gaps, b+": "+f)
+			}
+		}
+	}
+	return gaps
 }
 
 // validatedOn derives ValidatedOn from FieldOutcomes: per field with an

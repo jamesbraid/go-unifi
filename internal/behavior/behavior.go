@@ -374,6 +374,13 @@ type WriteContract struct {
 	// was skipped is not listed. Derived from FieldOutcomes when a sweep is
 	// merged, never recorded on its own.
 	ValidatedOn map[string][]string `json:"validated_on,omitempty"`
+
+	// BranchBodies: per branch in Branches, the wire fields its base create
+	// sent, the base body and the branch key both. The sweep tries every
+	// other candidate there, so a field with no outcome on a branch must be
+	// one of these; AppliesWhen counts it as stored only when it is, and
+	// UnexplainedGaps names any that is not.
+	BranchBodies map[string][]string `json:"branch_bodies,omitempty"`
 }
 
 // EnumVocabulary is what one enum-typed field was measured to take.
@@ -523,6 +530,9 @@ func WriteAt(root, rel string, a Artifact) error {
 		}
 		for k := range w.ValidatedOn {
 			sort.Strings(w.ValidatedOn[k])
+		}
+		for k := range w.BranchBodies {
+			sort.Strings(w.BranchBodies[k])
 		}
 	}
 	for _, w := range a.UOSWrites {
