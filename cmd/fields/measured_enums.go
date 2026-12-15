@@ -74,6 +74,7 @@ func (r *releaseBehavior) markUnresolvedConstants(candidates map[string]map[stri
 		}
 		enums := make(map[string]behavior.EnumVocabulary, len(w.Enums))
 		for path, v := range w.Enums {
+			v = applyCollectionVerdicts(v, w.ValueVerdicts[path])
 			c := candidates[resource][strings.ReplaceAll(path, "[]", "")]
 			if missing := unresolvedConstants(v, c); len(missing) > 0 {
 				v.Unmeasured = slices.Sorted(slices.Values(append(slices.Clone(v.Unmeasured), missing...)))
@@ -300,4 +301,34 @@ func fieldsByWirePath(r *ResourceInfo) map[string]*FieldInfo {
 	}
 	walk(r.StructName, "", map[string]bool{r.StructName: true})
 	return out
+}
+
+// applyCollectionVerdicts settles the constants a value verdict says more
+// about than the spelling probe could. A create the controller stores but
+// that leaves the collection unlistable could not be read back, so the probe
+// leaves the constant unmeasured, and one unmeasured constant keeps the
+// whole field's list unpublished. The verdict settles it either way: a
+// release that keeps listing accepts it as written, and one that breaks
+// counts it refused, since a client must not send it. Either way the rest
+// of the field's constants can publish.
+func applyCollectionVerdicts(v behavior.EnumVocabulary, verdicts map[string]string) behavior.EnumVocabulary {
+	for _, value := range slices.Sorted(maps.Keys(verdicts)) {
+		verdict := verdicts[value]
+		switch {
+		case verdict == behavior.VerdictCollectionKept:
+			v.Accepted = maps.Clone(v.Accepted)
+			if v.Accepted == nil {
+				v.Accepted = map[string]string{}
+			}
+			v.Accepted[value] = value
+		case strings.HasPrefix(verdict, behavior.VerdictCollectionBrokenPrefix):
+			if !slices.Contains(v.Refused, value) {
+				v.Refused = slices.Sorted(slices.Values(append(slices.Clone(v.Refused), value)))
+			}
+		default:
+			continue
+		}
+		v.Unmeasured = slices.DeleteFunc(slices.Clone(v.Unmeasured), func(c string) bool { return c == value })
+	}
+	return v
 }

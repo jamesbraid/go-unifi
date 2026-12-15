@@ -21,7 +21,7 @@ import (
 
 // externalSourceListingKept is the verdict for a release that stores an
 // EXTERNAL_SOURCE policy and goes on listing.
-const externalSourceListingKept = "stored; collection still lists"
+const externalSourceListingKept = behavior.VerdictCollectionKept
 
 // externalSourceVerdict reduces one EXTERNAL_SOURCE create to its value
 // verdict: listingAfter is what the listing answered after the create, ""
@@ -33,7 +33,7 @@ const externalSourceListingKept = "stored; collection still lists"
 func externalSourceVerdict(status int, listingAfter string) (verdict string, ok bool) {
 	switch {
 	case listingAfter != "":
-		return "stored; afterwards the collection lists " + listingAfter, true
+		return behavior.VerdictCollectionBrokenPrefix + listingAfter, true
 	case status/100 == 2:
 		return externalSourceListingKept, true
 	}

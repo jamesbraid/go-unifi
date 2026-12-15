@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stretchr/testify/require"
 	"github.com/ubiquiti-community/go-unifi/internal/behavior"
 	"github.com/ubiquiti-community/go-unifi/internal/fields"
 )
@@ -328,4 +329,25 @@ func TestRecordedOSPFAuthenticationIsUnpublished(t *testing.T) {
 	if got, ok := sharedEnumValues(releases, "OSPFRouter", nil)["interfaces[].authentication_type"]; ok {
 		t.Errorf("published %v for OSPF authentication_type from the recorded facts", got)
 	}
+}
+
+func TestCollectionVerdictsSettleTheirConstant(t *testing.T) {
+	v := behavior.EnumVocabulary{
+		Accepted:   map[string]string{"IP": "IP"},
+		Unmeasured: []string{"EXTERNAL_SOURCE", "MAC"},
+	}
+	broken := applyCollectionVerdicts(v, map[string]string{
+		"EXTERNAL_SOURCE": behavior.VerdictCollectionBrokenPrefix + "HTTP 500, not JSON",
+	})
+	require.Equal(t, []string{"EXTERNAL_SOURCE"}, broken.Refused)
+	require.Equal(t, []string{"MAC"}, broken.Unmeasured, "only the constant the verdict names is settled")
+	require.NotContains(t, broken.Accepted, "EXTERNAL_SOURCE")
+
+	kept := applyCollectionVerdicts(v, map[string]string{"EXTERNAL_SOURCE": behavior.VerdictCollectionKept})
+	require.Equal(t, "EXTERNAL_SOURCE", kept.Accepted["EXTERNAL_SOURCE"])
+	require.Equal(t, []string{"MAC"}, kept.Unmeasured)
+	require.NotContains(t, v.Accepted, "EXTERNAL_SOURCE", "the recorded vocabulary is not modified")
+
+	other := applyCollectionVerdicts(v, map[string]string{"EXTERNAL_SOURCE": "refused 400 api.err.Something"})
+	require.Equal(t, v, other, "a verdict of another kind settles nothing")
 }
