@@ -464,7 +464,7 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 	// name is the class's constant when it matches the name or the
 	// @JsonValue string, ignoring case if need be; only one that matches no
 	// constant is new. Its listed name is the one spelling it has.
-	_, classLacks, _ := matchEnumNames(constants, jsonValues, r.oracle(f))
+	listed, classLacks, _ := matchEnumNames(constants, jsonValues, r.oracle(f))
 	for _, c := range classLacks {
 		t.Logf("%s: the controller names constant %s, which the class side file read lacks", f.wire, c)
 		constants = append(constants, c)
@@ -475,9 +475,20 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 	}
 	// A returned spelling that belongs to another constant (an unknown ICMP
 	// type stored as ANY) is that constant's to measure, not this one's.
+	// A constant's candidates are its name, its @JsonValue string, and the
+	// spelling the controller's own refusal lists for it, verbatim: Nat's
+	// setting_preference lists AUTO and MANUAL as auto and manual, which
+	// neither of the first two is.
+	spellings := func(c string) []string {
+		out := v2Spellings(c, jsonValues)
+		if l := listed[c]; l != "" && !slices.Contains(out, l) {
+			out = append(out, l)
+		}
+		return out
+	}
 	owner := map[string]string{}
 	for _, c := range constants {
-		for _, s := range v2Spellings(c, jsonValues) {
+		for _, s := range spellings(c) {
 			owner[s] = c
 		}
 	}
@@ -501,7 +512,7 @@ func (r *v2EnumRun) measure(f v2EnumField) {
 		// the unsure spelling may be the one the controller takes (OSPF
 		// md5 needs a key the probe does not send, while MD5 is refused).
 		measured, accepted, unsure := false, false, false
-		queue := v2Spellings(constant, jsonValues)
+		queue := spellings(constant)
 		for len(queue) > 0 {
 			spelling := queue[0]
 			queue = queue[1:]
