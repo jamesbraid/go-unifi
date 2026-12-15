@@ -3,6 +3,7 @@
 package unifi
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -172,6 +173,9 @@ func networkApplicabilityCandidates(t *testing.T, root, running string) []applic
 	var out []applicabilityCandidate
 	for _, wire := range slices.Sorted(maps.Keys(defs)) {
 		values, why := applicabilityValues(defs[wire], kinds[wire])
+		if wireguardKeyField(wire) {
+			values, why = wireguardKeyValues(), ""
+		}
 		c := applicabilityCandidate{wire: wire, values: values, unmeasured: why}
 		if why == "" {
 			c.invalid, c.noInvalid = applicabilityInvalid(defs[wire], values[0])
@@ -963,4 +967,23 @@ func freeWANSlot(ctx context.Context, t *testing.T, s *controllertest.Session, s
 		}
 	}
 	return ""
+}
+
+// wireguardKeyField reports whether a networkconf field holds a WireGuard
+// key. Their definitions carry no pattern, so the derived value would be
+// "probe", but the controller checks the key's form on some branches:
+// measured 2026-12-06 on 11.0.104, wireguard_public_key on a WireGuard
+// server is refused with api.err.WireguardInvalidKey. That refusal is of the
+// value, not the field, and would read as the branch refusing the field.
+func wireguardKeyField(wire string) bool {
+	return strings.Contains(wire, "wireguard") && strings.HasSuffix(wire, "_key")
+}
+
+// wireguardKeyValues are two keys of the form WireGuard uses, 32 bytes in
+// standard base64.
+func wireguardKeyValues() []any {
+	return []any{
+		base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x11}, 32)),
+		base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x22}, 32)),
+	}
 }
