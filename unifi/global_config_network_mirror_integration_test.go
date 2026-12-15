@@ -25,6 +25,15 @@ var globalConfigNetworkV1Sections = map[string]string{
 	"mdns":           "SettingMdns",
 }
 
+// mirrorSide is one document a global network configuration field could
+// share a value with: a v1 setting, or the network the field's list names.
+type mirrorSide struct {
+	goType string
+	read   func() map[string]any
+	// write sets one field and reports whether the controller took it.
+	write func(field string, value any) bool
+}
+
 // globalConfigNetworkScopeFields are the fields of the global network
 // configuration whose meaning a v1 setting could share.
 var globalConfigNetworkScopeFields = []string{
@@ -84,10 +93,42 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 		}
 		return firstData(t, body)
 	}
+	lanID := defaultLANNetworkID(ctx, t, s, c.Site)
+	if lanID == "" {
+		t.Fatal("no corporate network on the site; a network list would name nothing")
+	}
+	netPath := "/api/s/" + c.Site + "/rest/networkconf/" + lanID
+	sides := map[string]mirrorSide{}
+	for section, goType := range globalConfigNetworkV1Sections {
+		sides[section] = mirrorSide{
+			goType: goType,
+			read:   func() map[string]any { return readV1(section) },
+			write: func(field string, value any) bool {
+				_, st, _ := s.PutJSON(ctx, v1Set(section), map[string]any{field: value})
+				return st/100 == 2
+			},
+		}
+	}
+	// The network every *_network_ids write names: its own igmp_snooping
+	// and mdns_enabled could be what the lists stand for.
+	sides["networkconf"] = mirrorSide{
+		goType: "Network",
+		read:   func() map[string]any { return fetchNetwork(ctx, t, s, c.Site, lanID) },
+		write: func(field string, value any) bool {
+			doc := fetchNetwork(ctx, t, s, c.Site, lanID)
+			if doc == nil {
+				return false
+			}
+			doc[field] = value
+			_, st, _ := s.PutJSON(ctx, netPath, doc)
+			return st/100 == 2
+		},
+	}
 	originalV1 := map[string]map[string]any{}
 	for section := range globalConfigNetworkV1Sections {
 		originalV1[section] = readV1(section)
 	}
+	originalNet := fetchNetwork(ctx, t, s, c.Site, lanID)
 	t.Cleanup(func() {
 		restore, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
@@ -102,12 +143,12 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 				t.Errorf("restore setting %s: HTTP %d %v %s", section, status, err, jsonText(body))
 			}
 		}
+		if originalNet != nil {
+			if body, status, err := s.PutJSON(restore, netPath, originalNet); err != nil || status/100 != 2 {
+				t.Errorf("restore network %s: HTTP %d %v %s", lanID, status, err, jsonText(body))
+			}
+		}
 	})
-
-	lanID := defaultLANNetworkID(ctx, t, s, c.Site)
-	if lanID == "" {
-		t.Fatal("no corporate network on the site; a network list would name nothing")
-	}
 	// another picks a value for field that differs from what it holds.
 	another := func(field string, current any) (any, bool) {
 		if strings.HasSuffix(field, "_network_ids") {
@@ -152,8 +193,8 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 			continue
 		}
 		before := map[string]map[string]any{}
-		for section := range globalConfigNetworkV1Sections {
-			before[section] = readV1(section)
+		for name, side := range sides {
+			before[name] = side.read()
 		}
 		status, body := putV2(field, value)
 		if status/100 != 2 {
@@ -162,11 +203,11 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 		}
 		var moved []string
 		after := map[string]map[string]any{}
-		for _, section := range slices.Sorted(maps.Keys(globalConfigNetworkV1Sections)) {
-			after[section] = readV1(section)
-			for k, v := range after[section] {
-				if !jsonEqual(v, before[section][k]) {
-					moved = append(moved, section+"."+k)
+		for _, name := range slices.Sorted(maps.Keys(sides)) {
+			after[name] = sides[name].read()
+			for k, v := range after[name] {
+				if !jsonEqual(v, before[name][k]) {
+					moved = append(moved, name+"."+k)
 				}
 			}
 		}
@@ -174,16 +215,17 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 		putV2(field, original[field])
 		var both []string
 		for _, sk := range moved {
-			section, k, _ := strings.Cut(sk, ".")
-			if b, st, _ := s.PutJSON(ctx, v1Set(section), map[string]any{k: after[section][k]}); st/100 != 2 {
-				t.Logf("%s: writing %s back through v1 answered HTTP %d: %s", field, sk, st, jsonText(b))
+			name, k, _ := strings.Cut(sk, ".")
+			side := sides[name]
+			if !side.write(k, after[name][k]) {
+				t.Logf("%s: writing %s back was refused", field, sk)
 				continue
 			}
 			got, _ := readV2()
 			if jsonEqual(got[field], value) {
-				both = append(both, globalConfigNetworkV1Sections[section]+"."+k)
+				both = append(both, side.goType+"."+k)
 			}
-			s.PutJSON(ctx, v1Set(section), map[string]any{k: before[section][k]}) //nolint:errcheck
+			side.write(k, before[name][k])
 			putV2(field, original[field])
 		}
 		switch {
