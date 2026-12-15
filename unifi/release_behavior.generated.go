@@ -148,6 +148,12 @@ type ReleaseBehavior struct {
 	// and "unmeasured: <reason>" says nothing either way.
 	StoredWhenWritten map[string]map[string]string
 
+	// Mirrors gives, per generated type and wire field, the field of
+	// another type the controller stores as the same value, measured by
+	// writing each side and reading the other, or "none" when the write
+	// moved nothing elsewhere. A consumer manages one side only.
+	Mirrors map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -5856,6 +5862,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"x_wan_password":                              {"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=corporate", "purpose=guest", "purpose=remote-user-vpn,vpn_type=openvpn-server", "purpose=remote-user-vpn,vpn_type=wireguard-server", "purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=vlan-only", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual", "purpose=wan"},
 			},
 		},
+		Mirrors:           map[string]map[string]string{},
 		StoredWhenWritten: map[string]map[string]string{},
 		UISendsWhen: map[string]map[string][]map[string]string{
 			"Network": {
@@ -11659,6 +11666,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"x_wan_password":                              {"ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=corporate", "purpose=guest", "purpose=remote-user-vpn,vpn_type=openvpn-server", "purpose=remote-user-vpn,vpn_type=wireguard-server", "purpose=site-vpn,vpn_type=ipsec-vpn", "purpose=vlan-only", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file", "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual", "purpose=wan"},
 			},
 		},
+		Mirrors:           map[string]map[string]string{},
 		StoredWhenWritten: map[string]map[string]string{},
 		UISendsWhen: map[string]map[string][]map[string]string{
 			"Network": {

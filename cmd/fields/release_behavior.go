@@ -257,6 +257,12 @@ type ReleaseBehavior struct {
 	// and "unmeasured: <reason>" says nothing either way.
 	StoredWhenWritten map[string]map[string]string
 
+	// Mirrors gives, per generated type and wire field, the field of
+	// another type the controller stores as the same value, measured by
+	// writing each side and reading the other, or "none" when the write
+	// moved nothing elsewhere. A consumer manages one side only.
+	Mirrors map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -547,6 +553,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 		}
 		b.WriteString("\t\t},\n")
 		writeListMapsByType(&b, "ValidatedOn", validated)
+		writeStringMapsByType(&b, "Mirrors", r.Measured.Writes, func(w behavior.WriteContract) map[string]string { return w.Mirrors })
 		b.WriteString("\t\tStoredWhenWritten: map[string]map[string]string{\n")
 		for _, name := range slices.Sorted(maps.Keys(r.Measured.Writes)) {
 			sww := r.Measured.Writes[name].StoredWhenWritten
@@ -663,6 +670,24 @@ func writeListsByType(b *bytes.Buffer, field string, byType map[string][]string)
 			continue
 		}
 		fmt.Fprintf(b, "\t\t\t%q: {%s},\n", name, quotedList(slices.Sorted(slices.Values(byType[name]))))
+	}
+	b.WriteString("\t\t},\n")
+}
+
+// writeStringMapsByType renders one map[string]map[string]string field of a
+// release, per generated type, leaving out types with nothing in it.
+func writeStringMapsByType(b *bytes.Buffer, field string, writes map[string]behavior.WriteContract, pick func(behavior.WriteContract) map[string]string) {
+	fmt.Fprintf(b, "\t\t%s: map[string]map[string]string{\n", field)
+	for _, name := range slices.Sorted(maps.Keys(writes)) {
+		m := pick(writes[name])
+		if len(m) == 0 {
+			continue
+		}
+		fmt.Fprintf(b, "\t\t\t%q: {\n", name)
+		for _, k := range slices.Sorted(maps.Keys(m)) {
+			fmt.Fprintf(b, "\t\t\t\t%q: %q,\n", k, m[k])
+		}
+		b.WriteString("\t\t\t},\n")
 	}
 	b.WriteString("\t\t},\n")
 }

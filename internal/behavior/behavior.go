@@ -194,6 +194,7 @@ type WriteContract struct {
 	// the measured reply to a known-good create, kept as observed rather than
 	// normalised -- a create answered ok that stores nothing, a refusal with
 	// its error code, or a bare HTTP 500. Every other field is then empty.
+	// A singleton has no create, so for one it is the reply to its GET.
 	NotServed  string `json:"not_served,omitempty"`
 	CreateVerb string `json:"create_verb"`
 	CreatePath string `json:"create_path"`
@@ -389,6 +390,15 @@ type WriteContract struct {
 	// a field no branch governs, kept apart so every FieldOutcomes key
 	// stays a branch.
 	StoredWhenWritten map[string]string `json:"stored_when_written,omitempty"`
+
+	// Mirrors: per wire field, whether the controller stores it as one
+	// value with a field another endpoint writes, measured both ways: a
+	// write through either side is read back through the other. The value
+	// names the other field as "<Go type>.<wire field>"
+	// ("SettingIgmpSnooping.flood_unknown_multicast_for_network_ids"), or
+	// is "none" when a write moved nothing elsewhere. Two resources over
+	// one value would undo each other's writes.
+	Mirrors map[string]string `json:"mirrors,omitempty"`
 }
 
 // EnumVocabulary is what one enum-typed field was measured to take.
