@@ -37,6 +37,15 @@ var v1DriftAllowlist = map[string]string{
 	"rabbitmq_client_private_key": "controller-issued device private key, read-only and never modelled",
 	"rabbitmq_root_certificate":   "controller-issued trust root for the device, read-only and never modelled",
 
+	// Device (stat/device). First seen 2026-12-16 (nightly on 11.0.104) on an
+	// adopted emulated UXGENT. It is the controller's own: both 11.0.104's
+	// and 11.1.61's device document class declares scheduledAutoUpgrade,
+	// and the device manager's upgrade path sets it, beside required_version
+	// and the "before upgrade" mesh-halt command. The emulator does not send
+	// it (no such key in unifi-emu v0.7.0). Neither locked Device.json
+	// declares it, so it is recorded, not modelled.
+	"scheduled_auto_upgrade": "controller-set firmware auto-upgrade state on the device document, in no locked Device.json",
+
 	// Assigned by the controller on several v1 collections and on the v2
 	// firewall zone. Never sent by a caller; modelling it would add a field
 	// nothing can set.
