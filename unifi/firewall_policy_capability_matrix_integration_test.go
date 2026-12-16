@@ -314,7 +314,7 @@ func TestIntegrationFirewallPolicyCapabilityMatrix(t *testing.T) {
 
 	protocols := firewallPolicyProtocolDomain(t, root)
 	// BOTH, IPV4, IPV6 -- the controller's own enum.
-	versions := slices.Sorted(slices.Values(classEnumConstants(t, "FirewallPolicy", "ip_version")))
+	versions := slices.Sorted(slices.Values(classEnumConstants(t, runningControllerVersion(ctx, t, s, c.Site), "FirewallPolicy", "ip_version")))
 
 	n := 0
 	create := func(protocol, ipVersion string, overrides map[string]any) (int, string, map[string]any) {

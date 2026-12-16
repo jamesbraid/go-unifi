@@ -305,7 +305,7 @@ func TestIntegrationV2ClassFieldsStored(t *testing.T) {
 	type sideTarget struct{ side, target string }
 	var withClass, without []sideTarget
 	for _, side := range []string{"source", "destination"} {
-		entry := classEnumEntry(t, "FirewallPolicy", side+".matching_target")
+		entry := classEnumEntry(t, running, "FirewallPolicy", side+".matching_target")
 		for _, target := range entry.Constants {
 			if slices.Contains(entry.SubtypeNames, target) {
 				withClass = append(withClass, sideTarget{side, target})

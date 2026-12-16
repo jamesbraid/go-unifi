@@ -31,9 +31,9 @@ var enumClassRe = regexp.MustCompile(`not one of the values accepted for Enum cl
 //
 // The definition types these fields as plain strings and publishes no value
 // list; these candidates are what a measurement confirms.
-func classEnumCandidates(t *testing.T, document, path string) (constants []string, jsonValues map[string]string) {
+func classEnumCandidates(t *testing.T, release, document, path string) (constants []string, jsonValues map[string]string) {
 	t.Helper()
-	entry := classEnumEntry(t, document, path)
+	entry := classEnumEntry(t, release, document, path)
 	return entry.Constants, entry.JSONValue
 }
 
@@ -46,15 +46,27 @@ type classEnumEntryDoc struct {
 	SubtypeNames []string          `json:"subtype_names"`
 }
 
-// classEnumEntry reads one field's entry from the floor's class
-// enum-candidates side file, failing when it names no constants.
-func classEnumEntry(t *testing.T, document, path string) classEnumEntryDoc {
+// classEnumEntry reads one field's entry from the class enum-candidates
+// side file of release, the floor's or the captured one's, failing when it
+// names no constants. The two differ: 11.1.61 added WEB to the source
+// matching targets, which the floor's classes lack.
+func classEnumEntry(t *testing.T, release, document, path string) classEnumEntryDoc {
 	t.Helper()
 	root := fields.ModuleRoot()
 	if root == "" {
 		t.Fatal("unable to locate the module root (go.mod)")
 	}
-	file := filepath.Join(root, "schemas", "floor", "fields", "v2", document+".enum-candidates.json")
+	var dir string
+	switch release {
+	case FloorVersion:
+		dir = filepath.Join(root, "schemas", "floor", "fields")
+	case UnifiVersion:
+		dir = filepath.Join(root, "schemas", "fields")
+	default:
+		t.Fatalf("no class enum candidates for UniFi Network %s: the captured release is %s and the floor %s",
+			release, UnifiVersion, FloorVersion)
+	}
+	file := filepath.Join(dir, "v2", document+".enum-candidates.json")
 	raw, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatalf("read the class enum candidates: %v", err)
@@ -71,9 +83,9 @@ func classEnumEntry(t *testing.T, document, path string) classEnumEntryDoc {
 }
 
 // classEnumConstants is classEnumCandidates' constant names alone.
-func classEnumConstants(t *testing.T, document, path string) []string {
+func classEnumConstants(t *testing.T, release, document, path string) []string {
 	t.Helper()
-	constants, _ := classEnumCandidates(t, document, path)
+	constants, _ := classEnumCandidates(t, release, document, path)
 	return constants
 }
 
@@ -135,9 +147,9 @@ func matchEnumNames(constants []string, jsonValues map[string]string, listed []s
 // matchEnumNames matches them. How each constant is spelled is not checked
 // here: the enum spelling probes measure which spellings a create stores.
 // A spelling that differs from the constant name is logged.
-func checkEnumNames(t *testing.T, name, document, path string, listed []string) {
+func checkEnumNames(t *testing.T, release, name, document, path string, listed []string) {
 	t.Helper()
-	constants, jsonValues := classEnumCandidates(t, document, path)
+	constants, jsonValues := classEnumCandidates(t, release, document, path)
 	spelled, classLacks, controllerLacks := matchEnumNames(constants, jsonValues, listed)
 	for _, c := range slices.Sorted(maps.Keys(spelled)) {
 		t.Logf("%s: the controller lists constant %s as %s", name, c, spelled[c])
@@ -162,6 +174,7 @@ func checkEnumNames(t *testing.T, name, document, path string, listed []string) 
 // against.
 func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
 	path := "/v2/api/site/" + c.Site + "/firewall-policies"
 
 	src, dst := firewallZonePair(ctx, t, s, c.Site)
@@ -205,7 +218,7 @@ func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 
 	for _, field := range []string{"connection_state_type", "ip_version"} {
 		t.Run(field, func(t *testing.T) {
-			checkEnumNames(t, field, "FirewallPolicy", field, controllerEnum(field))
+			checkEnumNames(t, running, field, "FirewallPolicy", field, controllerEnum(field))
 		})
 	}
 
@@ -248,7 +261,7 @@ func TestIntegrationFirewallPolicyEnumsMatchTheController(t *testing.T) {
 			}
 			want := strings.Split(match[1], ", ")
 			slices.Sort(want)
-			checkEnumNames(t, tc.name, "FirewallPolicy", tc.name, want)
+			checkEnumNames(t, running, tc.name, "FirewallPolicy", tc.name, want)
 		})
 	}
 

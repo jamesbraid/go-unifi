@@ -31,6 +31,7 @@ import (
 // controller answers them all.
 func TestIntegrationV2EnumsMatchTheController(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 20*time.Minute)
+	running := runningControllerVersion(ctx, t, s, c.Site)
 
 	// Ask the controller to name an enum's constants by handing it one it
 	// cannot parse. The payload only has to be well-formed JSON that reaches
@@ -93,7 +94,7 @@ func TestIntegrationV2EnumsMatchTheController(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			checkEnumNames(t, tc.name, tc.document, tc.wire, controllerEnum(t, tc.path, tc.payload))
+			checkEnumNames(t, running, tc.name, tc.document, tc.wire, controllerEnum(t, tc.path, tc.payload))
 		})
 	}
 
@@ -136,7 +137,7 @@ func TestIntegrationV2EnumsMatchTheController(t *testing.T) {
 			return status, m
 		}
 
-		constants, spellings := classEnumCandidates(t, "OSPFRouter", "areas.area_type")
+		constants, spellings := classEnumCandidates(t, running, "OSPFRouter", "areas.area_type")
 		if len(spellings) != len(constants) {
 			t.Fatalf("the classes give areas.area_type %d constants but %d @JsonValue spellings: %v",
 				len(constants), len(spellings), spellings)
