@@ -135,11 +135,30 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 		if body, status, err := s.PutJSON(restore, v2Path, original); err != nil || status/100 != 2 {
 			t.Errorf("restore %s: HTTP %d %v %s", v2Path, status, err, jsonText(body))
 		}
+		// The v2 restore already puts back the v1 keys it moved, and v1
+		// refuses some of them outright (global_network's
+		// default_security_posture on 10.6.109 and 11.1.61), so a whole
+		// document is refused. Only keys that still differ are written.
 		for section, doc := range originalV1 {
 			if doc == nil {
 				continue
 			}
-			if body, status, err := s.PutJSON(restore, v1Set(section), doc); err != nil || status/100 != 2 {
+			now, status, err := s.GetJSON(restore, v1Get(section))
+			if err != nil || status != 200 {
+				t.Errorf("restore setting %s: read HTTP %d %v", section, status, err)
+				continue
+			}
+			changed := map[string]any{}
+			current := firstData(t, now)
+			for k, v := range doc {
+				if !jsonEqual(v, current[k]) {
+					changed[k] = v
+				}
+			}
+			if len(changed) == 0 {
+				continue
+			}
+			if body, status, err := s.PutJSON(restore, v1Set(section), changed); err != nil || status/100 != 2 {
 				t.Errorf("restore setting %s: HTTP %d %v %s", section, status, err, jsonText(body))
 			}
 		}
