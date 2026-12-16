@@ -72,13 +72,22 @@ func recordExternalSourceVerdict(t *testing.T, root, running, verdict string) {
 // none, and the collection has no single-object GET, so the only way to find
 // the policy by name is the listing, which is what broke.
 //
-// It has no pinned facts yet, so outside a record run it would fail every
-// sweep as UNPINNED. It runs only under BEHAVIOR_WRITE until a record run has
-// measured it and its facts are pinned.
-func TestIntegrationFirewallPolicyExternalSourceBreaksListing(t *testing.T) {
-	if !behaviorWriteRequested() {
-		t.Skip("not measured yet: the next record run (BEHAVIOR_WRITE=1) measures it, and its facts are pinned from that run")
+// Measured 2026-12-16 on 10.6.109 (network and uos lanes) and 11.1.61
+// (uos-seeded), the same on every lane: the create answers HTTP 500 with no
+// id, and the listing stays broken after the delete that cannot be tried.
+var externalSourceBreaksListingFacts = func() map[string]map[string]string {
+	broken := "answers HTTP 500, not JSON"
+	facts := map[string]string{
+		"listing before the create": "lists",
+		"create":                    "rejected 500 no reason given, no id",
+		"listing after the create":  broken,
+		"delete":                    "not attempted: no id, and the listing that would find it by name is broken",
+		"listing after the delete":  broken,
 	}
+	return map[string]map[string]string{"network": facts, "uos": facts, "uos-seeded": facts}
+}()
+
+func TestIntegrationFirewallPolicyExternalSourceBreaksListing(t *testing.T) {
 	ctx, c, s := controllertest.MutatingHarness(t, 10*time.Minute)
 	root, _, running := behaviorGate(ctx, t, s, c.Site)
 	zones := migrateToZoneBasedFirewall(ctx, t, s, c.Site)
@@ -95,7 +104,7 @@ func TestIntegrationFirewallPolicyExternalSourceBreaksListing(t *testing.T) {
 	}
 
 	if _, broken := listing("listing before the create"); broken != "" {
-		checkFacts(t, "FirewallPolicyExternalSourceBreaksListing", running, got, map[string]map[string]string{})
+		checkFacts(t, "FirewallPolicyExternalSourceBreaksListing", running, got, externalSourceBreaksListingFacts)
 		return
 	}
 
@@ -139,10 +148,18 @@ func TestIntegrationFirewallPolicyExternalSourceBreaksListing(t *testing.T) {
 	}
 	listing("listing after the delete")
 
-	if v, ok := externalSourceVerdict(status, after); ok {
+	if v, ok := externalSourceVerdict(status, after); ok && behaviorWriteRequested() {
 		recordExternalSourceVerdict(t, root, running, v)
+	} else if ok {
+		art, _, err := behavior.Load(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if rec := art.Writes["FirewallPolicy"].ValueVerdicts["source.matching_target"]["EXTERNAL_SOURCE"]; rec != v {
+			t.Errorf("FirewallPolicy source.matching_target EXTERNAL_SOURCE: measured %q, recorded %q", v, rec)
+		}
 	} else {
 		t.Logf("no EXTERNAL_SOURCE verdict for a create answered %s with the listing intact", got["create"])
 	}
-	checkFacts(t, "FirewallPolicyExternalSourceBreaksListing", running, got, map[string]map[string]string{})
+	checkFacts(t, "FirewallPolicyExternalSourceBreaksListing", running, got, externalSourceBreaksListingFacts)
 }

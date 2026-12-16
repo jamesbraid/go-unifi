@@ -212,7 +212,7 @@ type ReleaseOwnership struct {
 // is no standalone build to measure. Use PreferencesFor to pick by the
 // controller's reported version.
 var PreferenceOwnedFieldsByRelease = []ReleaseOwnership{
-	{Release: "10.6.109", MeasuredOn: "standalone", UOSVersion: "", UOSExcludesUOSVersion: "5.1.42", Fields: map[string][]Preference{
+	{Release: "10.6.109", MeasuredOn: "standalone", UOSVersion: "", UOSExcludesUOSVersion: "6.0.24", Fields: map[string][]Preference{
 		"Device": {
 			{Container: "port_overrides", Mode: "setting_preference", Owns: []string{}},
 		},
@@ -329,7 +329,7 @@ var PreferenceOwnedFieldsByRelease = []ReleaseOwnership{
 			}},
 		},
 	}},
-	{Release: "11.0.104", MeasuredOn: "unifi-os", UOSVersion: "6.0.21", UOSExcludesUOSVersion: "", Fields: map[string][]Preference{
+	{Release: "11.1.61", MeasuredOn: "unifi-os", UOSVersion: "6.0.24", UOSExcludesUOSVersion: "", Fields: map[string][]Preference{
 		"Device": {
 			{Container: "port_overrides", Mode: "setting_preference", Owns: []string{}},
 		},

@@ -54,6 +54,20 @@ var networkEncoderPresenceAllowlistTODOs = []string{
 	"wan_ipip_ipv6_identifier",
 	"wan_ipip_username",
 	"x_wan_ipip_password",
+
+	// Added by the 11.1.61 capture. The applicability sweep (2026-12-16,
+	// 11.1.61 seeded UniFi OS, no gateway) sent placeholder values. Only a
+	// WAN checks the two network references, refusing a made-up id with
+	// api.err.WanTaggedNetworkNotFound and api.err.NetworkNotFound; every
+	// other purpose stores tagged_networkconf_ids unchecked and strips
+	// wan_vlan_networkconf_id. A LAN refuses a MAC that names no LTE device
+	// with api.err.Lte.InvalidLanEnabledDevices, and the harness has none.
+	// Each candidate names a real network, so the field probe can settle
+	// the two WAN fields; lte_lan_enabled_devices needs an LTE backup
+	// device to measure.
+	"lte_lan_enabled_devices",
+	"tagged_networkconf_ids",
+	"wan_vlan_networkconf_id",
 }
 
 // networkEncoderAllowlist contains generated wire names that are intentionally

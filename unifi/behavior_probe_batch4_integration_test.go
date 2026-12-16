@@ -443,9 +443,9 @@ func TestIntegrationPortProfileWriteContract(t *testing.T) {
 
 	// A literally empty body: the strongest form of "nothing is required",
 	// checked directly rather than only inferred from the field-by-field
-	// sweep below. 10.6 creates it; 11.0.104 answers HTTP 500 with no body,
-	// although every field the sweep removes on its own is still optional.
-	wantEmpty := forRelease(ctx, t, s, c.Site, 200, 500)
+	// sweep below. 10.6.109 creates it, and so does 11.1.61, which names
+	// it "Unnamed Port Profile". 11.0.104 answered HTTP 500 with no body.
+	const wantEmpty = 200
 	if status, body, _ := post(map[string]any{}); !statusAsMeasured(status, wantEmpty) {
 		t.Errorf("a completely empty PortProfile body answered HTTP %d, measured HTTP %d on this release: %v",
 			status, wantEmpty, body)

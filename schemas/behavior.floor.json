@@ -155,7 +155,7 @@
     }
   },
   "ownership_platform": "standalone",
-  "uos_pins_uos_version": "5.1.42",
+  "uos_pins_uos_version": "6.0.24",
   "discarded": {
     "APGroup": [],
     "Account": [],
@@ -1284,6 +1284,11 @@
           "max": 65535
         }
       },
+      "value_verdicts": {
+        "source.matching_target": {
+          "EXTERNAL_SOURCE": "stored; afterwards the collection lists HTTP 500, not JSON"
+        }
+      },
       "enums": {
         "action": {
           "accepted": {
@@ -1583,6 +1588,437 @@
             "OBJECT"
           ]
         }
+      },
+      "field_outcomes": {
+        "destination.matching_target=ANY": {
+          "destination.app_category_ids": "stripped",
+          "destination.app_ids": "stripped",
+          "destination.iid": "stripped",
+          "destination.ip_group_id": "stripped",
+          "destination.ips": "stripped",
+          "destination.match_opposite_iid": "stripped",
+          "destination.match_opposite_ips": "stripped",
+          "destination.match_opposite_networks": "stripped",
+          "destination.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "destination.matching_target_type": "refused 400 no (sent \"probe\")",
+          "destination.network_ids": "stripped",
+          "destination.port": "refused 400 no (sent \"probe\")",
+          "destination.port_group_id": "stored",
+          "destination.port_matching_type": "refused 400 no (sent \"probe\")",
+          "destination.regions": "stripped",
+          "destination.web_domains": "stripped",
+          "destination.web_group_id": "stripped",
+          "destination.web_matching_type": "stripped"
+        },
+        "destination.matching_target=APP": {
+          "destination.app_category_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.ip_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.match_opposite_iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.match_opposite_ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.match_opposite_networks": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.match_opposite_ports": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.network_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.port": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.port_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.port_matching_type": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.regions": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.web_domains": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.web_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs",
+          "destination.web_matching_type": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.InvalidFirewallDestinationAppIds: Invalid firewall destination APP IDs"
+        },
+        "destination.matching_target=APP_CATEGORY": {
+          "destination.app_ids": "stripped",
+          "destination.iid": "stripped",
+          "destination.ip_group_id": "stripped",
+          "destination.ips": "stripped",
+          "destination.match_opposite_iid": "stripped",
+          "destination.match_opposite_ips": "stripped",
+          "destination.match_opposite_networks": "stripped",
+          "destination.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "destination.network_ids": "stripped",
+          "destination.port": "refused 400 no (sent \"probe\")",
+          "destination.port_group_id": "stored",
+          "destination.port_matching_type": "refused 400 no (sent \"probe\")",
+          "destination.regions": "stripped",
+          "destination.web_domains": "stripped",
+          "destination.web_group_id": "stripped",
+          "destination.web_matching_type": "stripped"
+        },
+        "destination.matching_target=IID": {
+          "destination.app_category_ids": "stripped",
+          "destination.app_ids": "stripped",
+          "destination.ip_group_id": "stripped",
+          "destination.ips": "stripped",
+          "destination.match_opposite_iid": "stored",
+          "destination.match_opposite_ips": "stripped",
+          "destination.match_opposite_networks": "stripped",
+          "destination.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "destination.network_ids": "stripped",
+          "destination.port": "refused 400 no (sent \"probe\")",
+          "destination.port_group_id": "stored",
+          "destination.port_matching_type": "refused 400 no (sent \"probe\")",
+          "destination.regions": "stripped",
+          "destination.web_domains": "stripped",
+          "destination.web_group_id": "stripped",
+          "destination.web_matching_type": "stripped"
+        },
+        "destination.matching_target=IP": {
+          "destination.app_category_ids": "stripped",
+          "destination.app_ids": "stripped",
+          "destination.iid": "stripped",
+          "destination.ip_group_id": "stored",
+          "destination.match_opposite_iid": "stripped",
+          "destination.match_opposite_ips": "stored",
+          "destination.match_opposite_networks": "stripped",
+          "destination.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "destination.network_ids": "stripped",
+          "destination.port": "refused 400 no (sent \"probe\")",
+          "destination.port_group_id": "stored",
+          "destination.port_matching_type": "refused 400 no (sent \"probe\")",
+          "destination.regions": "stripped",
+          "destination.web_domains": "stripped",
+          "destination.web_group_id": "stripped",
+          "destination.web_matching_type": "stripped"
+        },
+        "destination.matching_target=NETWORK": {
+          "destination.app_category_ids": "stripped",
+          "destination.app_ids": "stripped",
+          "destination.iid": "stripped",
+          "destination.ip_group_id": "stripped",
+          "destination.ips": "stripped",
+          "destination.match_opposite_iid": "stripped",
+          "destination.match_opposite_ips": "stripped",
+          "destination.match_opposite_networks": "stored",
+          "destination.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "destination.port": "refused 400 no (sent \"probe\")",
+          "destination.port_group_id": "stored",
+          "destination.port_matching_type": "refused 400 no (sent \"probe\")",
+          "destination.regions": "stripped",
+          "destination.web_domains": "stripped",
+          "destination.web_group_id": "stripped",
+          "destination.web_matching_type": "stripped"
+        },
+        "destination.matching_target=REGION": {
+          "destination.app_category_ids": "stripped",
+          "destination.app_ids": "stripped",
+          "destination.iid": "stripped",
+          "destination.ip_group_id": "stripped",
+          "destination.ips": "stripped",
+          "destination.match_opposite_iid": "stripped",
+          "destination.match_opposite_ips": "stripped",
+          "destination.match_opposite_networks": "stripped",
+          "destination.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "destination.network_ids": "stripped",
+          "destination.port": "refused 400 no (sent \"probe\")",
+          "destination.port_group_id": "stored",
+          "destination.port_matching_type": "refused 400 no (sent \"probe\")",
+          "destination.web_domains": "stripped",
+          "destination.web_group_id": "stripped",
+          "destination.web_matching_type": "stripped"
+        },
+        "destination.matching_target=WEB": {
+          "destination.app_category_ids": "stripped",
+          "destination.app_ids": "stripped",
+          "destination.iid": "stripped",
+          "destination.ip_group_id": "stripped",
+          "destination.ips": "stripped",
+          "destination.match_opposite_iid": "stripped",
+          "destination.match_opposite_ips": "stripped",
+          "destination.match_opposite_networks": "stripped",
+          "destination.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "destination.network_ids": "stripped",
+          "destination.port": "refused 400 no (sent \"probe\")",
+          "destination.port_group_id": "stored",
+          "destination.port_matching_type": "refused 400 no (sent \"probe\")",
+          "destination.regions": "stripped",
+          "destination.web_group_id": "refused 400 api.err.ConflictingFirewallDestinationWebFields (sent \"probe\")",
+          "destination.web_matching_type": "refused 400 no (sent \"probe\")"
+        },
+        "source.matching_target=ANY": {
+          "source.client_macs": "stripped",
+          "source.iid": "stripped",
+          "source.ip_group_id": "stripped",
+          "source.ips": "stripped",
+          "source.mac": "stripped",
+          "source.mac_group_id": "stripped",
+          "source.macs": "stripped",
+          "source.match_mac": "stripped",
+          "source.match_opposite_iid": "stripped",
+          "source.match_opposite_ips": "stripped",
+          "source.match_opposite_networks": "stripped",
+          "source.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "source.matching_target_type": "refused 400 no (sent \"probe\")",
+          "source.network_ids": "stripped",
+          "source.port": "refused 400 no (sent \"probe\")",
+          "source.port_group_id": "stored",
+          "source.port_matching_type": "refused 400 no (sent \"probe\")",
+          "source.radius_user_ids": "stripped",
+          "source.regions": "stripped",
+          "source.ulp_user_group_ids": "stripped",
+          "source.ulp_user_ids": "stripped",
+          "source.wireguard_user_ids": "stripped"
+        },
+        "source.matching_target=CLIENT": {
+          "source.iid": "stripped",
+          "source.ip_group_id": "stripped",
+          "source.ips": "stripped",
+          "source.mac": "stripped",
+          "source.mac_group_id": "stripped",
+          "source.macs": "stripped",
+          "source.match_mac": "stripped",
+          "source.match_opposite_iid": "stripped",
+          "source.match_opposite_ips": "stripped",
+          "source.match_opposite_networks": "stripped",
+          "source.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "source.network_ids": "stripped",
+          "source.port": "refused 400 no (sent \"probe\")",
+          "source.port_group_id": "stored",
+          "source.port_matching_type": "refused 400 no (sent \"probe\")",
+          "source.radius_user_ids": "stripped",
+          "source.regions": "stripped",
+          "source.ulp_user_group_ids": "stripped",
+          "source.ulp_user_ids": "stripped",
+          "source.wireguard_user_ids": "stripped"
+        },
+        "source.matching_target=EXTERNAL_SOURCE": {
+          "source.client_macs": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.iid": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.ip_group_id": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.ips": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.mac": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.mac_group_id": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.macs": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.match_mac": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.match_opposite_iid": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.match_opposite_ips": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.match_opposite_networks": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.match_opposite_ports": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.network_ids": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.port": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.port_group_id": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.port_matching_type": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.radius_user_ids": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.regions": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.ulp_user_group_ids": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.ulp_user_ids": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+          "source.wireguard_user_ids": "unmeasured: no zone pair accepts the branch without the field, last unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500"
+        },
+        "source.matching_target=IID": {
+          "source.client_macs": "stripped",
+          "source.ip_group_id": "stripped",
+          "source.ips": "stripped",
+          "source.mac": "refused 400 no (sent \"probe\")",
+          "source.mac_group_id": "stripped",
+          "source.macs": "stripped",
+          "source.match_mac": "refused 400 api.err.MissingFirewallPolicySourceIpMac (sent true)",
+          "source.match_opposite_iid": "stored",
+          "source.match_opposite_ips": "stripped",
+          "source.match_opposite_networks": "stripped",
+          "source.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "source.network_ids": "stripped",
+          "source.port": "refused 400 no (sent \"probe\")",
+          "source.port_group_id": "stored",
+          "source.port_matching_type": "refused 400 no (sent \"probe\")",
+          "source.radius_user_ids": "stripped",
+          "source.regions": "stripped",
+          "source.ulp_user_group_ids": "stripped",
+          "source.ulp_user_ids": "stripped",
+          "source.wireguard_user_ids": "stripped"
+        },
+        "source.matching_target=IP": {
+          "source.client_macs": "stripped",
+          "source.iid": "stripped",
+          "source.ip_group_id": "stored",
+          "source.mac": "refused 400 no (sent \"probe\")",
+          "source.mac_group_id": "stripped",
+          "source.macs": "stripped",
+          "source.match_mac": "refused 400 api.err.MissingFirewallPolicySourceIpMac (sent true)",
+          "source.match_opposite_iid": "stripped",
+          "source.match_opposite_ips": "stored",
+          "source.match_opposite_networks": "stripped",
+          "source.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "source.network_ids": "stripped",
+          "source.port": "refused 400 no (sent \"probe\")",
+          "source.port_group_id": "stored",
+          "source.port_matching_type": "refused 400 no (sent \"probe\")",
+          "source.radius_user_ids": "stripped",
+          "source.regions": "stripped",
+          "source.ulp_user_group_ids": "stripped",
+          "source.ulp_user_ids": "stripped",
+          "source.wireguard_user_ids": "stripped"
+        },
+        "source.matching_target=MAC": {
+          "source.client_macs": "stripped",
+          "source.iid": "stripped",
+          "source.ip_group_id": "stripped",
+          "source.ips": "stripped",
+          "source.mac": "stripped",
+          "source.mac_group_id": "stored",
+          "source.match_mac": "stripped",
+          "source.match_opposite_iid": "stripped",
+          "source.match_opposite_ips": "stripped",
+          "source.match_opposite_networks": "stripped",
+          "source.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "source.network_ids": "stripped",
+          "source.port": "refused 400 no (sent \"probe\")",
+          "source.port_group_id": "stored",
+          "source.port_matching_type": "refused 400 no (sent \"probe\")",
+          "source.radius_user_ids": "stripped",
+          "source.regions": "stripped",
+          "source.ulp_user_group_ids": "stripped",
+          "source.ulp_user_ids": "stripped",
+          "source.wireguard_user_ids": "stripped"
+        },
+        "source.matching_target=NETWORK": {
+          "source.client_macs": "stripped",
+          "source.iid": "stripped",
+          "source.ip_group_id": "stripped",
+          "source.ips": "stripped",
+          "source.mac": "refused 400 no (sent \"probe\")",
+          "source.mac_group_id": "stripped",
+          "source.macs": "stripped",
+          "source.match_mac": "refused 400 api.err.MissingFirewallPolicySourceNetworkMac (sent true)",
+          "source.match_opposite_iid": "stripped",
+          "source.match_opposite_ips": "stripped",
+          "source.match_opposite_networks": "stored",
+          "source.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "source.port": "refused 400 no (sent \"probe\")",
+          "source.port_group_id": "stored",
+          "source.port_matching_type": "refused 400 no (sent \"probe\")",
+          "source.radius_user_ids": "stripped",
+          "source.regions": "stripped",
+          "source.ulp_user_group_ids": "stripped",
+          "source.ulp_user_ids": "stripped",
+          "source.wireguard_user_ids": "stripped"
+        },
+        "source.matching_target=REGION": {
+          "source.client_macs": "stripped",
+          "source.iid": "stripped",
+          "source.ip_group_id": "stripped",
+          "source.ips": "stripped",
+          "source.mac": "stripped",
+          "source.mac_group_id": "stripped",
+          "source.macs": "stripped",
+          "source.match_mac": "stripped",
+          "source.match_opposite_iid": "stripped",
+          "source.match_opposite_ips": "stripped",
+          "source.match_opposite_networks": "stripped",
+          "source.match_opposite_ports": "refused 400 api.err.FirewallPolicyMatchOppositePortsUnsupportedForAnyPort (sent true)",
+          "source.network_ids": "stripped",
+          "source.port": "refused 400 no (sent \"probe\")",
+          "source.port_group_id": "stored",
+          "source.port_matching_type": "refused 400 no (sent \"probe\")",
+          "source.radius_user_ids": "stripped",
+          "source.ulp_user_group_ids": "stripped",
+          "source.ulp_user_ids": "stripped",
+          "source.wireguard_user_ids": "stripped"
+        },
+        "source.matching_target=USER_IDENTITY": {
+          "source.client_macs": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ip_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.mac": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.mac_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.macs": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_mac": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_networks": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_ports": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.network_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port_matching_type": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.radius_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.regions": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ulp_user_group_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ulp_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.wireguard_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone"
+        },
+        "source.matching_target=USER_IDENTITY_ONE_CLICK_VPN": {
+          "source.client_macs": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ip_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.mac": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.mac_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.macs": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_mac": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_networks": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_ports": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.network_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port_matching_type": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.radius_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.regions": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ulp_user_group_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ulp_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.wireguard_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone"
+        },
+        "source.matching_target=USER_IDENTITY_ONE_CLICK_WIFI": {
+          "source.client_macs": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ip_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.mac": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.mac_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.macs": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_mac": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_networks": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_ports": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.network_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port_matching_type": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.radius_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.regions": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ulp_user_group_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ulp_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.wireguard_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone"
+        },
+        "source.matching_target=VPN_USER": {
+          "source.client_macs": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ip_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.mac": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.mac_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.macs": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_mac": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_iid": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_ips": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_networks": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.match_opposite_ports": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.network_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port_group_id": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.port_matching_type": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.regions": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ulp_user_group_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.ulp_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone",
+          "source.wireguard_user_ids": "unmeasured: no zone pair accepts the branch without the field, last hotspot-\u003eexternal rejected 400 api.err.FirewallPolicySourceMatchingTargetNotApplicableForZone: Firewall policy source matching target is not applicable for zone"
+        }
+      },
+      "stored_when_written": {
+        "cloud_template": "unmeasured: an object; no single value follows from its patterns",
+        "description": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "hits": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "icmp_typename": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "icmp_v6_typename": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "last_hit": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "match_ip_sec": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "match_ip_sec_type": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "match_opposite_protocol": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "origin_id": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500",
+        "origin_type": "unmeasured: the listing answers HTTP 500, not JSON since a create answered HTTP 500"
       }
     },
     "FirewallRule": {
@@ -1601,6 +2037,35 @@
       "create_path": "v2/api/site/{site}/firewall/zone",
       "update_verb": "PUT",
       "update_path": "v2/api/site/{site}/firewall/zone/{id}"
+    },
+    "GlobalConfigNetwork": {
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": "",
+      "enums": {
+        "mdns_enabled_for": {
+          "accepted": {
+            "all": "all",
+            "none": "none",
+            "some": "some"
+          },
+          "refused": [
+            "ALL",
+            "NONE",
+            "SOME"
+          ]
+        }
+      },
+      "mirrors": {
+        "default_security_posture": "none",
+        "flood_unknown_multicast_for_network_ids": "none",
+        "igmp_fastleave_for_network_ids": "none",
+        "igmp_snooping_for": "none",
+        "igmp_snooping_for_network_ids": "none",
+        "mdns_enabled_for": "none",
+        "mdns_enabled_for_network_ids": "none"
+      }
     },
     "Hotspot2Conf": {
       "create_verb": "POST",
@@ -1634,21 +2099,9 @@
         "source_filter"
       ],
       "ranges": {
-        "destination_filter.port": {
-          "min": 1,
-          "max": 65535
-        },
-        "port": {
-          "min": 1,
-          "max": 65535
-        },
         "rule_index": {
           "min": 0,
           "max": 2147483647
-        },
-        "source_filter.port": {
-          "min": 1,
-          "max": 65535
         }
       },
       "never_assigned": [
@@ -1736,6 +2189,10 @@
           }
         },
         "setting_preference": {
+          "accepted": {
+            "auto": "auto",
+            "manual": "manual"
+          },
           "refused": [
             "AUTO",
             "MANUAL"
@@ -11137,6 +11594,133 @@
           "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
           "purpose=wan"
         ]
+      },
+      "branch_bodies": {
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn": [
+          "enabled",
+          "ipsec_dynamic_routing",
+          "ipsec_interface",
+          "ipsec_key_exchange",
+          "ipsec_local_ip",
+          "ipsec_peer_ip",
+          "name",
+          "purpose",
+          "remote_vpn_subnets",
+          "vpn_type",
+          "x_ipsec_pre_shared_key"
+        ],
+        "purpose=corporate": [
+          "dhcpd_enabled",
+          "dhcpd_ip_1",
+          "dhcpd_start",
+          "dhcpd_stop",
+          "dhcpguard_enabled",
+          "enabled",
+          "igmp_snooping",
+          "ip_subnet",
+          "name",
+          "networkgroup",
+          "purpose",
+          "setting_preference",
+          "vlan",
+          "vlan_enabled"
+        ],
+        "purpose=guest": [
+          "dhcpd_enabled",
+          "dhcpd_ip_1",
+          "dhcpd_start",
+          "dhcpd_stop",
+          "dhcpguard_enabled",
+          "enabled",
+          "igmp_snooping",
+          "ip_subnet",
+          "name",
+          "networkgroup",
+          "purpose",
+          "setting_preference",
+          "vlan",
+          "vlan_enabled"
+        ],
+        "purpose=remote-user-vpn,vpn_type=openvpn-server": [
+          "dhcpd_dns_1",
+          "dhcpd_dns_enabled",
+          "enabled",
+          "ip_subnet",
+          "local_port",
+          "name",
+          "openvpn_encryption_cipher",
+          "openvpn_mode",
+          "purpose",
+          "radiusprofile_id",
+          "vpn_type"
+        ],
+        "purpose=remote-user-vpn,vpn_type=wireguard-server": [
+          "enabled",
+          "ip_subnet",
+          "local_port",
+          "name",
+          "purpose",
+          "vpn_type",
+          "x_wireguard_private_key"
+        ],
+        "purpose=site-vpn,vpn_type=ipsec-vpn": [
+          "enabled",
+          "ipsec_interface",
+          "ipsec_key_exchange",
+          "ipsec_peer_ip",
+          "name",
+          "purpose",
+          "remote_vpn_subnets",
+          "vpn_type",
+          "x_ipsec_pre_shared_key"
+        ],
+        "purpose=vlan-only": [
+          "dhcpd_ip_1",
+          "dhcpguard_enabled",
+          "enabled",
+          "igmp_snooping",
+          "name",
+          "networkgroup",
+          "purpose",
+          "vlan",
+          "vlan_enabled"
+        ],
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file": [
+          "enabled",
+          "name",
+          "purpose",
+          "vpn_type",
+          "wireguard_client_configuration_file",
+          "wireguard_client_configuration_filename",
+          "wireguard_client_mode"
+        ],
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual": [
+          "dhcpd_dns_1",
+          "dhcpd_dns_enabled",
+          "enabled",
+          "ip_subnet",
+          "name",
+          "purpose",
+          "vpn_client_pull_dns",
+          "vpn_type",
+          "wireguard_client_mode",
+          "wireguard_client_peer_ip",
+          "wireguard_client_peer_port",
+          "wireguard_client_peer_public_key",
+          "x_wireguard_private_key"
+        ],
+        "purpose=wan": [
+          "enabled",
+          "name",
+          "purpose",
+          "wan_dns1",
+          "wan_dns_preference",
+          "wan_failover_priority",
+          "wan_load_balance_type",
+          "wan_networkgroup",
+          "wan_type",
+          "wan_type_v6"
+        ]
       }
     },
     "NetworkMembersGroup": {
@@ -11197,6 +11781,10 @@
             "MD5",
             "OFF",
             "PLAIN_TEXT"
+          ],
+          "unmeasured": [
+            "MD5",
+            "PLAIN_TEXT"
           ]
         },
         "redistribute_bgp_routes_metric_type": {
@@ -11229,6 +11817,14 @@
             "E2"
           ]
         }
+      },
+      "stored_when_written": {
+        "device_mac": "refused 404 api.err.OspfDeviceNotFound (sent \"probe\")",
+        "interfaces[].md5_authentication_keys[].key": "stored",
+        "interfaces[].plain_text_authentication_key": "stored",
+        "redistribute_bgp_routes_metric_type": "refused 400 no (sent \"probe\")",
+        "redistribute_connected_routes_metric_type": "refused 400 no (sent \"probe\")",
+        "redistribute_static_routes_metric_type": "refused 400 no (sent \"probe\")"
       }
     },
     "PortForward": {

@@ -24,7 +24,7 @@ type GlobalConfigNetwork struct {
 	IGMPSnoopingFor                    string                                   `json:"igmp_snooping_for,omitempty"`
 	IGMPSnoopingForNetworkIDs          []string                                 `json:"igmp_snooping_for_network_ids,omitempty"`
 	IPV6PDInterfaces                   []GlobalConfigNetworkIPV6PDInterfaces    `json:"ipv6_pd_interfaces,omitempty"`
-	MdnsEnabledFor                     string                                   `json:"mdns_enabled_for,omitempty"`
+	MdnsEnabledFor                     string                                   `json:"mdns_enabled_for,omitempty"` // all|none|some
 	MdnsEnabledForNetworkIDs           []string                                 `json:"mdns_enabled_for_network_ids,omitempty"`
 }
 

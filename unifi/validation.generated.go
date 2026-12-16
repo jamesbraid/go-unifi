@@ -324,6 +324,9 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"src_networkconf_id":    "[\\d\\w-]+|^$",
 		"src_networkconf_type":  "ADDRv4|NETv4",
 	},
+	"GlobalConfigNetwork": {
+		"mdns_enabled_for": "all|none|some",
+	},
 	"Hotspot2Conf": {
 		"anqp_domain_id":           "^0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]|$",
 		"deauth_req_timeout":       "[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600",
@@ -390,8 +393,9 @@ var FieldValidationPatterns = map[string]map[string]string{
 		"currency": "[A-Z]{3}",
 	},
 	"Nat": {
-		"ip_version": "IPV4|IPV6",
-		"type":       "DNAT|MASQUERADE|SNAT",
+		"ip_version":         "IPV4|IPV6",
+		"setting_preference": "auto|manual",
+		"type":               "DNAT|MASQUERADE|SNAT",
 	},
 	"NatDestinationFilter": {
 		"address_matching_type": "INTERFACE_ADDRESS|INTERFACE_MAIN|SPECIFIC",
@@ -1517,6 +1521,9 @@ var FirewallRuleSettingPreferenceValues = []string{"auto", "manual"}
 // FirewallRuleSrcNetworkTypeValues are the values the controller accepts for FirewallRule.src_networkconf_type.
 var FirewallRuleSrcNetworkTypeValues = []string{"ADDRv4", "NETv4"}
 
+// GlobalConfigNetworkMdnsEnabledForValues are the values the controller accepts for GlobalConfigNetwork.mdns_enabled_for.
+var GlobalConfigNetworkMdnsEnabledForValues = []string{"all", "none", "some"}
+
 // Hotspot2ConfAnqpDomainIDMin and Hotspot2ConfAnqpDomainIDMax are the inclusive bounds the controller accepts for Hotspot2Conf.anqp_domain_id.
 const (
 	Hotspot2ConfAnqpDomainIDMin int64 = 0
@@ -1666,6 +1673,9 @@ const (
 
 // NatVersionValues are the values the controller accepts for Nat.ip_version.
 var NatVersionValues = []string{"IPV4", "IPV6"}
+
+// NatSettingPreferenceValues are the values the controller accepts for Nat.setting_preference.
+var NatSettingPreferenceValues = []string{"auto", "manual"}
 
 // NatTypeValues are the values the controller accepts for Nat.type.
 var NatTypeValues = []string{"DNAT", "MASQUERADE", "SNAT"}
@@ -2839,6 +2849,9 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"src_networkconf_id":    {Pattern: "[\\d\\w-]+|^$"},
 		"src_networkconf_type":  {Pattern: "ADDRv4|NETv4", Values: []string{"ADDRv4", "NETv4"}},
 	},
+	"GlobalConfigNetwork": {
+		"mdns_enabled_for": {Pattern: "all|none|some", Values: []string{"all", "none", "some"}},
+	},
 	"Hotspot2Conf": {
 		"anqp_domain_id":           {Pattern: "^0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]|$", Min: 0, Max: 65535, HasBounds: true},
 		"deauth_req_timeout":       {Pattern: "[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600", Min: 10, Max: 3600, HasBounds: true},
@@ -2905,8 +2918,9 @@ var FieldConstraints = map[string]map[string]FieldConstraint{
 		"currency": {Pattern: "[A-Z]{3}"},
 	},
 	"Nat": {
-		"ip_version": {Pattern: "IPV4|IPV6", Values: []string{"IPV4", "IPV6"}},
-		"type":       {Pattern: "DNAT|MASQUERADE|SNAT", Values: []string{"DNAT", "MASQUERADE", "SNAT"}},
+		"ip_version":         {Pattern: "IPV4|IPV6", Values: []string{"IPV4", "IPV6"}},
+		"setting_preference": {Pattern: "auto|manual", Values: []string{"auto", "manual"}},
+		"type":               {Pattern: "DNAT|MASQUERADE|SNAT", Values: []string{"DNAT", "MASQUERADE", "SNAT"}},
 	},
 	"NatDestinationFilter": {
 		"address_matching_type": {Pattern: "INTERFACE_ADDRESS|INTERFACE_MAIN|SPECIFIC", Values: []string{"INTERFACE_ADDRESS", "INTERFACE_MAIN", "SPECIFIC"}},

@@ -15,9 +15,9 @@ type NotServedOn struct {
 // create there is unaffected, and on the listed release a create that is
 // acknowledged without being stored fails with ErrCreateNotStored.
 var NotServed = map[string]NotServedOn{
-	"ChannelPlan":  {Release: "11.0.104", Observed: "known-good create refused: HTTP 500 no reason given"},
-	"DpiApp":       {Release: "11.0.104", Observed: "known-good create answered HTTP 200 with no _id and stored nothing"},
-	"DpiGroup":     {Release: "11.0.104", Observed: "known-good create refused: HTTP 400 api.err.InvalidValue"},
-	"FirewallRule": {Release: "11.0.104", Observed: "known-good create answered HTTP 200 with no _id and stored nothing"},
-	"WLANGroup":    {Release: "11.0.104", Observed: "known-good create refused: HTTP 400 api.err.InvalidObject"},
+	"ChannelPlan":  {Release: "11.1.61", Observed: "known-good create refused: HTTP 500 no reason given"},
+	"DpiApp":       {Release: "11.1.61", Observed: "known-good create answered HTTP 200 with no _id and stored nothing"},
+	"DpiGroup":     {Release: "11.1.61", Observed: "known-good create refused: HTTP 400 api.err.InvalidValue"},
+	"FirewallRule": {Release: "11.1.61", Observed: "known-good create answered HTTP 200 with no _id and stored nothing"},
+	"WLANGroup":    {Release: "11.1.61", Observed: "known-good create refused: HTTP 400 api.err.InvalidObject"},
 }

@@ -109,6 +109,12 @@ var networkFieldCandidates = []fieldCandidate{
 	{Wire: "wan_ipip_ipv6_identifier", Purpose: PurposeWAN, Value: "::1:2:3:4", Prereq: probeIPIPWAN},
 	{Wire: "wan_ipip_username", Purpose: PurposeWAN, Value: "probe-user", Prereq: probeIPIPWAN},
 	{Wire: "x_wan_ipip_password", Purpose: PurposeWAN, Value: "probe-pass", Prereq: probeIPIPWAN},
+
+	// New in 11.1.61. The two network references are checked only on a
+	// WAN, so that is where each is probed, naming the default LAN.
+	{Wire: "tagged_networkconf_ids", Purpose: PurposeWAN, Value: []string{"@defaultnetwork"}, Prereq: probeWANBase},
+	{Wire: "wan_vlan_networkconf_id", Purpose: PurposeWAN, Value: "@defaultnetwork", Prereq: probeWANBase},
+	{Wire: "lte_lan_enabled_devices", Purpose: PurposeCorporate, Value: []string{"02:00:00:00:00:01"}},
 }
 
 // probeWANBase is a WAN the controller accepts: a DHCP upstream in a slot

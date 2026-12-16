@@ -24,23 +24,24 @@ func TestVersionSpanMatchesTheLocks(t *testing.T) {
 			t.Errorf("schemas/%s is %s, the generated constant is %s", name, want, got)
 		}
 	}
-	if FloorVersion != "10.6.109" || UnifiVersion != "11.0.104" {
-		t.Errorf("span is %s..%s, want 10.6.109..11.0.104", FloorVersion, UnifiVersion)
+	if FloorVersion != "10.6.109" || UnifiVersion != "11.1.61" {
+		t.Errorf("span is %s..%s, want 10.6.109..11.1.61", FloorVersion, UnifiVersion)
 	}
 }
 
 // TestPublishedBehaviorIsPerRelease pins the 10.6 answers that Network 11
 // does not share. 10.6.109 serves firewallrule and refuses a create without
-// action, rule_index and ruleset; 11.0.104 acknowledges the same create and
+// action, rule_index and ruleset; 11.1.61 acknowledges the same create and
 // stores nothing. A consumer reading only the captured release would treat
 // 10.6 as if it had no firewall rules.
 func TestPublishedBehaviorIsPerRelease(t *testing.T) {
 	for _, tc := range []struct{ version, release string }{
 		{"10.6.109", "10.6.109"},
 		{"10.6.200", "10.6.109"},
-		{"", "10.6.109"}, // an unreadable version falls back to the oldest
-		{"11.0.104", "11.0.104"},
-		{"11.1.58", "11.0.104"},
+		{"", "10.6.109"},         // an unreadable version falls back to the oldest
+		{"11.0.104", "10.6.109"}, // no artifact of its own any more
+		{"11.1.61", "11.1.61"},
+		{"11.2.0", "11.1.61"},
 	} {
 		if got := BehaviorFor(tc.version).Release; got != tc.release {
 			t.Errorf("BehaviorFor(%q) = %s, want %s", tc.version, got, tc.release)
@@ -58,20 +59,24 @@ func TestPublishedBehaviorIsPerRelease(t *testing.T) {
 		t.Error("10.6.109 is published as not serving FirewallRule")
 	}
 
-	current := BehaviorFor("11.0.104")
+	current := BehaviorFor("11.1.61")
 	if _, ok := current.NotServed["FirewallRule"]; !ok {
-		t.Error("11.0.104 is not published as dropping FirewallRule creates")
+		t.Error("11.1.61 is not published as dropping FirewallRule creates")
 	}
 	if _, ok := current.RequiredOnCreate["FirewallRule"]; ok {
-		t.Error("11.0.104 publishes a FirewallRule create contract it never measured")
+		t.Error("11.1.61 publishes a FirewallRule create contract it never measured")
 	}
-	// Network 11 added name to several create contracts; 10.6 does not
-	// require it, and the floor must not inherit the stricter answer.
-	if slices.Contains(floor.RequiredOnCreate["PortProfile"], "name") {
-		t.Error("10.6.109 PortProfile requires name, which only 11.0.104 measured")
+	// Network 11 added name to several create contracts, and 10.6 does not
+	// require it. PortProfile is where they agree again: 11.1.61 stores an
+	// empty body and names it "Unnamed Port Profile", where 11.0.104
+	// refused one with HTTP 500.
+	for _, b := range []ReleaseBehavior{floor, current} {
+		if slices.Contains(b.RequiredOnCreate["PortProfile"], "name") {
+			t.Errorf("%s PortProfile requires name", b.Release)
+		}
 	}
-	if !slices.Contains(current.RequiredOnCreate["PortProfile"], "name") {
-		t.Error("11.0.104 PortProfile does not require name")
+	if !slices.Contains(current.RequiredOnCreate["Account"], "name") {
+		t.Error("11.1.61 Account does not require name")
 	}
 }
 
@@ -98,7 +103,7 @@ func TestFirewallRuleKeepsTheFloorContractOnTheWire(t *testing.T) {
 
 // TestEmptyNameStaysOffTheWire pins the names Network 11 alone requires to
 // omitempty. Measured on 10.6.109, a create with name omitted is stored and
-// one with name "" is refused on five of these types; on 11.0.104 an empty
+// one with name "" is refused on five of these types; on 11.1.61 an empty
 // name fails either way. Sending "" would break 10.6 and fix nothing on 11.
 func TestEmptyNameStaysOffTheWire(t *testing.T) {
 	for name, v := range map[string]any{
@@ -138,12 +143,12 @@ func TestPublishedBranchRequirementsArePerRelease(t *testing.T) {
 		t.Errorf("10.6.109 %s requires %v (recorded: %v); want a measured empty set", wan, got, ok)
 	}
 	if got := current[wan]; !slices.Equal(got, []string{"wan_load_balance_type"}) {
-		t.Errorf("11.0.104 %s requires %v, want [wan_load_balance_type]", wan, got)
+		t.Errorf("11.1.61 %s requires %v, want [wan_load_balance_type]", wan, got)
 	}
 	// Measured on both releases. The sweep's minimal body omits
 	// ipsec_interface, and without it 10.6.109 also refuses a dynamic-routing
 	// create that names no local address; with the interface set, only
-	// 11.0.104 does.
+	// 11.1.61 does.
 	const dynamic = "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn"
 	for _, r := range []string{FloorVersion, UnifiVersion} {
 		if !slices.Contains(BehaviorFor(r).RequiredOnCreateWhen["Network"][dynamic], "ipsec_local_ip") {
@@ -217,7 +222,7 @@ func TestPublishedBGPCapabilityGate(t *testing.T) {
 
 // TestPublishedLocalePlatformRule pins SettingLocale as a platform rule, not
 // a release one (measured 2026-12-05). Inside UniFi OS the console owns the
-// timezone and refuses the write on 10.6.109 and 11.0.104 alike; the
+// timezone and refuses the write on 10.6.109 and 11.1.61 alike; the
 // standalone 10.6.109 controller accepts it. Network 11 has no standalone
 // build, so its release publishes only the UniFi OS answer.
 func TestPublishedLocalePlatformRule(t *testing.T) {
@@ -228,10 +233,10 @@ func TestPublishedLocalePlatformRule(t *testing.T) {
 	}
 	current := BehaviorFor(UnifiVersion).RefusedOnPlatform["SettingLocale"]
 	if current["unifi-os"] != refused {
-		t.Errorf("11.0.104 SettingLocale on unifi-os = %q, want %q", current["unifi-os"], refused)
+		t.Errorf("11.1.61 SettingLocale on unifi-os = %q, want %q", current["unifi-os"], refused)
 	}
 	if v, ok := current["standalone"]; ok {
-		t.Errorf("11.0.104 publishes a standalone SettingLocale answer (%q) no standalone build could measure", v)
+		t.Errorf("11.1.61 publishes a standalone SettingLocale answer (%q) no standalone build could measure", v)
 	}
 }
 
@@ -266,19 +271,19 @@ func TestPublishedDynamicRoutingLocalIPVerdicts(t *testing.T) {
 }
 
 // TestPublishedDeclaredBranchesArePerRelease pins the class-declared
-// branches to each release's own classes: 11.0.104's ClientInfo declares a
+// branches to each release's own classes: 11.1.61's ClientInfo declares a
 // Matter/Thread subtype 10.6.109's does not, and a consumer of the floor
 // must not be told such clients exist there.
 func TestPublishedDeclaredBranchesArePerRelease(t *testing.T) {
-	floor, current := BehaviorFor("10.6.109"), BehaviorFor("11.0.104")
+	floor, current := BehaviorFor("10.6.109"), BehaviorFor("11.1.61")
 	if got, want := floor.Branches["ClientInfo"], []string{"type=VPN", "type=WIRED", "type=WIRELESS"}; !slices.Equal(got, want) {
 		t.Errorf("10.6.109 ClientInfo branches = %v, want %v", got, want)
 	}
 	if !slices.Contains(current.Branches["ClientInfo"], "type=MATTER_THREAD") {
-		t.Errorf("11.0.104 ClientInfo branches = %v, want type=MATTER_THREAD among them", current.Branches["ClientInfo"])
+		t.Errorf("11.1.61 ClientInfo branches = %v, want type=MATTER_THREAD among them", current.Branches["ClientInfo"])
 	}
 	if got := current.AppliesWhen["FirewallPolicy"]["destination.ips"]; !slices.Equal(got, []string{"destination.matching_target=IP"}) {
-		t.Errorf("11.0.104 FirewallPolicy destination.ips applies when %v", got)
+		t.Errorf("11.1.61 FirewallPolicy destination.ips applies when %v", got)
 	}
 }
 
@@ -373,7 +378,7 @@ func TestPublishedNatProtocolIsAnOpenSet(t *testing.T) {
 // facts, measured 2026-12-05 on both releases. Every key shape tried is
 // stored, the controller does not check it is 32 bytes of base64, and an
 // empty key reads back as no key. A read leaves the key out while none is
-// set. On 11.0.104 an empty, omitted or null key clears a set one; the
+// set. On 11.1.61 an empty, omitted or null key clears a set one; the
 // clearing table is the captured release's, so it is read from the wire
 // contract.
 func TestPublishedWireGuardPresharedKey(t *testing.T) {

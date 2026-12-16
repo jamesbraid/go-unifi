@@ -19,8 +19,10 @@ import (
 // alike.
 //
 // It does not: measured on 10.6.109 an omitted name is stored and "" is
-// refused on six of the eight shapes, and on 11.0.104 both fail except
-// where "" is stored. That is why these names keep omitempty; see
+// refused on six of the eight shapes, and on 11.1.61 both fail except
+// where "" is stored. portconf is the exception on 11.1.61: an omitted
+// name is stored as "Unnamed Port Profile". That is why these names keep
+// omitempty; see
 // sharedWriteContracts in cmd/fields.
 //
 // The verdicts are "stored" (created, with the name read back alongside),
@@ -39,6 +41,9 @@ func TestIntegrationEmptyNameOnCreate(t *testing.T) {
 	refusesEmpty := map[string]verdicts{FloorVersion: {stored, refused}, UnifiVersion: {missing, refused}}
 	storesEmpty := map[string]verdicts{FloorVersion: {stored, stored}, UnifiVersion: {missing, stored}}
 	elementName := map[string]verdicts{FloorVersion: {stored, refused}, UnifiVersion: {stored, refused}}
+	portconfDefault := map[string]verdicts{
+		FloorVersion: {stored, stored}, UnifiVersion: {`stored, name "Unnamed Port Profile"`, stored},
+	}
 
 	cases := []struct {
 		collection string
@@ -72,7 +77,7 @@ func TestIntegrationEmptyNameOnCreate(t *testing.T) {
 				"trial_duration_minutes": 60, "trial_reset": 24,
 			}
 		}},
-		{collection: "portconf", want: storesEmpty, seed: func(n string) map[string]any {
+		{collection: "portconf", want: portconfDefault, seed: func(n string) map[string]any {
 			return map[string]any{"name": n, "forward": "all", "op_mode": "switch"}
 		}},
 		{collection: "radiusprofile", want: refusesEmpty, seed: func(n string) map[string]any {

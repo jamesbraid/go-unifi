@@ -48,7 +48,7 @@ func TestOwnsOnSubtractsUOSExclusions(t *testing.T) {
 // disagree, measured rather than assumed:
 //
 //   - 10.6.109 (the floor), standalone: auto owns all three windows.
-//   - 11.0.104, which has no standalone build, inside UniFi OS: auto owns
+//   - 11.1.61, which has no standalone build, inside UniFi OS: auto owns
 //     only the "others" window; the console sets the other two itself.
 //
 // Collapsing the two would hand one release's answer to the other's users.
@@ -70,7 +70,7 @@ func TestRetentionOwnershipIsRecordedPerRelease(t *testing.T) {
 		owns                []string
 	}{
 		{"10.6.109", "standalone", all},
-		{"11.0.104", "unifi-os", []string{"data_retention_time_in_hours_for_others"}},
+		{"11.1.61", "unifi-os", []string{"data_retention_time_in_hours_for_others"}},
 	} {
 		var r *ReleasePreferences
 		for i := range releases {
