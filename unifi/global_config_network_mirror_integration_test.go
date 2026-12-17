@@ -30,8 +30,8 @@ var globalConfigNetworkV1Sections = map[string]string{
 type mirrorSide struct {
 	goType string
 	read   func() map[string]any
-	// write sets one field and reports whether the controller took it.
-	write func(field string, value any) bool
+	// write sets one field and returns the controller's answer.
+	write func(field string, value any) (int, any)
 }
 
 // globalConfigNetworkScopeFields are the fields of the global network
@@ -51,11 +51,14 @@ var globalConfigNetworkScopeFields = []string{
 // fields is one stored value with a field of a v1 setting. Each field is
 // written to a value it does not hold and every candidate v1 setting is read
 // before and after. A v1 field that moved is then written back through v1,
-// and the v2 field read again. Only a pair that moves both ways is a mirror;
-// a field whose write moved nothing is recorded "none". Everything is
-// written back at the end.
+// and the v2 field read again. Only a pair that moves both ways is a mirror.
+// A field that moved one way only is a side effect, still two writers of one
+// stored value for a consumer that manages both. What the v1 write-back did
+// is recorded as the v1 setting's stored_when_written, since a refusal there
+// means the v1 setting cannot set that field at all. Everything is written
+// back at the end.
 //
-// It runs only in record runs until its facts are recorded by one.
+// It runs only in record runs until its side effects are recorded by one.
 func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 	ctx, c, s := controllertest.PrivateMutatingHarness(t, 15*time.Minute)
 	root, _, running := behaviorGate(ctx, t, s, c.Site)
@@ -64,7 +67,7 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(art.Writes["GlobalConfigNetwork"].Mirrors) == 0 {
+		if len(art.Writes["GlobalConfigNetwork"].SideEffects) == 0 {
 			t.Skip("not measured yet: the next record run (BEHAVIOR_WRITE=1) records it")
 		}
 	}
@@ -82,7 +85,7 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 	served := status == 200 && original != nil
 	facts := map[string]string{"served": fmt.Sprintf("GET answered HTTP %d", status)}
 	if !served {
-		recordGlobalConfigNetwork(t, root, running, facts["served"], nil, facts)
+		recordGlobalConfigNetwork(t, root, running, facts["served"], globalConfigNetworkMeasured{}, facts)
 		return
 	}
 	readV1 := func(section string) map[string]any {
@@ -103,9 +106,10 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 		sides[section] = mirrorSide{
 			goType: goType,
 			read:   func() map[string]any { return readV1(section) },
-			write: func(field string, value any) bool {
-				_, st, _ := s.PutJSON(ctx, v1Set(section), map[string]any{field: value})
-				return st/100 == 2
+			write: func(field string, value any) (int, any) {
+				body, st, err := s.PutJSON(ctx, v1Set(section), map[string]any{"key": section, field: value})
+				mustTransport(t, err)
+				return st, body
 			},
 		}
 	}
@@ -114,14 +118,15 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 	sides["networkconf"] = mirrorSide{
 		goType: "Network",
 		read:   func() map[string]any { return fetchNetwork(ctx, t, s, c.Site, lanID) },
-		write: func(field string, value any) bool {
+		write: func(field string, value any) (int, any) {
 			doc := fetchNetwork(ctx, t, s, c.Site, lanID)
 			if doc == nil {
-				return false
+				t.Fatalf("network %s is gone", lanID)
 			}
 			doc[field] = value
-			_, st, _ := s.PutJSON(ctx, netPath, doc)
-			return st/100 == 2
+			body, st, err := s.PutJSON(ctx, netPath, doc)
+			mustTransport(t, err)
+			return st, body
 		},
 	}
 	originalV1 := map[string]map[string]any{}
@@ -148,14 +153,14 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 				t.Errorf("restore setting %s: read HTTP %d %v", section, status, err)
 				continue
 			}
-			changed := map[string]any{}
+			changed := map[string]any{"key": section}
 			current := firstData(t, now)
 			for k, v := range doc {
 				if !jsonEqual(v, current[k]) {
 					changed[k] = v
 				}
 			}
-			if len(changed) == 0 {
+			if len(changed) == 1 {
 				continue
 			}
 			if body, status, err := s.PutJSON(restore, v1Set(section), changed); err != nil || status/100 != 2 {
@@ -200,6 +205,10 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 	}
 
 	mirrors := map[string]string{}
+	sideEffects := map[string]string{}
+	// writeBacks[goType][field] is what writing a moved v1 setting field back
+	// through v1 did, in StoredWhenWritten's terms.
+	writeBacks := map[string]map[string]string{}
 	for _, field := range globalConfigNetworkScopeFields {
 		if _, declared := original[field]; !declared {
 			if _, ok := another(field, nil); !ok {
@@ -232,41 +241,68 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 		}
 		// Back to the original before the reverse direction.
 		putV2(field, original[field])
-		var both []string
+		var both, oneWay []string
 		for _, sk := range moved {
 			name, k, _ := strings.Cut(sk, ".")
 			side := sides[name]
-			if !side.write(k, after[name][k]) {
-				t.Logf("%s: writing %s back was refused", field, sk)
-				continue
+			qualified := side.goType + "." + k
+			sent := after[name][k]
+			status, wbody := side.write(k, sent)
+			outcome := behavior.OutcomeStored
+			switch {
+			case status/100 != 2:
+				outcome = behavior.OutcomeRefused(status, v1ErrCode(wbody), sent, false)
+			case !jsonEqual(side.read()[k], sent):
+				outcome = behavior.OutcomeNotAsSent
 			}
-			got, _ := readV2()
-			if jsonEqual(got[field], value) {
-				both = append(both, side.goType+"."+k)
+			facts[qualified+" write back"] = outcome
+			if strings.HasPrefix(side.goType, "Setting") {
+				if writeBacks[side.goType] == nil {
+					writeBacks[side.goType] = map[string]string{}
+				}
+				writeBacks[side.goType][k] = outcome
 			}
-			side.write(k, before[name][k])
-			putV2(field, original[field])
+			if outcome == behavior.OutcomeStored {
+				if got, _ := readV2(); jsonEqual(got[field], value) {
+					both = append(both, qualified)
+				} else {
+					oneWay = append(oneWay, qualified)
+				}
+				side.write(k, before[name][k])
+				putV2(field, original[field])
+			} else {
+				oneWay = append(oneWay, qualified)
+			}
 		}
-		switch {
-		case len(both) > 0:
+		slices.Sort(both)
+		slices.Sort(oneWay)
+		mirrors[field], sideEffects[field] = "none", "none"
+		if len(both) > 0 {
 			mirrors[field] = strings.Join(both, ",")
-		case len(moved) > 0:
-			mirrors[field] = "none"
-			facts[field] = "moved " + strings.Join(moved, ",") + " one way only"
-		default:
-			mirrors[field] = "none"
+		}
+		if len(oneWay) > 0 {
+			sideEffects[field] = strings.Join(oneWay, ",")
 		}
 	}
 	for _, k := range slices.Sorted(maps.Keys(mirrors)) {
 		facts[k+" mirror"] = mirrors[k]
+		facts[k+" side effects"] = sideEffects[k]
 	}
-	recordGlobalConfigNetwork(t, root, running, "", mirrors, facts)
+	recordGlobalConfigNetwork(t, root, running, "", globalConfigNetworkMeasured{mirrors, sideEffects, writeBacks}, facts)
+}
+
+// globalConfigNetworkMeasured is what the mirrors probe records: per scope
+// field its mirrors and its one-way side effects, and per v1 setting type
+// what writing a moved field back through v1 did.
+type globalConfigNetworkMeasured struct {
+	mirrors, sideEffects map[string]string
+	writeBacks           map[string]map[string]string
 }
 
 // recordGlobalConfigNetwork logs the facts and, in a record run, writes
-// whether the release serves the object and its mirrors; otherwise it
-// compares with the artifact.
-func recordGlobalConfigNetwork(t *testing.T, root, running, notServed string, mirrors map[string]string, facts map[string]string) {
+// whether the release serves the object, its mirrors and side effects, and
+// the write-back outcomes; otherwise it compares with the artifact.
+func recordGlobalConfigNetwork(t *testing.T, root, running, notServed string, m globalConfigNetworkMeasured, facts map[string]string) {
 	t.Helper()
 	for _, k := range slices.Sorted(maps.Keys(facts)) {
 		t.Logf("FACT GlobalConfigNetworkMirrors [%s, Network %s] %s: %s", lane(), running, k, facts[k])
@@ -278,8 +314,17 @@ func recordGlobalConfigNetwork(t *testing.T, root, running, notServed string, mi
 			}
 			w := a.Writes["GlobalConfigNetwork"]
 			w.NotServed = notServed
-			w.Mirrors = mirrors
+			w.Mirrors = m.mirrors
+			w.SideEffects = m.sideEffects
 			a.Writes["GlobalConfigNetwork"] = w
+			for goType, outcomes := range m.writeBacks {
+				w := a.Writes[goType]
+				if w.StoredWhenWritten == nil {
+					w.StoredWhenWritten = map[string]string{}
+				}
+				maps.Copy(w.StoredWhenWritten, outcomes)
+				a.Writes[goType] = w
+			}
 		})
 		return
 	}
@@ -291,9 +336,16 @@ func recordGlobalConfigNetwork(t *testing.T, root, running, notServed string, mi
 	if recorded.NotServed != notServed {
 		t.Errorf("GlobalConfigNetwork served: measured not_served=%q, recorded %q", notServed, recorded.NotServed)
 	}
-	for _, k := range slices.Sorted(maps.Keys(recorded.Mirrors)) {
-		if g, ok := mirrors[k]; ok && g != recorded.Mirrors[k] {
-			t.Errorf("GlobalConfigNetwork %s mirror: measured %q, recorded %q", k, g, recorded.Mirrors[k])
+	compare := func(what string, measured, recorded map[string]string) {
+		for _, k := range slices.Sorted(maps.Keys(recorded)) {
+			if g, ok := measured[k]; ok && g != recorded[k] {
+				t.Errorf("%s %s: measured %q, recorded %q", what, k, g, recorded[k])
+			}
 		}
+	}
+	compare("GlobalConfigNetwork mirror", m.mirrors, recorded.Mirrors)
+	compare("GlobalConfigNetwork side effects", m.sideEffects, recorded.SideEffects)
+	for _, goType := range slices.Sorted(maps.Keys(m.writeBacks)) {
+		compare(goType+" stored when written", m.writeBacks[goType], art.Writes[goType].StoredWhenWritten)
 	}
 }

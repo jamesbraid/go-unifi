@@ -154,6 +154,12 @@ type ReleaseBehavior struct {
 	// moved nothing elsewhere. A consumer manages one side only.
 	Mirrors map[string]map[string]string
 
+	// SideEffects gives, per generated type and wire field, the fields of
+	// other types a write of it also changed, one way only, as
+	// comma-separated "<Go type>.<wire field>", or "none". A consumer
+	// managing one of those fields elsewhere has a second writer of it.
+	SideEffects map[string]map[string]string
+
 	// NeverAssigned lists, per generated type, fields the controller leaves
 	// unset for good when a create omits them, so a caller that needs a
 	// value has to choose one.
@@ -6296,6 +6302,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"mdns_enabled_for_network_ids":            "none",
 			},
 		},
+		SideEffects: map[string]map[string]string{},
 		StoredWhenWritten: map[string]map[string]string{
 			"FirewallPolicy": {
 				"cloud_template":          "unmeasured: an object; no single value follows from its patterns",
@@ -12654,6 +12661,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"mdns_enabled_for_network_ids":            "none",
 			},
 		},
+		SideEffects: map[string]map[string]string{},
 		StoredWhenWritten: map[string]map[string]string{
 			"FirewallPolicy": {
 				"cloud_template":          "unmeasured: an object; no single value follows from its patterns",

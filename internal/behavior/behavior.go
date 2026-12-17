@@ -399,6 +399,14 @@ type WriteContract struct {
 	// is "none" when a write moved nothing elsewhere. Two resources over
 	// one value would undo each other's writes.
 	Mirrors map[string]string `json:"mirrors,omitempty"`
+
+	// SideEffects: per wire field, the fields of other endpoints a write of
+	// it changed, as comma-separated "<Go type>.<wire field>" in sorted
+	// order, or "none" when it changed nothing elsewhere. Unlike Mirrors
+	// the change runs one way: writing the other field back does not move
+	// this one. A consumer that manages both still has two writers of one
+	// stored value.
+	SideEffects map[string]string `json:"side_effects,omitempty"`
 }
 
 // EnumVocabulary is what one enum-typed field was measured to take.
