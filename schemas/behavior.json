@@ -2016,6 +2016,15 @@
         "igmp_snooping_for_network_ids": "none",
         "mdns_enabled_for": "none",
         "mdns_enabled_for_network_ids": "none"
+      },
+      "side_effects": {
+        "default_security_posture": "SettingGlobalNetwork.default_security_posture",
+        "flood_unknown_multicast_for_network_ids": "none",
+        "igmp_fastleave_for_network_ids": "none",
+        "igmp_snooping_for": "none",
+        "igmp_snooping_for_network_ids": "none",
+        "mdns_enabled_for": "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for",
+        "mdns_enabled_for_network_ids": "none"
       }
     },
     "Hotspot2Conf": {
@@ -12035,6 +12044,15 @@
       "update_verb": "PUT",
       "update_path": "api/s/{site}/set/setting/dashboard"
     },
+    "SettingGlobalNetwork": {
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": "",
+      "stored_when_written": {
+        "default_security_posture": "refused 400 api.err.Invalid (sent \"BLOCK_ALL\")"
+      }
+    },
     "SettingIgmpSnooping": {
       "create_verb": "",
       "create_path": "",
@@ -12058,6 +12076,15 @@
       "update_path": "",
       "refused_on_platform": {
         "unifi-os": "400 api.err.NoEdit"
+      }
+    },
+    "SettingMdns": {
+      "create_verb": "",
+      "create_path": "",
+      "update_verb": "",
+      "update_path": "",
+      "stored_when_written": {
+        "enabled_for": "accepted, not stored as sent"
       }
     },
     "SettingMgmt": {

@@ -6302,7 +6302,17 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"mdns_enabled_for_network_ids":            "none",
 			},
 		},
-		SideEffects: map[string]map[string]string{},
+		SideEffects: map[string]map[string]string{
+			"GlobalConfigNetwork": {
+				"default_security_posture":                "SettingGlobalNetwork.default_security_posture",
+				"flood_unknown_multicast_for_network_ids": "none",
+				"igmp_fastleave_for_network_ids":          "none",
+				"igmp_snooping_for":                       "none",
+				"igmp_snooping_for_network_ids":           "none",
+				"mdns_enabled_for":                        "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for",
+				"mdns_enabled_for_network_ids":            "none",
+			},
+		},
 		StoredWhenWritten: map[string]map[string]string{
 			"FirewallPolicy": {
 				"cloud_template":          "unmeasured: an object; no single value follows from its patterns",
@@ -6324,6 +6334,12 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"redistribute_bgp_routes_metric_type":        "refused 400 no (sent \"probe\")",
 				"redistribute_connected_routes_metric_type":  "refused 400 no (sent \"probe\")",
 				"redistribute_static_routes_metric_type":     "refused 400 no (sent \"probe\")",
+			},
+			"SettingGlobalNetwork": {
+				"default_security_posture": "refused 400 api.err.Invalid (sent \"BLOCK_ALL\")",
+			},
+			"SettingMdns": {
+				"enabled_for": "accepted, not stored as sent",
 			},
 		},
 		UISendsWhen: map[string]map[string][]map[string]string{
@@ -12661,7 +12677,17 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"mdns_enabled_for_network_ids":            "none",
 			},
 		},
-		SideEffects: map[string]map[string]string{},
+		SideEffects: map[string]map[string]string{
+			"GlobalConfigNetwork": {
+				"default_security_posture":                "SettingGlobalNetwork.default_security_posture",
+				"flood_unknown_multicast_for_network_ids": "none",
+				"igmp_fastleave_for_network_ids":          "none",
+				"igmp_snooping_for":                       "none",
+				"igmp_snooping_for_network_ids":           "none",
+				"mdns_enabled_for":                        "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for",
+				"mdns_enabled_for_network_ids":            "none",
+			},
+		},
 		StoredWhenWritten: map[string]map[string]string{
 			"FirewallPolicy": {
 				"cloud_template":          "unmeasured: an object; no single value follows from its patterns",
@@ -12685,6 +12711,12 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"redistribute_bgp_routes_metric_type":        "refused 400 no (sent \"probe\")",
 				"redistribute_connected_routes_metric_type":  "refused 400 no (sent \"probe\")",
 				"redistribute_static_routes_metric_type":     "refused 400 no (sent \"probe\")",
+			},
+			"SettingGlobalNetwork": {
+				"default_security_posture": "refused 400 api.err.Invalid (sent \"BLOCK_ALL\")",
+			},
+			"SettingMdns": {
+				"enabled_for": "accepted, not stored as sent",
 			},
 		},
 		UISendsWhen: map[string]map[string][]map[string]string{

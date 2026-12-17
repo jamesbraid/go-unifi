@@ -458,3 +458,30 @@ func TestPublishedWireGuardClientApplicability(t *testing.T) {
 		}
 	}
 }
+
+// TestPublishedGlobalConfigNetworkSideEffects pins what the mirrors probe
+// measured 2026-12-17 on both releases. No scope field of the global network
+// configuration is one stored value with another field, but two writes
+// change other endpoints one way: mdns_enabled_for rewrites the mDNS setting
+// and the LAN network, and default_security_posture rewrites the
+// global_network setting, which v1 itself refuses to write.
+func TestPublishedGlobalConfigNetworkSideEffects(t *testing.T) {
+	for _, r := range []string{FloorVersion, UnifiVersion} {
+		b := BehaviorFor(r)
+		for field, mirror := range b.Mirrors["GlobalConfigNetwork"] {
+			if mirror != "none" {
+				t.Errorf("%s GlobalConfigNetwork.%s mirrors %s", r, field, mirror)
+			}
+		}
+		effects := b.SideEffects["GlobalConfigNetwork"]
+		if got, want := effects["mdns_enabled_for"], "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for"; got != want {
+			t.Errorf("%s mdns_enabled_for side effects = %q, want %q", r, got, want)
+		}
+		if got, want := effects["default_security_posture"], "SettingGlobalNetwork.default_security_posture"; got != want {
+			t.Errorf("%s default_security_posture side effects = %q, want %q", r, got, want)
+		}
+		if got := b.StoredWhenWritten["SettingGlobalNetwork"]["default_security_posture"]; !strings.HasPrefix(got, "refused 400 api.err.Invalid") {
+			t.Errorf("%s v1 default_security_posture write = %q, want refused 400 api.err.Invalid", r, got)
+		}
+	}
+}
