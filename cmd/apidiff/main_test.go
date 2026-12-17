@@ -72,6 +72,13 @@ func TestWireFloorsMeasureTheRealTree(t *testing.T) {
 			t.Errorf("%s missing; the floor covers generated code only", handWritten)
 		}
 	}
+	// Network's own encoder decides what it sends, and purposeFloor measures
+	// that. Its tags would report fields the encoder never emits.
+	if slices.ContainsFunc(declared, func(key string) bool {
+		return strings.HasPrefix(key, "Network.")
+	}) {
+		t.Error("Network fields are on the declared floor; its tags do not decide what its encoder sends")
+	}
 
 	purposes, err := purposeFloor("../..")
 	if err != nil {

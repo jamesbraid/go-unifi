@@ -53,6 +53,11 @@ var floorDirs = []struct{ dir, prefix string }{
 // request wrappers no caller can reach, so a field moving there changes this
 // client's own plumbing rather than a contract a consumer writes against.
 //
+// So is a type with a hand-written MarshalJSON. Its encoder, not its tags,
+// decides what a write sends, and purposeFloor measures Network's by encoding
+// it. Counting its tags too reported Network.wan_vlan_networkconf_id as always
+// sent in v1.118.0 while the encoder sent it on no purpose at all.
+//
 // The files are parsed rather than reflected over so the set stays complete on
 // its own. Reflection needs a list of types to walk, and that list would want
 // updating at exactly the moment it is easiest to forget: when a regeneration
@@ -68,6 +73,7 @@ func declaredFloor(root string) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
+		var files []*ast.File
 		for _, entry := range entries {
 			name := entry.Name()
 			if !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
@@ -84,12 +90,16 @@ func declaredFloor(root string) ([]string, error) {
 			if err != nil {
 				return nil, fmt.Errorf("parse %s: %w", path, err)
 			}
+			files = append(files, file)
+		}
+		encoded := ownMarshalers(files)
+		for _, file := range files {
 			ast.Inspect(file, func(n ast.Node) bool {
 				spec, ok := n.(*ast.TypeSpec)
 				if !ok {
 					return true
 				}
-				if !spec.Name.IsExported() {
+				if !spec.Name.IsExported() || encoded[spec.Name.Name] {
 					return true
 				}
 				structType, ok := spec.Type.(*ast.StructType)
@@ -110,6 +120,28 @@ func declaredFloor(root string) ([]string, error) {
 	}
 	sort.Strings(out)
 	return out, nil
+}
+
+// ownMarshalers returns the types in files that declare their own
+// MarshalJSON method.
+func ownMarshalers(files []*ast.File) map[string]bool {
+	out := map[string]bool{}
+	for _, file := range files {
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv == nil || len(fn.Recv.List) == 0 || fn.Name.Name != "MarshalJSON" {
+				continue
+			}
+			recv := fn.Recv.List[0].Type
+			if star, ok := recv.(*ast.StarExpr); ok {
+				recv = star.X
+			}
+			if ident, ok := recv.(*ast.Ident); ok {
+				out[ident.Name] = true
+			}
+		}
+	}
+	return out
 }
 
 // alwaysSerialized reports whether a struct field goes on the wire even when
