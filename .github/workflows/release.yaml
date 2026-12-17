@@ -59,14 +59,32 @@ jobs:
         run: |
           set -eu
           previous="$(git tag --list 'v*' --sort=-v:refname | awk -v t="${RELEASE_TAG}" 'found { print; exit } $0 == t { found = 1 }')"
+          facts="$RUNNER_TEMP/apidiff-output"
+          : > "$facts"
           {
             echo 'RELEASE_DIFF_SUMMARY<<DIFF_EOF'
             if [ -z "$previous" ]; then
               echo "No previous release tag in this history to diff against."
             else
-              go run ./cmd/apidiff -base "$previous" -markdown
+              GITHUB_OUTPUT="$facts" go run ./cmd/apidiff -base "$previous" -markdown
             fi
             echo 'DIFF_EOF'
+          } >> "$GITHUB_ENV"
+          # A release's own words come from docs/release-notes/<tag>.md, in
+          # the tagged tree. A breaking release must have them: the generated
+          # diff says what moved, never why or what a caller should do.
+          notes="docs/release-notes/${RELEASE_TAG}.md"
+          if grep -qx 'breaking=true' "$facts" && [ ! -f "$notes" ]; then
+            echo "${RELEASE_TAG} breaks the API against ${previous}, and ${notes} does not exist." >&2
+            echo "Write the release note, merge it, and tag again." >&2
+            exit 1
+          fi
+          {
+            echo 'RELEASE_NOTES<<NOTES_EOF'
+            if [ -f "$notes" ]; then
+              cat "$notes"
+            fi
+            echo 'NOTES_EOF'
           } >> "$GITHUB_ENV"
 
       - name: Run GoReleaser

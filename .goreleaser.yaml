@@ -53,6 +53,8 @@ release:
   header: |
     ## UniFi Go Client {{ .Tag }} ({{ .Date }})
 
+    {{ .Env.RELEASE_NOTES }}
+
     Generated and tested against UniFi Network {{ .Env.CONTROLLER_VERSION }}.
 
     {{ .Env.RELEASE_DIFF_SUMMARY }}
