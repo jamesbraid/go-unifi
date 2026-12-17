@@ -246,23 +246,23 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 			name, k, _ := strings.Cut(sk, ".")
 			side := sides[name]
 			qualified := side.goType + "." + k
-			sent := after[name][k]
-			status, wbody := side.write(k, sent)
-			outcome := behavior.OutcomeStored
-			switch {
-			case status/100 != 2:
-				outcome = behavior.OutcomeRefused(status, v1ErrCode(wbody), sent, false)
-			case !jsonEqual(side.read()[k], sent):
-				outcome = behavior.OutcomeNotAsSent
-			}
+			// The v2 write was undone above, so the side holds its original
+			// value again. First the value it read back after the v2 write,
+			// a real change. Then the value it holds, unchanged, in its own
+			// spelling: a side that refuses even that cannot write the
+			// field at all, whatever its vocabulary.
+			outcome := sideWriteOutcome(side, k, after[name][k], "as "+name+" read it after the v2 write")
 			facts[qualified+" write back"] = outcome
 			if strings.HasPrefix(side.goType, "Setting") {
+				held := side.read()[k]
+				unchanged := sideWriteOutcome(side, k, held, "the value "+name+" holds, unchanged")
+				facts[qualified+" rewrite unchanged"] = unchanged
 				if writeBacks[side.goType] == nil {
 					writeBacks[side.goType] = map[string]string{}
 				}
-				writeBacks[side.goType][k] = outcome
+				writeBacks[side.goType][k] = unchanged
 			}
-			if outcome == behavior.OutcomeStored {
+			if strings.HasPrefix(outcome, behavior.OutcomeStored) {
 				if got, _ := readV2(); jsonEqual(got[field], value) {
 					both = append(both, qualified)
 				} else {
@@ -289,6 +289,23 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 		facts[k+" side effects"] = sideEffects[k]
 	}
 	recordGlobalConfigNetwork(t, root, running, "", globalConfigNetworkMeasured{mirrors, sideEffects, writeBacks}, facts)
+}
+
+// sideWriteOutcome writes value to one field of side and reports what the
+// controller did, in StoredWhenWritten's terms, naming the value sent and
+// where it came from: "refused 400 api.err.Invalid (sent "BLOCK_ALL", as
+// global_network read it after the v2 write)". A consumer can then tell a
+// refusal of the side's own spelling from a refusal of a foreign one.
+func sideWriteOutcome(side mirrorSide, field string, value any, provenance string) string {
+	status, body := side.write(field, value)
+	switch {
+	case status/100 != 2:
+		refused := behavior.OutcomeRefused(status, v1ErrCode(body), value, false)
+		return strings.TrimSuffix(refused, ")") + ", " + provenance + ")"
+	case !jsonEqual(side.read()[field], value):
+		return fmt.Sprintf("%s (sent %s, %s)", behavior.OutcomeNotAsSent, jsonText(value), provenance)
+	}
+	return fmt.Sprintf("%s (sent %s, %s)", behavior.OutcomeStored, jsonText(value), provenance)
 }
 
 // globalConfigNetworkMeasured is what the mirrors probe records: per scope
