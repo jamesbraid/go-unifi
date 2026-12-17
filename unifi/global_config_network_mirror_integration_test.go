@@ -49,8 +49,8 @@ var globalConfigNetworkScopeFields = []string{
 // TestIntegrationGlobalConfigNetworkMirrors measures, per release, whether
 // the global network configuration is served, and whether any of its scope
 // fields is one stored value with a field of a v1 setting. Each field is
-// written to a value it does not hold and every candidate v1 setting is read
-// before and after. A v1 field that moved is then written back through v1,
+// written to every value it does not hold, SOME with its network list naming
+// the LAN, and every candidate v1 setting is read before and after each. A v1 field that moved is then written back through v1,
 // and the v2 field read again. Only a pair that moves both ways is a mirror.
 // A field that moved one way only is a side effect, still two writers of one
 // stored value for a consumer that manages both. What the v1 write-back did
@@ -173,115 +173,137 @@ func TestIntegrationGlobalConfigNetworkMirrors(t *testing.T) {
 			}
 		}
 	})
-	// another picks a value for field that differs from what it holds.
-	another := func(field string, current any) (any, bool) {
+	// writes lists every write that changes field from current: each enum
+	// value it does not hold, or a network list that does or does not name
+	// the LAN. SOME names its networks through the companion list, so it is
+	// written with that list naming the LAN. A side effect that only one
+	// value triggers is still found.
+	writes := func(field string, current any) []map[string]any {
 		if strings.HasSuffix(field, "_network_ids") {
-			if len(asSlice(current)) == 0 {
-				return []any{lanID}, true
+			var out []map[string]any
+			for _, v := range []any{[]any{lanID}, []any{}} {
+				if !jsonEqual(v, current) && !(len(asSlice(current)) == 0 && len(asSlice(v)) == 0) {
+					out = append(out, map[string]any{field: v})
+				}
 			}
-			return []any{}, true
+			return out
 		}
 		constants, jsonValues, ok := v2EnumCandidates(t, running, "GlobalConfigNetwork", field)
 		if !ok {
-			return nil, false
+			return nil
 		}
+		var out []map[string]any
 		for _, c := range constants {
 			v := c
 			if j := jsonValues[c]; j != "" {
 				v = j
 			}
-			if fmt.Sprint(current) != v && !strings.EqualFold(c, "SOME") {
-				return v, true
+			if fmt.Sprint(current) == v {
+				continue
 			}
+			w := map[string]any{field: v}
+			if strings.EqualFold(c, "SOME") {
+				companion := field + "_network_ids"
+				if !slices.Contains(globalConfigNetworkScopeFields, companion) {
+					continue
+				}
+				w[companion] = []any{lanID}
+			}
+			out = append(out, w)
 		}
-		return nil, false
+		return out
 	}
-	putV2 := func(field string, value any) (int, any) {
+	putV2 := func(change map[string]any) (int, any) {
 		doc := maps.Clone(original)
-		doc[field] = value
+		maps.Copy(doc, change)
 		body, status, err := s.PutJSON(ctx, v2Path, doc)
 		mustTransport(t, err)
 		return status, body
 	}
+	restoreV2 := func() { putV2(nil) }
 
 	mirrors := map[string]string{}
 	sideEffects := map[string]string{}
-	// writeBacks[goType][field] is what writing a moved v1 setting field back
-	// through v1 did, in StoredWhenWritten's terms.
+	// writeBacks[goType][field] is what rewriting a moved v1 setting field
+	// unchanged through v1 did, in StoredWhenWritten's terms.
 	writeBacks := map[string]map[string]string{}
 	for _, field := range globalConfigNetworkScopeFields {
-		if _, declared := original[field]; !declared {
-			if _, ok := another(field, nil); !ok {
-				continue
-			}
-		}
-		value, ok := another(field, original[field])
-		if !ok {
+		changes := writes(field, original[field])
+		if len(changes) == 0 {
 			facts[field] = "unmeasured: no other value to write"
 			continue
 		}
-		before := map[string]map[string]any{}
-		for name, side := range sides {
-			before[name] = side.read()
+		both, oneWay := map[string]bool{}, map[string]bool{}
+		measured := 0
+		for _, change := range changes {
+			label := field + "=" + jsonText(change[field])
+			before := map[string]map[string]any{}
+			for name, side := range sides {
+				before[name] = side.read()
+			}
+			status, body := putV2(change)
+			if status/100 != 2 {
+				facts[label] = "unmeasured: v2 write " + verdict(status, body)
+				continue
+			}
+			measured++
+			var moved []string
+			after := map[string]map[string]any{}
+			for _, name := range slices.Sorted(maps.Keys(sides)) {
+				after[name] = sides[name].read()
+				for k, v := range after[name] {
+					if !jsonEqual(v, before[name][k]) {
+						moved = append(moved, name+"."+k)
+					}
+				}
+			}
+			facts[label+" moved"] = strings.Join(moved, ",")
+			// Back to the original before the reverse direction.
+			restoreV2()
+			for _, sk := range moved {
+				name, k, _ := strings.Cut(sk, ".")
+				side := sides[name]
+				qualified := side.goType + "." + k
+				// The side holds its original value again. First the value
+				// it read back after the v2 write, a real change.
+				outcome := sideWriteOutcome(side, k, after[name][k], "as "+name+" read it after the v2 write")
+				facts[label+" "+qualified+" write back"] = outcome
+				// Then, once per field, the value it holds, unchanged, in
+				// its own spelling: a setting that refuses even that cannot
+				// write the field at all, whatever its vocabulary.
+				if strings.HasPrefix(side.goType, "Setting") && writeBacks[side.goType][k] == "" {
+					unchanged := sideWriteOutcome(side, k, side.read()[k], "the value "+name+" holds, unchanged")
+					facts[qualified+" rewrite unchanged"] = unchanged
+					if writeBacks[side.goType] == nil {
+						writeBacks[side.goType] = map[string]string{}
+					}
+					writeBacks[side.goType][k] = unchanged
+				}
+				if strings.HasPrefix(outcome, behavior.OutcomeStored) {
+					if got, _ := readV2(); jsonEqual(got[field], change[field]) {
+						both[qualified] = true
+					} else {
+						oneWay[qualified] = true
+					}
+					side.write(k, before[name][k])
+					restoreV2()
+				} else {
+					oneWay[qualified] = true
+				}
+			}
 		}
-		status, body := putV2(field, value)
-		if status/100 != 2 {
-			facts[field] = "unmeasured: v2 write " + verdict(status, body)
+		if measured == 0 {
 			continue
 		}
-		var moved []string
-		after := map[string]map[string]any{}
-		for _, name := range slices.Sorted(maps.Keys(sides)) {
-			after[name] = sides[name].read()
-			for k, v := range after[name] {
-				if !jsonEqual(v, before[name][k]) {
-					moved = append(moved, name+"."+k)
-				}
-			}
+		for k := range both {
+			delete(oneWay, k)
 		}
-		// Back to the original before the reverse direction.
-		putV2(field, original[field])
-		var both, oneWay []string
-		for _, sk := range moved {
-			name, k, _ := strings.Cut(sk, ".")
-			side := sides[name]
-			qualified := side.goType + "." + k
-			// The v2 write was undone above, so the side holds its original
-			// value again. First the value it read back after the v2 write,
-			// a real change. Then the value it holds, unchanged, in its own
-			// spelling: a side that refuses even that cannot write the
-			// field at all, whatever its vocabulary.
-			outcome := sideWriteOutcome(side, k, after[name][k], "as "+name+" read it after the v2 write")
-			facts[qualified+" write back"] = outcome
-			if strings.HasPrefix(side.goType, "Setting") {
-				held := side.read()[k]
-				unchanged := sideWriteOutcome(side, k, held, "the value "+name+" holds, unchanged")
-				facts[qualified+" rewrite unchanged"] = unchanged
-				if writeBacks[side.goType] == nil {
-					writeBacks[side.goType] = map[string]string{}
-				}
-				writeBacks[side.goType][k] = unchanged
-			}
-			if strings.HasPrefix(outcome, behavior.OutcomeStored) {
-				if got, _ := readV2(); jsonEqual(got[field], value) {
-					both = append(both, qualified)
-				} else {
-					oneWay = append(oneWay, qualified)
-				}
-				side.write(k, before[name][k])
-				putV2(field, original[field])
-			} else {
-				oneWay = append(oneWay, qualified)
-			}
-		}
-		slices.Sort(both)
-		slices.Sort(oneWay)
 		mirrors[field], sideEffects[field] = "none", "none"
 		if len(both) > 0 {
-			mirrors[field] = strings.Join(both, ",")
+			mirrors[field] = strings.Join(slices.Sorted(maps.Keys(both)), ",")
 		}
 		if len(oneWay) > 0 {
-			sideEffects[field] = strings.Join(oneWay, ",")
+			sideEffects[field] = strings.Join(slices.Sorted(maps.Keys(oneWay)), ",")
 		}
 	}
 	for _, k := range slices.Sorted(maps.Keys(mirrors)) {
