@@ -80,6 +80,11 @@ type Provenance struct {
 // definition for. A nested type has its resource's source. It is empty for a
 // hand-written type.
 //
+// SchemaResource is the name measured facts and constraints use for the type.
+// Every settings document has one, the hand-written ones included
+// (settings.GlobalNetwork is SettingGlobalNetwork), so a fact naming any
+// setting resolves to its type.
+//
 // Collection is the controller's collection name for a generated unifi
 // resource type, v1 or v2 ("networkconf", "wireguardpeer"): the key
 // unifi.SensitiveFieldsByCollection uses. It is empty for a nested type, a

@@ -262,7 +262,7 @@ func wireTypes(file *ast.File, pkg string, generated bool) []wirecontract.Type {
 		if len(declared.Fields) == 0 {
 			return true
 		}
-		if generated {
+		if generated || isSettingsDocument(pkg, declared) {
 			declared.SchemaResource = schemaResource(pkg, declared)
 		}
 		out = append(out, declared)
@@ -276,11 +276,21 @@ func wireTypes(file *ast.File, pkg string, generated bool) []wirecontract.Type {
 // type plus the "Setting" prefix the settings package drops -- the site NTP
 // document is type settings.Ntp and resource SettingNtp. A document is exactly
 // the type that embeds BaseSetting, which is how the generator decides to drop it.
+//
+// A hand-written settings document gets one too (settings.GlobalNetwork is
+// SettingGlobalNetwork): the probes record its measured facts under that
+// key like any other setting's, and a key no type claims fails the run.
 func schemaResource(pkg string, declared wirecontract.Type) string {
-	if pkg == "unifi/settings" && slices.Contains(declared.Embeds, "BaseSetting") {
+	if isSettingsDocument(pkg, declared) {
 		return "Setting" + declared.GoName
 	}
 	return declared.GoName
+}
+
+// isSettingsDocument reports whether declared is a site settings document:
+// a settings type that embeds BaseSetting.
+func isSettingsDocument(pkg string, declared wirecontract.Type) bool {
+	return pkg == "unifi/settings" && slices.Contains(declared.Embeds, "BaseSetting")
 }
 
 // projectBehavior rekeys schemas/behavior.json onto the artifact's type keys,

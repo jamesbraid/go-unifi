@@ -14357,6 +14357,7 @@
       "package": "unifi/settings",
       "go_name": "GlobalNetwork",
       "generated": false,
+      "schema_resource": "SettingGlobalNetwork",
       "embeds": [
         "BaseSetting"
       ],
@@ -15399,6 +15400,7 @@
       "package": "unifi/settings",
       "go_name": "Ipsec",
       "generated": false,
+      "schema_resource": "SettingIpsec",
       "embeds": [
         "BaseSetting"
       ],
@@ -15811,6 +15813,7 @@
       "package": "unifi/settings",
       "go_name": "ProviderCapabilities",
       "generated": false,
+      "schema_resource": "SettingProviderCapabilities",
       "embeds": [
         "BaseSetting"
       ],
