@@ -460,11 +460,13 @@ func TestPublishedWireGuardClientApplicability(t *testing.T) {
 }
 
 // TestPublishedGlobalConfigNetworkSideEffects pins what the mirrors probe
-// measured 2026-12-17 on both releases. No scope field of the global network
-// configuration is one stored value with another field, but two writes
-// change other endpoints one way: mdns_enabled_for rewrites the mDNS setting
-// and the LAN network, and default_security_posture rewrites the
-// global_network setting, which v1 itself refuses to write.
+// measured 2026-12-17 on both releases, writing every value of each field.
+// No scope field of the global network configuration is one stored value
+// with another field, but two change other endpoints one way:
+// mdns_enabled_for rewrites the mDNS setting and the LAN network, and
+// default_security_posture rewrites the global_network setting. v1 refuses
+// even an unchanged rewrite of that one, so the setting cannot write it,
+// while the mDNS setting stores its own fields.
 func TestPublishedGlobalConfigNetworkSideEffects(t *testing.T) {
 	for _, r := range []string{FloorVersion, UnifiVersion} {
 		b := BehaviorFor(r)
@@ -474,14 +476,20 @@ func TestPublishedGlobalConfigNetworkSideEffects(t *testing.T) {
 			}
 		}
 		effects := b.SideEffects["GlobalConfigNetwork"]
-		if got, want := effects["mdns_enabled_for"], "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for"; got != want {
+		if got, want := effects["mdns_enabled_for"], "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for,SettingMdns.enabled_for_network_ids"; got != want {
 			t.Errorf("%s mdns_enabled_for side effects = %q, want %q", r, got, want)
 		}
 		if got, want := effects["default_security_posture"], "SettingGlobalNetwork.default_security_posture"; got != want {
 			t.Errorf("%s default_security_posture side effects = %q, want %q", r, got, want)
 		}
-		if got := b.StoredWhenWritten["SettingGlobalNetwork"]["default_security_posture"]; !strings.HasPrefix(got, "refused 400 api.err.Invalid") {
-			t.Errorf("%s v1 default_security_posture write = %q, want refused 400 api.err.Invalid", r, got)
+		sww := b.StoredWhenWritten
+		if got, want := sww["SettingGlobalNetwork"]["default_security_posture"], `refused 400 api.err.Invalid (sent "ALLOW_ALL", the value global_network holds, unchanged)`; got != want {
+			t.Errorf("%s v1 default_security_posture rewrite = %q, want %q", r, got, want)
+		}
+		for _, k := range []string{"enabled_for", "enabled_for_network_ids"} {
+			if got := sww["SettingMdns"][k]; !strings.HasPrefix(got, "stored (") {
+				t.Errorf("%s v1 mdns %s rewrite = %q, want stored", r, k, got)
+			}
 		}
 	}
 }

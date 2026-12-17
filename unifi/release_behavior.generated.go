@@ -6309,7 +6309,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"igmp_fastleave_for_network_ids":          "none",
 				"igmp_snooping_for":                       "none",
 				"igmp_snooping_for_network_ids":           "none",
-				"mdns_enabled_for":                        "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for",
+				"mdns_enabled_for":                        "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for,SettingMdns.enabled_for_network_ids",
 				"mdns_enabled_for_network_ids":            "none",
 			},
 		},
@@ -6336,10 +6336,11 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"redistribute_static_routes_metric_type":     "refused 400 no (sent \"probe\")",
 			},
 			"SettingGlobalNetwork": {
-				"default_security_posture": "refused 400 api.err.Invalid (sent \"BLOCK_ALL\")",
+				"default_security_posture": "refused 400 api.err.Invalid (sent \"ALLOW_ALL\", the value global_network holds, unchanged)",
 			},
 			"SettingMdns": {
-				"enabled_for": "accepted, not stored as sent",
+				"enabled_for":             "stored (sent \"all\", the value mdns holds, unchanged)",
+				"enabled_for_network_ids": "stored (sent [], the value mdns holds, unchanged)",
 			},
 		},
 		UISendsWhen: map[string]map[string][]map[string]string{
@@ -12684,7 +12685,7 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"igmp_fastleave_for_network_ids":          "none",
 				"igmp_snooping_for":                       "none",
 				"igmp_snooping_for_network_ids":           "none",
-				"mdns_enabled_for":                        "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for",
+				"mdns_enabled_for":                        "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for,SettingMdns.enabled_for_network_ids",
 				"mdns_enabled_for_network_ids":            "none",
 			},
 		},
@@ -12713,10 +12714,11 @@ var BehaviorByRelease = []ReleaseBehavior{
 				"redistribute_static_routes_metric_type":     "refused 400 no (sent \"probe\")",
 			},
 			"SettingGlobalNetwork": {
-				"default_security_posture": "refused 400 api.err.Invalid (sent \"BLOCK_ALL\")",
+				"default_security_posture": "refused 400 api.err.Invalid (sent \"ALLOW_ALL\", the value global_network holds, unchanged)",
 			},
 			"SettingMdns": {
-				"enabled_for": "accepted, not stored as sent",
+				"enabled_for":             "stored (sent \"all\", the value mdns holds, unchanged)",
+				"enabled_for_network_ids": "stored (sent [], the value mdns holds, unchanged)",
 			},
 		},
 		UISendsWhen: map[string]map[string][]map[string]string{

@@ -30714,7 +30714,7 @@
           "igmp_fastleave_for_network_ids": "none",
           "igmp_snooping_for": "none",
           "igmp_snooping_for_network_ids": "none",
-          "mdns_enabled_for": "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for",
+          "mdns_enabled_for": "Network.mdns_enabled,Network.setting_preference,SettingMdns.enabled_for,SettingMdns.enabled_for_network_ids",
           "mdns_enabled_for_network_ids": "none"
         }
       }
@@ -41491,7 +41491,7 @@
         "update_verb": "",
         "update_path": "",
         "stored_when_written": {
-          "default_security_posture": "refused 400 api.err.Invalid (sent \"BLOCK_ALL\")"
+          "default_security_posture": "refused 400 api.err.Invalid (sent \"ALLOW_ALL\", the value global_network holds, unchanged)"
         }
       }
     },
@@ -41531,7 +41531,8 @@
         "update_verb": "",
         "update_path": "",
         "stored_when_written": {
-          "enabled_for": "accepted, not stored as sent"
+          "enabled_for": "stored (sent \"all\", the value mdns holds, unchanged)",
+          "enabled_for_network_ids": "stored (sent [], the value mdns holds, unchanged)"
         }
       }
     },
