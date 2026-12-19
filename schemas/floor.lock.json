@@ -6,15 +6,15 @@
     "network_version": "10.6.109"
   },
   "source": {
-    "location": "ghcr.io/jamesbraid/unifi-network@sha256:aab76afd8a311c44314bd24e1fc08810421e8d3d2c6bdcc8202f735844e51aca?platform=linux/amd64&manifest=sha256:45e61ca64a85eba5d61ccc1ac8dc406efbe072c80774cdefc63cfaf873500bf5&layer=sha256:df444621ae0b00f71a226df6f34514049e9a94d536da03fb4a9c05d19065fdc7",
+    "location": "ghcr.io/oddparts/unifi-network@sha256:aab76afd8a311c44314bd24e1fc08810421e8d3d2c6bdcc8202f735844e51aca?platform=linux/amd64\u0026manifest=sha256:45e61ca64a85eba5d61ccc1ac8dc406efbe072c80774cdefc63cfaf873500bf5\u0026layer=sha256:df444621ae0b00f71a226df6f34514049e9a94d536da03fb4a9c05d19065fdc7",
     "media_type": "application/vnd.docker.image.rootfs.diff.tar.gzip",
     "byte_size": 322088664,
     "sha256": "df444621ae0b00f71a226df6f34514049e9a94d536da03fb4a9c05d19065fdc7",
     "content_store_locator": "sha256/df444621ae0b00f71a226df6f34514049e9a94d536da03fb4a9c05d19065fdc7"
   },
   "inputs": {
-    "extraction_rules_sha256": "5a34dc4c1a5833799bd6a054c3bb064413798fae3de0c3c7c1d89e8ea0d13294",
-    "generator_inputs_sha256": "65740feb83d1415eb3bbb37822d1028f8c5974f23aac32be2c8a516867261721"
+    "extraction_rules_sha256": "01bbdc01a682a5e3f830cd1eb7d253782a59696caa952bf53e060deef96de5c2",
+    "generator_inputs_sha256": "548b656b9ee927398768bc73748679e0c05e87543ee94503ed59c6e5bd6d1a0d"
   },
   "snapshots": {
     "structural_sha256": "13ae5a0aa5d9b52736b53c881ef913c0dd50fec24b4e5e9365a79e3a6cdf87ff",
@@ -128,5 +128,5 @@
       "v2/TrafficRoute.enum-candidates.json": "8c0addbab7d53ed3919ccc74a505eb0f74da137db98129d507179345f05802a1"
     }
   },
-  "captured_at": "2026-11-27T06:33:28Z"
+  "captured_at": "2026-12-19T03:07:21Z"
 }
