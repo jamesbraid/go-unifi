@@ -182,13 +182,13 @@ func uosImageFromEnv() string {
 // StartUOS boots a UniFi OS Server simulation container and returns a
 // controller pointed at its bundled Network Application API. UOS runs
 // systemd as PID 1, so it needs the exact runtime contract from
-// jamesbraid/unifi-containers' unifi-os/examples/docker-compose.yml: a
+// oddparts/unifi-containers' unifi-os/examples/docker-compose.yml: a
 // capability list (no privileged mode), the host cgroup namespace with
 // /sys/fs/cgroup mounted rw, and a tmpfs set. The image's healthcheck
 // reports healthy once the direct Network API answers a JSON login, so
 // wait.ForHealthCheck is the readiness gate — but budget minutes: UOS is a
 // heavy boot next to the standalone sim's ~30s (~42s on native arm64, but
-// jamesbraid/unifi-containers' own GitHub Actions health gate budgets 900s
+// oddparts/unifi-containers' own GitHub Actions health gate budgets 900s
 // on a hosted ubuntu-24.04 amd64 runner, so match that ceiling).
 //
 // Skip is reserved for a genuinely unreachable docker daemon;
@@ -235,7 +235,7 @@ func StartUOS(ctx context.Context, t testing.TB) *Controller {
 var uosEnv = map[string]string{"container": "docker"}
 
 // uosHostConfig applies the runtime contract systemd-as-PID-1 needs, from
-// jamesbraid/unifi-containers' unifi-os compose: a capability list (no
+// oddparts/unifi-containers' unifi-os compose: a capability list (no
 // privileged mode), the host cgroup namespace with /sys/fs/cgroup mounted
 // rw, and a tmpfs set. Dropping to this is what lets ucore/systemd come up.
 //
